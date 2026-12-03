@@ -7,7 +7,7 @@ const CAT_ICONS = [
 
 // ==================== Фино v2 — Учёт финансов со счетами ====================
 
-const STORAGE_KEY = 'fino_data_v2';
+const STORAGE_KEY = 'fino_data_v3';
 
 const DEFAULT_CATEGORIES = {
   expense: [
@@ -72,7 +72,7 @@ let state = {
   wallpaper: null, // dataURL
   wallpaperBlur: 0,
   cardOpacity: 0.55,
-  userName: 'Алексей',
+  userName: 'друг',
   greeting: 'Фино',
   summaryExpanded: false,
 };
@@ -116,7 +116,7 @@ function loadData() {
         // migrate old greeting "Привет, Name" or plain name
         var g = String(data.greeting);
         var m = g.match(/^Привет,\s*(.+)$/i);
-        state.userName = (m ? m[1] : g).slice(0, 20) || 'Алексей';
+        state.userName = (m ? m[1] : g).slice(0, 20) || 'друг';
       }
       if (data.greeting !== undefined) state.greeting = String(data.greeting).slice(0, 24);
       if (data.summaryExpanded !== undefined) state.summaryExpanded = !!data.summaryExpanded;
@@ -228,7 +228,7 @@ function getPeriodStats(startDate, endDate) {
 
 
 function applyGreeting() {
-  var name = (state.userName && String(state.userName).trim()) || 'Алексей';
+  var name = (state.userName && String(state.userName).trim()) || 'друг';
   state.userName = name.slice(0, 20);
   var el = document.getElementById('home-greeting');
   if (el) el.textContent = 'Привет, ' + state.userName;
@@ -3312,10 +3312,10 @@ document.addEventListener('DOMContentLoaded', () => {
     nameInp.addEventListener('input', function() {
       state.userName = String(nameInp.value || '').slice(0, 20);
       var el = document.getElementById('home-greeting');
-      if (el) el.textContent = 'Привет, ' + ((state.userName && state.userName.trim()) || 'Алексей');
+      if (el) el.textContent = 'Привет, ' + ((state.userName && state.userName.trim()) || 'друг');
     });
     nameInp.addEventListener('change', function() {
-      state.userName = (String(nameInp.value || '').trim() || 'Алексей').slice(0, 20);
+      state.userName = (String(nameInp.value || '').trim() || 'друг').slice(0, 20);
       applyGreeting();
       saveData();
     });
