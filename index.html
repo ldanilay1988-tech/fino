@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Фино" />
+  <meta name="application-name" content="Фино" />
+  <meta name="description" content="Фино — учёт финансов со счетами, доходами, расходами и переводами" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png" />
+  <title>Фино — Учёт финансов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1' },
+            surface: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html { --font-scale: 1; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: calc(16px * var(--font-scale, 1));
+    }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .slide-up { animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* ===== Theme variables ===== */
+    :root, .dark {
+      --bg: #020617;
+      --card: #0f172a;
+      --card-border: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --input-bg: #1e293b;
+      --header-bg: rgba(2, 6, 23, 0.72);
+    }
+    html:not(.dark) {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --input-bg: #f8fafc;
+      --header-bg: rgba(255, 255, 255, 0.72);
+    }
+    html, body {
+      overflow-x: hidden !important;
+      overflow-y: scroll !important;
+      height: auto !important;
+      max-height: none !important;
+      min-height: 100%;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: auto;
+    }
+    body { background: var(--bg); color: var(--text); }
+    .card-surface {
+      /* Liquid glass — lighter for scroll performance */
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    /* Solid cards: no blur (major scroll win) */
+    body.cards-solid .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    }
+    html.dark .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    html.dark body.cards-solid .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    }
+    body.has-wallpaper .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    }
+    .text-main { color: var(--text) !important; }
+    .text-muted { color: var(--text-muted) !important; }
+    .input-surface {
+      background: var(--input-bg) !important;
+      border-color: var(--card-border) !important;
+      color: var(--text) !important;
+    }
+    .header-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 92%), transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid color-mix(in srgb, var(--card-border) 50%, transparent);
+    }
+    .modal-surface {
+      background: var(--card) !important;
+      border-color: var(--card-border) !important;
+    }
+    body.has-wallpaper .header-surface {
+      background: transparent !important;
+    }
+    html:not(.dark) body.has-wallpaper .header-surface {
+      background: rgba(255,255,255,0.4) !important;
+    }
+    body.has-wallpaper .header-surface h1,
+    body.has-wallpaper .header-surface p {
+      color: #fff !important;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+    }
+    html:not(.dark) body.has-wallpaper .header-surface h1,
+    html:not(.dark) body.has-wallpaper .header-surface p {
+      color: #0f172a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.7);
+    }
+  
+    .progress-bar { height: 6px; border-radius: 99px; background: var(--card-border); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+    .hidden { display: none !important; pointer-events: none !important; }
+    .fit-line {
+      overflow: hidden;
+      white-space: nowrap;
+      min-width: 0;
+      max-width: 100%;
+      text-overflow: clip;
+    }
+    #home-budgets-list > * { min-width: 0; }
+
+    /* Readable labels over wallpaper */
+    body.has-wallpaper #screen-home h2 {
+      color: #fff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    }
+    body.has-wallpaper #screen-home #btn-all-budgets,
+    body.has-wallpaper #screen-home a,
+    body.has-wallpaper #screen-home button.text-primary-400,
+    body.has-wallpaper #screen-home .text-primary-400 {
+      color: #e0f2fe !important;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    body.has-wallpaper #screen-home > header h1 {
+      color: #fff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    body.has-wallpaper #screen-home > header svg {
+      color: #fff !important;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
+    }
+
+
+    /* Card text: glass (transparent) vs solid (opaque) */
+    body.has-wallpaper.cards-glass .card-surface {
+      color: #f8fafc;
+    }
+    body.has-wallpaper.cards-glass .card-surface .text-main {
+      color: #ffffff !important;
+    }
+    body.has-wallpaper.cards-glass .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.82) !important;
+    }
+    body.has-wallpaper.cards-glass #card-month .text-muted,
+    body.has-wallpaper.cards-glass #card-year .text-muted,
+    body.has-wallpaper.cards-glass #card-month span.font-semibold,
+    body.has-wallpaper.cards-glass #card-year span.font-semibold {
+      color: rgba(248, 250, 252, 0.88) !important;
+    }
+    body.has-wallpaper.cards-glass .card-surface p,
+    body.has-wallpaper.cards-glass .card-surface span.font-medium,
+    body.has-wallpaper.cards-glass .card-surface span.font-semibold {
+      color: #f8fafc;
+    }
+    body.has-wallpaper.cards-solid .card-surface {
+      color: #0a0a0a !important;
+    }
+    body.has-wallpaper.cards-solid .card-surface .text-main,
+    body.has-wallpaper.cards-solid .card-surface .text-muted,
+    body.has-wallpaper.cards-solid .card-surface p,
+    body.has-wallpaper.cards-solid .card-surface span,
+    body.has-wallpaper.cards-solid .card-surface div {
+      color: #0a0a0a !important;
+    }
+    body.has-wallpaper.cards-solid #card-month span,
+    body.has-wallpaper.cards-solid #card-year span,
+    body.has-wallpaper.cards-solid #card-month .text-muted,
+    body.has-wallpaper.cards-solid #card-year .text-muted {
+      color: #0a0a0a !important;
+    }
+    body.has-wallpaper.cards-solid #card-month p.text-muted,
+    body.has-wallpaper.cards-solid #card-year p.text-muted {
+      color: #0a0a0a !important;
+    }
+    /* amounts keep semantic colors */
+    body.has-wallpaper .card-surface .text-rose-400,
+    body.has-wallpaper .card-surface .text-rose-500 {
+      color: #f43f5e !important;
+    }
+    body.has-wallpaper .card-surface .text-emerald-500,
+    body.has-wallpaper .card-surface .text-emerald-400 {
+      color: #10b981 !important;
+    }
+    body.has-wallpaper #screen-home > header {
+      background: transparent !important;
+    }
+
+
+    /* Solid cards: black text everywhere (also without wallpaper) */
+    body.cards-solid .card-surface,
+    body.cards-solid .card-surface .text-main,
+    body.cards-solid .card-surface .text-muted,
+    body.cards-solid .card-surface p,
+    body.cards-solid .card-surface span:not(.text-emerald-500):not(.text-rose-500):not(.text-emerald-400):not(.text-rose-400) {
+      color: #0a0a0a !important;
+    }
+    body.cards-solid .card-surface .text-emerald-500,
+    body.cards-solid .card-surface .text-emerald-400 { color: #059669 !important; }
+    body.cards-solid .card-surface .text-rose-500,
+    body.cards-solid .card-surface .text-rose-400 { color: #e11d48 !important; }
+
+
+    /* Summary amounts: always keep green/red */
+    body.cards-solid #month-income,
+    body.cards-solid #year-income,
+    body.cards-solid #month-diff,
+    body.cards-solid #year-diff,
+    body.has-wallpaper.cards-solid #month-income,
+    body.has-wallpaper.cards-solid #year-income,
+    body.has-wallpaper.cards-solid #month-diff,
+    body.has-wallpaper.cards-solid #year-diff {
+      color: #059669 !important;
+    }
+    body.cards-solid #month-expense,
+    body.cards-solid #year-expense,
+    body.has-wallpaper.cards-solid #month-expense,
+    body.has-wallpaper.cards-solid #year-expense {
+      color: #e11d48 !important;
+    }
+    body.cards-glass #month-income,
+    body.cards-glass #year-income,
+    body.cards-glass #month-diff,
+    body.cards-glass #year-diff {
+      color: #34d399 !important;
+    }
+    body.cards-glass #month-expense,
+    body.cards-glass #year-expense {
+      color: #fb7185 !important;
+    }
+    /* Negative account balances */
+    body.cards-solid .card-surface .text-rose-400,
+    body.cards-solid .card-surface .text-rose-500,
+    body.has-wallpaper.cards-solid .card-surface .text-rose-400,
+    body.has-wallpaper.cards-solid .card-surface .text-rose-500 {
+      color: #e11d48 !important;
+    }
+    body.cards-solid .card-surface .text-emerald-400,
+    body.cards-solid .card-surface .text-emerald-500,
+    body.has-wallpaper.cards-solid .card-surface .text-emerald-400,
+    body.has-wallpaper.cards-solid .card-surface .text-emerald-500 {
+      color: #059669 !important;
+    }
+
+    #accounts-list > *,
+    #home-budgets-list > *,
+    #home-transactions-list > * {
+      min-width: 0;
+    }
+  
+    /* FORCE summary amount colors (highest priority) */
+    #month-income, #year-income, #month-diff, #year-diff {
+      color: #059669 !important;
+    }
+    #month-expense, #year-expense {
+      color: #e11d48 !important;
+    }
+    body.cards-glass #month-income, body.cards-glass #year-income,
+    body.cards-glass #month-diff, body.cards-glass #year-diff,
+    body.has-wallpaper.cards-glass #month-income, body.has-wallpaper.cards-glass #year-income,
+    body.has-wallpaper.cards-glass #month-diff, body.has-wallpaper.cards-glass #year-diff {
+      color: #34d399 !important;
+    }
+    body.cards-glass #month-expense, body.cards-glass #year-expense,
+    body.has-wallpaper.cards-glass #month-expense, body.has-wallpaper.cards-glass #year-expense {
+      color: #fb7185 !important;
+    }
+
+  
+    /* Dark theme + solid cards: light text (not black) */
+    html.dark body.cards-solid .card-surface,
+    html.dark body.cards-solid .card-surface .text-main,
+    html.dark body.cards-solid .card-surface .text-muted,
+    html.dark body.cards-solid .card-surface p,
+    html.dark body.cards-solid .card-surface span:not(.text-emerald-500):not(.text-rose-500):not(.text-emerald-400):not(.text-rose-400),
+    html.dark body.cards-solid .card-surface div {
+      color: #f1f5f9 !important;
+    }
+    html.dark body.has-wallpaper.cards-solid .card-surface,
+    html.dark body.has-wallpaper.cards-solid .card-surface .text-main,
+    html.dark body.has-wallpaper.cards-solid .card-surface .text-muted,
+    html.dark body.has-wallpaper.cards-solid .card-surface p,
+    html.dark body.has-wallpaper.cards-solid .card-surface span:not(.text-emerald-500):not(.text-rose-500):not(.text-emerald-400):not(.text-rose-400),
+    html.dark body.has-wallpaper.cards-solid .card-surface div {
+      color: #f1f5f9 !important;
+    }
+    html.dark body.cards-solid #card-month span,
+    html.dark body.cards-solid #card-year span,
+    html.dark body.cards-solid #card-month .text-muted,
+    html.dark body.cards-solid #card-year .text-muted,
+    html.dark body.cards-solid #card-month p.text-muted,
+    html.dark body.cards-solid #card-year p.text-muted {
+      color: #cbd5e1 !important;
+    }
+    /* amounts still green/red in dark solid */
+    html.dark #month-income, html.dark #year-income,
+    html.dark #month-diff, html.dark #year-diff {
+      color: #34d399 !important;
+    }
+    html.dark #month-expense, html.dark #year-expense {
+      color: #fb7185 !important;
+    }
+    html.dark body.cards-solid .card-surface .text-rose-400,
+    html.dark body.cards-solid .card-surface .text-rose-500 {
+      color: #fb7185 !important;
+    }
+    html.dark body.cards-solid .card-surface .text-emerald-400,
+    html.dark body.cards-solid .card-surface .text-emerald-500 {
+      color: #34d399 !important;
+    }
+
+  
+    /* No wallpaper: readable header */
+    body:not(.has-wallpaper) #screen-home > header h1 {
+      color: #0f172a !important;
+      text-shadow: none !important;
+    }
+    body:not(.has-wallpaper) #screen-home > header svg {
+      color: #0f172a !important;
+      filter: none !important;
+    }
+    html.dark body:not(.has-wallpaper) #screen-home > header h1 {
+      color: #f8fafc !important;
+    }
+    html.dark body:not(.has-wallpaper) #screen-home > header svg {
+      color: #f8fafc !important;
+    }
+
+  
+    /* Analytics: independent of home glass opacity */
+    #screen-analytics .card-surface {
+      background: var(--card) !important;
+      border: 1px solid var(--card-border) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
+      color: var(--text) !important;
+    }
+    #screen-analytics .card-surface .text-main,
+    #screen-analytics .card-surface p,
+    #screen-analytics .card-surface span,
+    #screen-analytics .card-surface div {
+      color: var(--text) !important;
+    }
+    #screen-analytics .card-surface .text-muted,
+    #screen-analytics .text-muted {
+      color: var(--text-muted) !important;
+    }
+    #screen-analytics .text-emerald-400,
+    #screen-analytics .text-emerald-500,
+    #screen-analytics .card-surface .text-emerald-400,
+    #screen-analytics .card-surface .text-emerald-500 {
+      color: #059669 !important;
+    }
+    #screen-analytics .text-rose-400,
+    #screen-analytics .text-rose-500,
+    #screen-analytics .card-surface .text-rose-400,
+    #screen-analytics .card-surface .text-rose-500 {
+      color: #e11d48 !important;
+    }
+    html.dark #screen-analytics .text-emerald-400,
+    html.dark #screen-analytics .text-emerald-500,
+    html.dark #screen-analytics .card-surface .text-emerald-400,
+    html.dark #screen-analytics .card-surface .text-emerald-500 {
+      color: #34d399 !important;
+    }
+    html.dark #screen-analytics .text-rose-400,
+    html.dark #screen-analytics .text-rose-500,
+    html.dark #screen-analytics .card-surface .text-rose-400,
+    html.dark #screen-analytics .card-surface .text-rose-500 {
+      color: #fb7185 !important;
+    }
+    #screen-analytics {
+      color: var(--text);
+    }
+    #screen-analytics h1,
+    #screen-analytics h2,
+    #screen-analytics h3 {
+      color: var(--text) !important;
+    }
+
+  
+    /* Transactions header — no bar, adaptive title color */
+    #screen-transactions > header,
+    #tx-header {
+      background: transparent !important;
+      border: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+    body.has-wallpaper #tx-header h1,
+    body.has-wallpaper #tx-header svg {
+      color: #ffffff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+    }
+    body:not(.has-wallpaper) #tx-header h1,
+    body:not(.has-wallpaper) #tx-header svg {
+      color: #0f172a !important;
+      text-shadow: none !important;
+      filter: none !important;
+    }
+    html.dark body:not(.has-wallpaper) #tx-header h1,
+    html.dark body:not(.has-wallpaper) #tx-header svg {
+      color: #f8fafc !important;
+    }
+
+  
+    /* Bright wallpaper: dark section titles / chrome (NOT summary amounts) */
+    body.light-wallpaper.has-wallpaper #screen-home h2 {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.35);
+    }
+    body.light-wallpaper.has-wallpaper #screen-home #btn-all-budgets,
+    body.light-wallpaper.has-wallpaper #screen-home a,
+    body.light-wallpaper.has-wallpaper #screen-home button.text-primary-400,
+    body.light-wallpaper.has-wallpaper #screen-home .text-primary-400 {
+      color: #0369a1 !important;
+      text-shadow: none;
+    }
+    body.light-wallpaper.has-wallpaper #screen-home > header h1,
+    body.light-wallpaper.has-wallpaper #screen-home > header svg {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.35) !important;
+      filter: none !important;
+    }
+    body.light-wallpaper.has-wallpaper #tx-header h1,
+    body.light-wallpaper.has-wallpaper #tx-header svg {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.35) !important;
+      filter: none !important;
+    }
+    /* Glass cards on bright wallpaper: dark text (except amounts) */
+    body.light-wallpaper.cards-glass .card-surface {
+      color: #0a0a0a;
+    }
+    body.light-wallpaper.cards-glass .card-surface .text-main,
+    body.light-wallpaper.cards-glass .card-surface .text-muted,
+    body.light-wallpaper.cards-glass .card-surface p {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.cards-glass .card-surface span.font-medium:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.cards-glass .card-surface span.font-semibold:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400) {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.cards-glass #card-month .text-muted,
+    body.light-wallpaper.cards-glass #card-year .text-muted {
+      color: #334155 !important;
+    }
+    /* Amounts always keep semantic colors on light wallpapers */
+    body.light-wallpaper .card-surface .text-emerald-500,
+    body.light-wallpaper .card-surface .text-emerald-400 {
+      color: #059669 !important;
+    }
+    body.light-wallpaper .card-surface .text-rose-500,
+    body.light-wallpaper .card-surface .text-rose-400 {
+      color: #e11d48 !important;
+    }
+    body.light-wallpaper #month-income,
+    body.light-wallpaper #year-income,
+    body.light-wallpaper #month-diff,
+    body.light-wallpaper #year-diff {
+      color: #059669 !important;
+    }
+    body.light-wallpaper #month-expense,
+    body.light-wallpaper #year-expense {
+      color: #e11d48 !important;
+    }
+
+  
+    /* Greeting typography — fixed to smallest settings size (sm), ignores global scale */
+    #home-greeting {
+      font-family: 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.03em;
+      font-size: 27.7px !important; /* 1.65rem at sm scale 1.05 */
+      line-height: 1.15 !important;
+    }
+    #home-subtitle {
+      font-size: 12.6px !important; /* text-xs at sm scale */
+      line-height: 1.3 !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #home-greeting,
+    body.has-wallpaper:not(.light-wallpaper) #home-subtitle,
+    body.has-wallpaper:not(.light-wallpaper) #btn-settings {
+      color: #ffffff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+    body.light-wallpaper.has-wallpaper #home-greeting,
+    body.light-wallpaper.has-wallpaper #home-subtitle {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.4);
+    }
+    body.light-wallpaper.has-wallpaper #btn-settings {
+      color: #0a0a0a !important;
+      border-color: rgba(0,0,0,0.15) !important;
+      background: rgba(255,255,255,0.45) !important;
+    }
+    body:not(.has-wallpaper) #home-greeting {
+      color: #0f172a !important;
+      text-shadow: none !important;
+    }
+    body:not(.has-wallpaper) #home-subtitle {
+      color: #64748b !important;
+      text-shadow: none !important;
+    }
+    body:not(.has-wallpaper) #btn-settings {
+      color: #0f172a !important;
+      border-color: rgba(15,23,42,0.12) !important;
+      background: rgba(15,23,42,0.06) !important;
+    }
+    html.dark body:not(.has-wallpaper) #home-greeting {
+      color: #f8fafc !important;
+    }
+    html.dark body:not(.has-wallpaper) #home-subtitle {
+      color: #94a3b8 !important;
+    }
+    html.dark body:not(.has-wallpaper) #btn-settings {
+      color: #f8fafc !important;
+      border-color: rgba(255,255,255,0.2) !important;
+      background: rgba(255,255,255,0.1) !important;
+    }
+    /* Bright themes: summary cards min 60% opacity */
+    body.light-wallpaper #card-month.card-surface,
+    body.light-wallpaper #card-year.card-surface {
+      background: color-mix(in srgb, var(--card) max(60%, var(--card-opacity-pct, 60%)), transparent) !important;
+      backdrop-filter: blur(12px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    }
+
+  
+    /* PWA / responsive shell — full width on phones; column only on large screens */
+    html, body {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 100%;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    #app {
+      width: 100% !important;
+      max-width: 100% !important; /* phone / fino-single: edge to edge */
+      margin-left: auto;
+      margin-right: auto;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      box-sizing: border-box;
+    }
+    /* Desktop / tablet: centered app column (px so font-scale does not shrink width) */
+    @media (min-width: 768px) {
+      body {
+        background: var(--bg);
+      }
+      #app {
+        max-width: 512px !important;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.12);
+        min-height: 100dvh;
+      }
+    }
+    /* Modals: full width on phone */
+    [id^="modal-"] > .absolute.bottom-0,
+    [id^="sheet-"] > .absolute.bottom-0 {
+      width: 100% !important;
+      max-width: 100% !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    @media (min-width: 768px) {
+      [id^="modal-"] > .absolute.bottom-0,
+      [id^="sheet-"] > .absolute.bottom-0 {
+        max-width: 512px !important;
+      }
+    }
+
+  
+    /* No horizontal pan in settings / modals */
+    #modal-settings,
+    #modal-settings > .absolute.bottom-0,
+    [id^="modal-"],
+    [id^="modal-"] > .absolute.bottom-0 {
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+    }
+    #modal-settings .p-5,
+    #modal-settings input,
+    #modal-settings select,
+    #modal-settings button,
+    #modal-settings .input-surface {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #input-user-name {
+      width: 100%;
+      min-width: 0;
+    }
+    body.modal-open {
+      overflow-x: hidden !important;
+    }
+
+  </style>
+</head>
+<body class="min-h-screen dark">
+  <div id="wallpaper-layer" class="pointer-events-none hidden" aria-hidden="true" style="position:fixed;top:0;left:0;width:100%;height:100vh;z-index:-1;overflow:hidden;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;">
+    <div id="wallpaper-img" style="position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center top;background-repeat:no-repeat;transform:translateZ(0);"></div>
+    <div id="wallpaper-pattern" style="position:absolute;inset:0;opacity:0;"></div>
+    <div id="wallpaper-overlay" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.06) 0%,rgba(0,0,0,0.18) 100%);"></div>
+  </div>
+
+  <div id="app" class="w-full mx-auto min-h-screen flex flex-col relative" style="position:relative;z-index:1;overflow:visible;">
+
+    <!-- ==================== HOME SCREEN ==================== -->
+    <div id="screen-home" class="flex flex-col" style="min-height:100vh;overflow:visible;">
+      <header class="sticky top-0 z-30 pl-4 pr-3 pt-3 pb-2 flex items-center justify-between gap-3" style="background:transparent;">
+        <div class="min-w-0 flex-1">
+          <h1 id="home-greeting" class="text-[1.65rem] font-extrabold tracking-tight leading-tight truncate">Привет, Алексей</h1>
+          <p id="home-subtitle" class="text-xs mt-0.5 opacity-80 truncate">Вот обзор ваших финансов на сегодня</p>
+        </div>
+        <button id="btn-settings" onclick="window.openSettings&&window.openSettings()" class="shrink-0 flex items-center justify-center transition active:scale-95 relative z-50 rounded-full border border-white/40" aria-label="Настройки" style="width:44px;height:44px;background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" style="width:20px;height:20px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </header>
+
+      <main class="flex-1 px-4 pb-28">
+        <!-- Month + Year Summary -->
+        <section class="grid grid-cols-2 gap-2 mt-2 min-w-0">
+          <button type="button" id="card-month" class="card-surface border rounded-2xl p-2.5 text-left w-full active:scale-[0.98] transition min-w-0 overflow-hidden">
+            <div class="flex items-center gap-1 mb-2 min-w-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs font-semibold text-muted fit-line">Этот месяц</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="min-w-0">
+                <p class="text-xs text-muted leading-none mb-0.5">Доходы</p>
+                <p id="month-income" class="text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full">+0 ₽</p>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-muted leading-none mb-0.5">Расходы</p>
+                <p id="month-expense" class="text-base font-semibold text-rose-500 fit-line tabular-nums leading-tight w-full">−0 ₽</p>
+              </div>
+              <div class="min-w-0 pt-1 border-t border-black/5">
+                <p class="text-xs text-muted leading-none mb-0.5">Разница</p>
+                <p id="month-diff" class="text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full">+0 ₽</p>
+              </div>
+            </div>
+          </button>
+          <button type="button" id="card-year" class="card-surface border rounded-2xl p-2.5 text-left w-full active:scale-[0.98] transition min-w-0 overflow-hidden">
+            <div class="flex items-center gap-1 mb-2 min-w-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs font-semibold text-muted fit-line">Этот год</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="min-w-0">
+                <p class="text-xs text-muted leading-none mb-0.5">Доходы</p>
+                <p id="year-income" class="text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full">+0 ₽</p>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-muted leading-none mb-0.5">Расходы</p>
+                <p id="year-expense" class="text-base font-semibold text-rose-500 fit-line tabular-nums leading-tight w-full">−0 ₽</p>
+              </div>
+              <div class="min-w-0 pt-1 border-t border-black/5">
+                <p class="text-xs text-muted leading-none mb-0.5">Разница</p>
+                <p id="year-diff" class="text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full">+0 ₽</p>
+              </div>
+            </div>
+          </button>
+        </section>
+
+        <!-- Accounts -->
+        
+        <!-- Budgets on home -->
+        <section class="mt-6" id="block-budgets-expense">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-5 rounded-full bg-rose-500 shrink-0"></span>
+              <h2 class="font-semibold">Бюджеты · Расходы</h2>
+            </div>
+            <button type="button" class="btn-all-budgets text-xs text-primary-400 font-medium">Все →</button>
+          </div>
+          <div id="home-budgets-expense-list" class="grid grid-cols-2 gap-2"></div>
+          <div id="home-budgets-expense-empty" class="hidden text-center py-3 text-muted text-sm">Нет бюджетов расходов на главной</div>
+        </section>
+        <section class="mt-6" id="block-budgets-income">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-5 rounded-full bg-emerald-500 shrink-0"></span>
+              <h2 class="font-semibold">Бюджеты · Доходы</h2>
+            </div>
+            <button type="button" class="btn-all-budgets text-xs text-primary-400 font-medium">Все →</button>
+          </div>
+          <div id="home-budgets-income-list" class="grid grid-cols-2 gap-2"></div>
+          <div id="home-budgets-income-empty" class="hidden text-center py-3 text-muted text-sm">Нет бюджетов доходов на главной</div>
+        </section>
+
+
+        <!-- Debts -->
+        <section class="mt-6" id="block-debts">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-5 rounded-full bg-amber-500 shrink-0"></span>
+              <h2 class="font-semibold">Долги</h2>
+            </div>
+            <button type="button" id="btn-add-debt" onclick="event.preventDefault();window.openCreateDebt&&window.openCreateDebt()" class="text-xs text-primary-400 font-medium flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+              Добавить
+            </button>
+          </div>
+          <div id="home-debts-list" class="space-y-2"></div>
+          <div id="home-debts-empty" class="text-center py-3 text-muted text-sm">Нет активных долгов</div>
+        </section>
+
+<section class="mt-6" id="block-accounts">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-semibold">Мои счета</h2>
+            <button id="btn-add-account" class="text-xs text-primary-400 font-medium flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Добавить
+            </button>
+          </div>
+          <div id="accounts-list" class="space-y-2"></div>
+          <div id="accounts-empty" class="hidden text-center py-10">
+            <p class="text-muted text-sm">Нет счетов</p>
+            <p class="text-muted text-xs mt-1">Добавьте первый счёт</p>
+          </div>
+        </section>
+
+        <!-- Recent transactions -->
+        <section class="mt-7" id="block-operations">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-semibold">Последние операции</h2>
+            <button id="btn-all-transactions" class="text-xs text-primary-400 font-medium">Все →</button>
+          </div>
+          <div id="recent-list" class="space-y-2"></div>
+          <div id="recent-empty" class="hidden text-center py-8 text-muted text-sm">Пока нет операций</div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== TRANSACTIONS SCREEN ==================== -->
+    <div id="screen-transactions" class="hidden flex flex-col min-h-screen">
+      <header id="tx-header" class="sticky top-0 z-30 px-4 pt-3 pb-2" style="background:transparent;border:none;">
+        <div class="flex items-center gap-3">
+          <button id="btn-back-home" class="p-2 -ml-2 rounded-xl transition" aria-label="Назад">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h1 class="text-lg font-bold">Все операции</h1>
+        </div>
+      </header>
+      <main class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 pb-28">
+        <div class="flex gap-2 mb-4 flex-wrap">
+          <button data-filter="all" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium bg-primary-600 text-white">Все</button>
+          <button data-filter="income" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-main">Доходы</button>
+          <button data-filter="expense" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-main">Расходы</button>
+          <button data-filter="transfer" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-main">Переводы</button>
+        </div>
+        <div id="all-transactions-list" class="space-y-2"></div>
+      </main>
+    </div>
+
+    <!-- ==================== ACTION SHEET ==================== -->
+    <div id="sheet-account" class="fixed inset-0 z-[110] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="sheet-account"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3 mb-2"></div>
+        <div class="px-5 pt-2 pb-6">
+          <div class="text-center mb-5">
+            <p id="sheet-account-name" class="text-lg font-bold">Счёт</p>
+            <p id="sheet-account-balance" class="text-2xl font-bold mt-1 text-primary-400">0 ₽</p>
+          </div>
+          <div id="sheet-actions" class="space-y-2">
+            <button type="button" data-start-action="expense" class="w-full flex items-center gap-3 active:scale-[0.98] transition text-white font-semibold py-3 px-4 rounded-xl" style="background:#e11d48">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background:rgba(255,255,255,0.2)">↓</span>
+              Расход
+            </button>
+            <button type="button" data-start-action="income" class="w-full flex items-center gap-3 active:scale-[0.98] transition text-white font-semibold py-3 px-4 rounded-xl" style="background:#059669">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background:rgba(255,255,255,0.2)">↑</span>
+              Доход
+            </button>
+            <button type="button" data-start-action="transfer" class="w-full flex items-center gap-3 active:scale-[0.98] transition text-white font-semibold py-3 px-4 rounded-xl" style="background:#0284c7">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background:rgba(255,255,255,0.2)">⇄</span>
+              Перевод
+            </button>
+          </div>
+          <button data-close="sheet-account" class="w-full py-3 text-muted font-medium rounded-xl hover:input-surface transition mt-2">
+            Отмена
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TRANSACTION MODAL ==================== -->
+    <div id="modal-transaction" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-transaction"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[92vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 id="modal-tx-title" class="text-lg font-bold">Новая операция</h3>
+            <button data-close="modal-transaction" class="p-2 rounded-xl input-surface hover:bg-slate-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Сумма</label>
+            <div class="relative">
+              <input id="input-amount" type="number" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3.5 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-primary-500" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-medium">₽</span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5" id="label-account-from">Счёт</label>
+            <select id="select-account-from" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"></select>
+          </div>
+
+          <div id="block-account-to" class="mb-4 hidden">
+            <label class="block text-xs text-muted mb-1.5">На счёт</label>
+            <select id="select-account-to" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"></select>
+          </div>
+
+          <div id="block-category" class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Категория</label>
+            <div id="categories-grid" class="grid grid-cols-4 gap-2"></div>
+            <div id="block-subcategory" class="mt-3 hidden">
+              <label class="block text-xs text-muted mb-1.5">Подкатегория</label>
+              <div id="subcategories-row" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Комментарий</label>
+            <input id="input-note" type="text" placeholder="Необязательно" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-xs text-muted mb-1.5">Дата</label>
+            <input id="input-date" type="date" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+
+          <button type="button" id="btn-save-tx" class="w-full bg-primary-600 hover:bg-primary-500 active:scale-[0.98] transition text-white font-semibold py-3.5 rounded-xl">
+            Сохранить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ADD ACCOUNT MODAL ==================== -->
+    <div id="modal-account" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-account"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold">Новый счёт</h3>
+            <button data-close="modal-account" class="p-2 rounded-xl input-surface hover:bg-slate-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Название</label>
+            <input id="input-account-name" type="text" placeholder="Например: Карта Тинькофф" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Начальный баланс</label>
+            <input id="input-account-balance" type="number" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div class="mb-6">
+            <label class="block text-xs text-muted mb-1.5">Иконка</label>
+            <div id="account-icons" class="flex flex-wrap gap-2">
+              <button data-icon="💵" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-primary-500 text-xl flex items-center justify-center">💵</button>
+              <button data-icon="💳" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">💳</button>
+              <button data-icon="🏦" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">🏦</button>
+              <button data-icon="💰" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">💰</button>
+              <button data-icon="🎯" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">🎯</button>
+              <button data-icon="📈" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">📈</button>
+              <button data-icon="🏠" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">🏠</button>
+              <button data-icon="✈️" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">✈️</button>
+            </div>
+          </div>
+          <button id="btn-save-account" class="w-full bg-primary-600 hover:bg-primary-500 active:scale-[0.98] transition text-white font-semibold py-3.5 rounded-xl">
+            Создать счёт
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS ==================== -->
+    <div id="modal-settings" class="fixed inset-0 z-[100] hidden overflow-x-hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-settings"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto overflow-x-hidden slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5 min-w-0 max-w-full box-border">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold">Настройки</h3>
+            <button data-close="modal-settings" class="p-2 rounded-xl input-surface hover:bg-slate-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          </div>
+
+          <!-- Appearance -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Оформление</p>
+          <div class="space-y-2 mb-5">
+            <div class="input-surface rounded-xl px-4 py-3">
+              <div class="flex items-center justify-between gap-3 mb-1">
+                <span class="font-medium shrink-0">Имя</span>
+                <span class="text-[10px] text-muted shrink-0">Привет, …</span>
+              </div>
+              <input id="input-user-name" type="text" maxlength="20" placeholder="Алексей" class="w-full bg-transparent border-0 outline-none text-sm text-main placeholder:text-muted min-w-0" />
+            </div>
+            <div class="flex items-center justify-between input-surface rounded-xl px-4 py-3">
+              <span class="font-medium">Тема</span>
+              <div class="flex rounded-lg p-1 gap-1 input-surface">
+                <button id="theme-dark" class="theme-btn px-3 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white">Тёмная</button>
+                <button id="theme-light" class="theme-btn px-3 py-1.5 rounded-md text-xs font-medium text-muted">Светлая</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between input-surface rounded-xl px-4 py-3">
+              <span class="font-medium">Размер текста</span>
+              <div class="flex rounded-lg p-0.5 gap-0.5 input-surface">
+                <button id="font-sm" class="font-size-btn px-2.5 py-1.5 rounded-md text-[10px] font-medium text-muted">A</button>
+                <button id="font-md" class="font-size-btn px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white">A</button>
+                <button id="font-lg" class="font-size-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-muted">A</button>
+                <button id="font-xl" class="font-size-btn px-2.5 py-1.5 rounded-md text-sm font-medium text-muted">A</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between input-surface rounded-xl px-4 py-3">
+              <span class="font-medium">Бюджеты на главной</span>
+              <div class="flex rounded-lg p-0.5 gap-0.5 input-surface">
+                <button id="budget-cols-1" class="budget-cols-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-muted">1 кол.</button>
+                <button id="budget-cols-2" class="budget-cols-btn px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white">2 кол.</button>
+              </div>
+            </div>
+
+            
+            <div class="input-surface rounded-xl px-4 py-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-medium">Прозрачность</span>
+                <span id="opacity-value" class="text-xs text-muted">92%</span>
+              </div>
+              <input type="range" id="opacity-range" min="0" max="100" step="5" value="92" class="w-full accent-sky-500">
+              <p class="text-[10px] text-muted mt-1">Блоки на главном экране</p>
+            </div>
+            <button id="btn-wallpaper" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Фон</span>
+              <span class="text-xs text-muted">Готовые фоны →</span>
+            </button>
+          </div>
+
+          <!-- Data management -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Данные</p>
+          <div class="space-y-2 mb-5">
+            <button id="btn-manage-accounts" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Счета</span>
+              <span class="text-xs text-muted">Редактировать →</span>
+            </button>
+
+            <button id="btn-manage-folders" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Папки счетов</span>
+              <span class="text-xs text-muted">Группы →</span>
+            </button>
+
+            <button id="btn-manage-categories" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Категории</span>
+              <span class="text-xs text-muted">Создать / Изменить →</span>
+            </button>
+            <button id="btn-manage-budgets" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Бюджеты</span>
+              <span class="text-xs text-muted">Создать / Изменить →</span>
+            </button>
+          </div>
+
+
+          <!-- Order accordion -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Порядок</p>
+          <div class="space-y-2 mb-5" id="order-accordion">
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="blocks">
+                <div>
+                  <p class="font-medium">Блоки на главной</p>
+                  <p class="text-[10px] text-muted">Расходы / доходы / счета / операции</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-blocks" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-xs text-muted my-2">Включая порядок бюджетов расходов и доходов</p>
+                <div id="block-order-list" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="accounts">
+                <div>
+                  <p class="font-medium">Счета и папки</p>
+                  <p class="text-[10px] text-muted">Порядок в блоке «Мои счета»</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-accounts" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-xs text-muted my-2">Папки и счета можно менять местами</p>
+                <div id="accounts-order-list" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="actions">
+                <div>
+                  <p class="font-medium">Типы операций</p>
+                  <p class="text-[10px] text-muted">Расход / доход / перевод при создании</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-actions" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-xs text-muted my-2">Порядок кнопок при новой операции</p>
+                <div id="action-order-list" class="space-y-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sync -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Синхронизация</p>
+          <div class="space-y-2 mb-5">
+            <button id="btn-export-json" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <div class="text-left">
+                <span class="font-medium block">Резервная копия</span>
+                <span class="text-xs text-muted">Скачать JSON</span>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            </button>
+            <button id="btn-share-telegram" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <div class="text-left">
+                <span class="font-medium block">Отправить в Telegram</span>
+                <span class="text-xs text-muted">Через «Поделиться»</span>
+              </div>
+              <span class="text-lg">✈️</span>
+            </button>
+            <button id="btn-import-json" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <div class="text-left">
+                <span class="font-medium block">Восстановить</span>
+                <span class="text-xs text-muted">Из файла JSON</span>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+            </button>
+            <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
+            <button id="btn-export" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Экспорт в CSV</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            </button>
+          </div>
+
+
+            <button id="btn-clear-data" class="w-full flex items-center justify-between bg-rose-600/10 text-rose-400 rounded-xl px-4 py-3.5 transition">
+            <div class="text-left">
+              <span class="font-medium block">Очистить данные</span>
+              <span class="text-[10px] text-rose-400/80">Категории расходов и доходов сохранятся</span>
+            </div>
+          </button>
+
+          <p class="text-center text-xs text-muted mt-6">Фино v3.11</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MANAGE ACCOUNTS ==================== -->
+    <div id="modal-manage-accounts" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-manage-accounts"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[85vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">Счета</h3>
+            <button data-close="modal-manage-accounts" class="p-2 rounded-xl input-surface"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+          </div>
+          <div id="manage-accounts-list" class="space-y-2 mb-4"></div>
+          <button id="btn-add-account-from-manage" class="w-full bg-primary-600 hover:bg-primary-500 text-white font-semibold py-3 rounded-xl">+ Добавить счёт</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== EDIT ACCOUNT ==================== -->
+    <div id="modal-edit-account" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-edit-account"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold">Редактировать счёт</h3>
+            <button data-close="modal-edit-account" class="p-2 rounded-xl input-surface"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Название</label>
+            <input id="edit-account-name" type="text" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Баланс счёта</label>
+            <input id="edit-account-balance" type="number" inputmode="decimal" step="0.01" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            <p class="text-[10px] text-muted mt-1">Можно скорректировать фактический остаток. Операции не изменятся.</p>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Иконка</label>
+            <div id="edit-account-icons" class="flex flex-wrap gap-2">
+              <button data-icon="💵" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">💵</button>
+              <button data-icon="💳" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">💳</button>
+              <button data-icon="🏦" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">🏦</button>
+              <button data-icon="💰" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">💰</button>
+              <button data-icon="🎯" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">🎯</button>
+              <button data-icon="📈" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">📈</button>
+              <button data-icon="🏠" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">🏠</button>
+              <button data-icon="✈️" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">✈️</button>
+            </div>
+          </div>
+          <button id="btn-save-edit-account" class="w-full bg-primary-600 hover:bg-primary-500 text-white font-semibold py-3.5 rounded-xl mb-2">Сохранить</button>
+          <button id="btn-delete-account" class="w-full bg-rose-600/20 text-rose-400 font-medium py-3 rounded-xl">Удалить счёт</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== WALLPAPER ==================== -->
+    <div id="modal-wallpaper" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-wallpaper"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[85vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="px-5 pt-3 pb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold">Фон</h2>
+            <button data-close="modal-wallpaper" class="p-2 rounded-xl input-surface text-sm">✕</button>
+          </div>
+          <div id="bg-presets-grid" class="grid grid-cols-2 gap-3 mb-4"></div>
+          <button id="btn-remove-wallpaper" type="button" class="w-full bg-rose-600/20 text-rose-400 font-medium py-3 rounded-xl">Убрать фон</button>
+        </div>
+      </div>
+    </div>
+
+<!-- CREATE / EDIT BUDGET -->
+    <div id="modal-budget" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-budget"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 id="budget-modal-title" class="text-lg font-bold">Новый бюджет</h3>
+            <button data-close="modal-budget" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Категория</label>
+            <div class="flex gap-2 mb-3">
+              <button type="button" id="budget-kind-expense" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-rose-600 text-white">Расход</button>
+              <button type="button" id="budget-kind-income" class="flex-1 py-2.5 rounded-xl text-sm font-medium input-surface text-main">Доход</button>
+            </div>
+            <select id="budget-category" class="w-full input-surface border rounded-xl px-4 py-3 text-sm"></select>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Период</label>
+            <div class="flex gap-2">
+              <button type="button" id="budget-period-month" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-primary-600 text-white">На месяц</button>
+              <button type="button" id="budget-period-year" class="flex-1 py-2.5 rounded-xl text-sm font-medium input-surface text-main">На год</button>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label id="budget-limit-label" class="block text-xs text-muted mb-1.5">Лимит на месяц (₽)</label>
+            <input id="budget-limit" type="number" inputmode="decimal" placeholder="20000" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <label class="flex items-center gap-3 mb-3 cursor-pointer">
+            <input id="budget-show-home" type="checkbox" checked class="w-5 h-5 rounded accent-sky-500" />
+            <span class="text-sm">Показывать на главном экране</span>
+          </label>
+          <label id="budget-carry-label" class="flex items-start gap-3 mb-2 cursor-pointer">
+            <input id="budget-auto-carry" type="checkbox" class="w-5 h-5 rounded accent-sky-500 mt-0.5" />
+            <span class="text-sm leading-snug">Переносить остаток на следующий месяц</span>
+          </label>
+          <div id="budget-carry-info" class="hidden text-xs text-muted mb-3 px-1"></div>
+          <button id="btn-save-budget" type="button" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl mb-2">Сохранить</button>
+          <button id="btn-delete-budget" type="button" class="hidden w-full bg-rose-600/20 text-rose-400 font-medium py-3 rounded-xl">Удалить бюджет</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGE BUDGETS -->
+    <div id="modal-manage-budgets" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-manage-budgets"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[85vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg font-bold">Бюджеты</h3>
+            <button data-close="modal-manage-budgets" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <p class="text-[10px] text-muted mb-3">Меняйте порядок стрелками ↑ ↓</p>
+          <div id="manage-budgets-list" class="space-y-2 mb-4"></div>
+          <button id="btn-create-budget" class="w-full bg-primary-600 text-white font-semibold py-3 rounded-xl">+ Создать бюджет</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS SCREEN (simple) -->
+    <div id="screen-analytics" class="fixed inset-0 z-[90] hidden bg-[var(--bg)] overflow-hidden">
+      <div class="max-w-lg mx-auto h-full max-h-[100dvh] flex flex-col overflow-hidden">
+        <header class="shrink-0 z-30 header-surface px-4 pt-3 pb-3 flex items-center gap-3">
+          <button id="btn-back-from-analytics" class="p-2 -ml-2 rounded-xl">←</button>
+          <h1 class="text-lg font-bold">Аналитика</h1>
+        </header>
+        <main class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 pb-16">
+          <div class="flex gap-2 mb-3 flex-wrap">
+            <button data-period="month" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium bg-primary-600 text-white">Этот месяц</button>
+            <button data-period="prev_month" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-muted">Прошлый месяц</button>
+            <button data-period="year" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-muted">Этот год</button>
+            <button data-period="prev_year" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-muted">Прошлый год</button>
+            <button data-period="all" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-muted">Всё время</button>
+            <button data-period="custom" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-muted">Свой период</button>
+          </div>
+          <div id="custom-period-block" class="hidden card-surface border rounded-xl p-3 mb-3">
+            <div class="grid grid-cols-2 gap-2 mb-2">
+              <div>
+                <label class="text-[10px] text-muted">С</label>
+                <input type="date" id="an-date-from" class="w-full input-surface rounded-lg px-2 py-2 text-sm text-main">
+              </div>
+              <div>
+                <label class="text-[10px] text-muted">По</label>
+                <input type="date" id="an-date-to" class="w-full input-surface rounded-lg px-2 py-2 text-sm text-main">
+              </div>
+            </div>
+            <button type="button" id="btn-apply-custom-period" class="w-full py-2 rounded-lg bg-primary-600 text-white text-sm font-medium">Применить</button>
+          </div>
+          <p id="an-period-label" class="text-xs text-muted mb-3"></p>
+
+          <div class="card-surface border rounded-2xl p-4 mb-4">
+            <p class="text-sm text-muted mb-2">Итого за период</p>
+            <div class="flex justify-between"><span>Доходы</span><span id="an-income" class="text-emerald-400 font-semibold">0</span></div>
+            <div class="flex justify-between mt-1"><span>Расходы</span><span id="an-expense" class="text-rose-400 font-semibold">0</span></div>
+            <div class="flex justify-between mt-2 pt-2 border-t border-slate-700"><span>Разница</span><span id="an-diff" class="font-bold">0</span></div>
+          </div>
+
+          <div class="card-surface border rounded-2xl p-4 mb-4">
+            <p class="text-sm font-medium text-rose-400 mb-3">Расходы по категориям</p>
+            <div id="analytics-by-category" class="space-y-2"></div>
+          </div>
+
+          <div class="card-surface border rounded-2xl p-4 mb-4">
+            <p class="text-sm font-medium text-emerald-400 mb-3">Доходы по категориям</p>
+            <div id="analytics-by-income" class="space-y-2"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+  
+    <div id="modal-manage-categories" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-manage-categories"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">Категории</h3>
+            <button data-close="modal-manage-categories" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="flex gap-2 mb-3">
+            <button id="cat-tab-expense" class="cat-tab flex-1 py-2 rounded-lg text-sm font-medium bg-rose-600 text-white">Расходы</button>
+            <button id="cat-tab-income" class="cat-tab flex-1 py-2 rounded-lg text-sm font-medium input-surface text-main">Доходы</button>
+          </div>
+          <div class="flex gap-2 mb-3">
+            <button type="button" id="btn-cat-sort-alpha" class="flex-1 py-2 rounded-lg text-xs font-medium input-surface border text-main">А → Я</button>
+            <button type="button" id="btn-cat-sort-manual" class="flex-1 py-2 rounded-lg text-xs font-medium input-surface border text-main">Вручную ↑↓</button>
+          </div>
+          <p id="cat-sort-hint" class="text-[10px] text-muted mb-3">Сортировка: по алфавиту</p>
+          <div id="manage-categories-list" class="space-y-2 mb-4"></div>
+          <button id="btn-open-add-category" class="w-full bg-primary-600 text-white font-semibold py-3 rounded-xl">+ Добавить категорию</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD / EDIT CATEGORY -->
+    <div id="modal-edit-category" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-edit-category"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 id="cat-edit-title" class="text-lg font-bold">Категория</h3>
+            <button data-close="modal-edit-category" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Название</label>
+            <input id="cat-edit-name" type="text" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" placeholder="Название" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Иконка</label>
+            <div id="cat-icon-grid" class="grid grid-cols-8 gap-2 max-h-40 overflow-y-auto no-scrollbar"></div>
+          </div>
+          <div id="cat-subcategories-block" class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Подкатегории</label>
+            <div id="cat-subs-list" class="space-y-2 mb-2"></div>
+            <div class="flex gap-2">
+              <input id="cat-sub-name" type="text" placeholder="Новая подкатегория" class="flex-1 input-surface border rounded-xl px-3 py-2 text-sm" />
+              <button id="btn-add-sub" class="px-3 bg-primary-600 text-white rounded-xl text-sm">+</button>
+            </div>
+          </div>
+          <button id="btn-save-category" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl mb-2">Сохранить</button>
+          <button id="btn-delete-category-full" class="hidden w-full bg-rose-600/20 text-rose-400 font-medium py-3 rounded-xl">Удалить категорию</button>
+        </div>
+      </div>
+    </div>
+
+  
+    <div id="modal-manage-folders" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-manage-folders"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[85vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">Папки счетов</h3>
+            <button data-close="modal-manage-folders" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div id="manage-folders-list" class="space-y-2 mb-4"></div>
+          <button id="btn-create-folder" class="w-full bg-primary-600 text-white font-semibold py-3 rounded-xl">+ Создать папку</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-folder" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-folder"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 id="folder-modal-title" class="text-lg font-bold">Новая папка</h3>
+            <button data-close="modal-folder" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5">Название</label>
+            <input id="folder-name" type="text" placeholder="Накопления" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5">Иконка (эмодзи)</label>
+            <input id="folder-icon" type="text" value="📁" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-5">
+            <label class="block text-xs text-muted mb-1.5">Счета в папке</label>
+            <div id="folder-accounts-checks" class="max-h-48 overflow-y-auto space-y-0.5"></div>
+          </div>
+          <button id="btn-save-folder" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+  
+    <!-- BUDGET ANALYTICS -->
+    <div id="modal-budget-analytics" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-budget-analytics"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[92vh] flex flex-col slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
+        <div class="px-5 pt-2 pb-3 flex items-start justify-between gap-3 shrink-0">
+          <div class="min-w-0">
+            <h3 id="ba-title" class="text-lg font-bold flex items-center gap-2"><span id="ba-emoji">📦</span><span id="ba-name">Бюджет</span></h3>
+            <p id="ba-subtitle" class="text-xs text-muted mt-0.5">На месяц</p>
+          </div>
+          <button type="button" data-close="modal-budget-analytics" class="p-2 rounded-xl input-surface shrink-0">✕</button>
+        </div>
+        <div class="px-5 pb-3 grid grid-cols-3 gap-2 shrink-0">
+          <div class="input-surface rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
+            <p class="text-xs text-muted mb-0.5 fit-line w-full">Этот период</p>
+            <p id="ba-current" class="text-sm font-bold text-main tabular-nums fit-line leading-tight w-full">0 ₽</p>
+            <p id="ba-current-pct" class="text-xs mt-0.5 text-muted fit-line w-full">0%</p>
+          </div>
+          <div class="input-surface rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
+            <p class="text-xs text-muted mb-0.5 fit-line w-full">Среднее</p>
+            <p id="ba-avg" class="text-sm font-bold text-main tabular-nums fit-line leading-tight w-full">0 ₽</p>
+            <p class="text-xs mt-0.5 text-muted fit-line w-full">за период</p>
+          </div>
+          <div class="input-surface rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
+            <p class="text-xs text-muted mb-0.5 fit-line w-full">В лимите</p>
+            <p id="ba-ok" class="text-sm font-bold text-emerald-500 tabular-nums fit-line leading-tight w-full">0 из 0</p>
+            <p id="ba-ok-pct" class="text-xs mt-0.5 text-muted fit-line w-full">0%</p>
+          </div>
+        </div>
+        <div id="ba-years-wrap" class="px-5 pb-2 shrink-0 hidden">
+          <p class="text-[11px] font-medium text-muted mb-1.5">Год</p>
+          <div id="ba-years-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+        <p class="px-5 text-xs font-medium text-muted mb-2 shrink-0">По месяцам</p>
+        <div id="ba-months-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-8 space-y-2.5"></div>
+      </div>
+    </div>
+
+<script src="app.js"></script>
+
+    <!-- CREATE DEBT -->
+    <div id="modal-debt" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-debt"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="debt-modal-title" class="text-lg font-bold">Новый долг</h3>
+            <button type="button" data-close="modal-debt" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="flex gap-2 mb-4">
+            <button type="button" id="debt-kind-lent" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-amber-600 text-white">Я дал</button>
+            <button type="button" id="debt-kind-borrowed" class="flex-1 py-2.5 rounded-xl text-sm font-medium input-surface text-main">Мне дали</button>
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5" id="debt-person-label">Кому дал</label>
+            <input id="debt-person" type="text" maxlength="40" placeholder="Имя" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5">Сумма (₽)</label>
+            <input id="debt-amount" type="number" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5" id="debt-account-label">Со счёта</label>
+            <select id="debt-account" class="w-full input-surface border rounded-xl px-4 py-3 text-sm"></select>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Комментарий</label>
+            <input id="debt-note" type="text" maxlength="80" placeholder="Необязательно" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <button type="button" id="btn-save-debt" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPAY DEBT -->
+    <div id="modal-debt-repay" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-debt-repay"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-bold">Возврат долга</h3>
+            <button type="button" data-close="modal-debt-repay" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="card-surface border rounded-2xl p-4 mb-4">
+            <p id="repay-debt-title" class="font-semibold text-main"></p>
+            <p id="repay-debt-sub" class="text-xs text-muted mt-1"></p>
+            <p class="text-sm mt-2">Осталось: <span id="repay-debt-left" class="font-bold text-amber-500"></span></p>
+          </div>
+          <div class="flex gap-2 mb-4">
+            <button type="button" id="repay-mode-full" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-primary-600 text-white">Полностью</button>
+            <button type="button" id="repay-mode-partial" class="flex-1 py-2.5 rounded-xl text-sm font-medium input-surface text-main">Частично</button>
+          </div>
+          <div class="mb-3" id="repay-amount-wrap">
+            <label class="block text-xs text-muted mb-1.5">Сумма возврата (₽)</label>
+            <input id="repay-amount" type="number" inputmode="decimal" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5" id="repay-account-label">На счёт</label>
+            <select id="repay-account" class="w-full input-surface border rounded-xl px-4 py-3 text-sm"></select>
+          </div>
+          <button type="button" id="btn-confirm-repay" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl mb-2">Подтвердить возврат</button>
+          <button type="button" id="btn-delete-debt" class="w-full bg-rose-600/15 text-rose-400 font-medium py-3 rounded-xl">Удалить долг</button>
+        </div>
+      </div>
+    </div>
+
+</body>
+</html>
