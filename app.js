@@ -1362,7 +1362,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v318-share');
+    var cache = await caches.open('fino-v3181-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2357,6 +2357,12 @@ function refreshAutoCarryBalances() {
 
 
 
+function budgetProgressColor(pct) {
+  if (pct >= 90) return '#f43f5e';
+  if (pct >= 70) return '#f97316';
+  return '#22c55e';
+}
+
 function renderBudgetCardsHtml(items, isIncome) {
   return items.map(function(b) {
     const cat = getCategory(b.categoryId) || { name: '?', emoji: '📦' };
@@ -2469,6 +2475,22 @@ function renderManageBudgets() {
 }
 
 
+
+
+function setBudgetPeriodUI(period) {
+  state._budgetPeriod = period === 'year' ? 'year' : 'month';
+  var m = document.getElementById('budget-period-month');
+  var y = document.getElementById('budget-period-year');
+  var label = document.getElementById('budget-limit-label');
+  if (m) m.className = 'flex-1 py-2.5 rounded-xl text-sm font-medium ' + (state._budgetPeriod === 'month' ? 'bg-primary-600 text-white' : 'input-surface text-main');
+  if (y) y.className = 'flex-1 py-2.5 rounded-xl text-sm font-medium ' + (state._budgetPeriod === 'year' ? 'bg-primary-600 text-white' : 'input-surface text-main');
+  if (label) label.textContent = state._budgetPeriod === 'year' ? 'Лимит на год (₽)' : 'Лимит на месяц (₽)';
+  var carryLabel = document.getElementById('budget-carry-label');
+  if (carryLabel) {
+    if (state._budgetPeriod === 'month') carryLabel.classList.remove('hidden');
+    else carryLabel.classList.add('hidden');
+  }
+}
 
 function setBudgetKindUI(kind) {
   state._budgetKind = kind === 'income' ? 'income' : 'expense';
@@ -3373,6 +3395,7 @@ function openSettings() {
   }
 }
 window.openSettings = openSettings;
+window.setBudgetPeriodUI = setBudgetPeriodUI;
 
 function handleSettingsClick(e) {
   const btn = e.target.closest('button');
@@ -3861,6 +3884,7 @@ window.selectCatIcon = selectCatIcon;
 window.removeSub = removeSub;
 window.openAddCategory = openAddCategory;
 window.openSettings = openSettings;
+window.setBudgetPeriodUI = setBudgetPeriodUI;
 window.toggleFolder = toggleFolder;
 window.openEditFolder = openEditFolder;
 window.deleteFolder = deleteFolder;
