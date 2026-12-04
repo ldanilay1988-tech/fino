@@ -1360,7 +1360,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v318-share');
+    var cache = await caches.open('fino-v319-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2284,61 +2284,76 @@ function getSpentForPeriodKey(categoryId, periodKey, kind) {
     .reduce(function(s, t) { return s + (Number(t.amount) || 0); }, 0);
 }
 
+/**
+ * Carry into a given month (0=Jan … 11=Dec) within year.
+ * Chains month-by-month from January of that year only (no cross-year carry).
+ * Returns both positive (underspend) and negative (overspend) remainders.
+ */
+function computeCarryIntoMonth(b, year, monthIndex) {
+  if (!b || b.period === 'year' || !b.autoCarry) return 0;
+  if (monthIndex <= 0) return 0;
+  var kind = b.kind === 'income' ? 'income' : 'expense';
+  var base = Number(b.limit) || 0;
+  var carry = 0;
+  for (var m = 0; m < monthIndex; m++) {
+    var spent = getSpentForMonth(b.categoryId, year, m, kind);
+    var effective = base + carry;
+    carry = Math.round((effective - spent) * 100) / 100;
+  }
+  return carry;
+}
+
 function getBudgetEffectiveLimit(b) {
   var base = Number(b.limit) || 0;
-  // Year budgets never use carry
-  var carry = (b.period === 'year') ? 0 : (Number(b.carryBalance) || 0);
+  if (b.period === 'year' || !b.autoCarry) return base;
+  var carry = Number(b.carryBalance);
+  if (!Number.isFinite(carry)) {
+    var now = new Date();
+    carry = computeCarryIntoMonth(b, now.getFullYear(), now.getMonth());
+  }
   return base + carry;
 }
 
-/**
- * On month change with autoCarry:
- *   remain = (limit + carryIntoPrevMonth) - spentInPrevMonth
- *   both positive (under budget) and negative (over budget) are carried.
- * On year change (Jan of new year): carry resets to 0 — no transfer from previous year.
- */
+function getBudgetLimitForMonth(b, year, monthIndex) {
+  var base = Number(b.limit) || 0;
+  if (b.period === 'year') {
+    return base / 12;
+  }
+  if (!b.autoCarry) return base;
+  return base + computeCarryIntoMonth(b, year, monthIndex);
+}
+
+/** Recompute carryBalance from full history of the current year (reliable even if app was closed over month boundary). */
+function syncBudgetCarryFromHistory(b) {
+  if (!b) return false;
+  var before = Number(b.carryBalance) || 0;
+  if (b.period === 'year' || !b.autoCarry) {
+    b.carryBalance = 0;
+    b.nextCarryBalance = null;
+    return before !== 0;
+  }
+  var now = new Date();
+  var carry = computeCarryIntoMonth(b, now.getFullYear(), now.getMonth());
+  b.carryBalance = carry;
+  b.lastPeriodKey = currentMonthKey();
+  // preview next month carry from current month state
+  var spent = getBudgetSpent(b.categoryId, 'month', b.kind === 'income' ? 'income' : 'expense');
+  var effective = (Number(b.limit) || 0) + carry;
+  b.nextCarryBalance = Math.round((effective - spent) * 100) / 100;
+  return before !== carry;
+}
+
 function rollBudgetPeriods() {
   if (!Array.isArray(state.budgets)) return;
   var changed = false;
   state.budgets.forEach(function(b) {
     var period = b.period === 'year' ? 'year' : 'month';
     b.period = period;
-    var key = getBudgetPeriodKey(period);
+    if (syncBudgetCarryFromHistory(b)) changed = true;
     if (!b.lastPeriodKey) {
-      b.lastPeriodKey = key;
-      if (b.carryBalance == null) b.carryBalance = 0;
+      b.lastPeriodKey = getBudgetPeriodKey(period);
       changed = true;
-      return;
     }
-    if (b.lastPeriodKey === key) return;
-
-    var prevKey = b.lastPeriodKey;
-
-    if (period === 'year') {
-      // Annual budgets: never carry
-      b.carryBalance = 0;
-    } else if (period === 'month' && b.autoCarry) {
-      var prevYear = String(prevKey).slice(0, 4);
-      var curYear = String(key).slice(0, 4);
-      if (prevYear !== curYear) {
-        // New calendar year — start from zero, do not carry last year's remainder
-        b.carryBalance = 0;
-      } else {
-        // Compute remainder of the previous month (can be + or -)
-        var kind = b.kind === 'income' ? 'income' : 'expense';
-        var spentPrev = getSpentForPeriodKey(b.categoryId, prevKey, kind);
-        var effectivePrev = (Number(b.limit) || 0) + (Number(b.carryBalance) || 0);
-        var remain = Math.round((effectivePrev - spentPrev) * 100) / 100;
-        b.carryBalance = remain;
-      }
-    } else {
-      // autoCarry off or not monthly
-      b.carryBalance = 0;
-    }
-
-    b.nextCarryBalance = null;
-    b.lastPeriodKey = key;
-    changed = true;
   });
   if (changed) {
     try { saveData(); } catch (e) {}
@@ -2347,16 +2362,10 @@ function rollBudgetPeriods() {
 
 function refreshAutoCarryBalances() {
   (state.budgets || []).forEach(function(b) {
-    if (b.period === 'year' || !b.autoCarry) {
-      if (!b.autoCarry) b.nextCarryBalance = null;
-      return;
-    }
-    // Preview of what would carry to NEXT month from current month state
-    var spent = getBudgetSpent(b.categoryId, 'month', b.kind === 'income' ? 'income' : 'expense');
-    var effective = getBudgetEffectiveLimit(b);
-    b.nextCarryBalance = Math.round((effective - spent) * 100) / 100;
+    syncBudgetCarryFromHistory(b);
   });
 }
+
 
 
 function renderBudgetCardsHtml(items, isIncome) {
@@ -2660,6 +2669,7 @@ function getCategoryTxYears(categoryId, kind) {
 }
 
 function openBudgetAnalytics(budgetId) {
+  try { rollBudgetPeriods(); } catch (e) {}
   const b = (state.budgets || []).find(x => x.id === budgetId);
   if (!b) return;
   if (state._baBudgetId !== budgetId) state._baYear = null;
@@ -2674,7 +2684,11 @@ function openBudgetAnalytics(budgetId) {
   if (emojiEl) emojiEl.textContent = cat.emoji || '📦';
   if (nameEl) nameEl.textContent = cat.name || 'Бюджет';
   if (subEl) {
-    subEl.textContent = ((b.kind === 'income' ? 'Доход' : 'Расход') + ' · ' + (period === 'year' ? 'на год' : 'на месяц')) + ' · ' + formatMoneyPlain(limit);
+    var sub = ((b.kind === 'income' ? 'Доход' : 'Расход') + ' · ' + (period === 'year' ? 'на год' : 'на месяц')) + ' · ' + formatMoneyPlain(limit);
+    if (period === 'month' && b.autoCarry && Math.abs(effective - limit) > 0.001) {
+      sub += ' (с переносом: ' + formatMoneyPlain(effective) + ')';
+    }
+    subEl.textContent = sub;
   }
 
   state._baBudgetId = budgetId;
@@ -2716,7 +2730,8 @@ function openBudgetAnalytics(budgetId) {
     const isCurrent = (year === nowY && m === nowM);
     let lim = monthPace;
     if (period === 'month') {
-      lim = (isCurrent) ? effective : limit;
+      // Effective limit with chained carry for this month of the selected year
+      lim = getBudgetLimitForMonth(b, year, m);
     }
     const pctRaw = lim > 0 ? Math.round(spent / lim * 100) : 0;
     let status = 'ok';
