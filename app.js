@@ -1373,7 +1373,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31862-share');
+    var cache = await caches.open('fino-v31872-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2303,22 +2303,26 @@ function getSpentForPeriodKey(categoryId, periodKey, kind) {
  * + недорасход, − перерасход.
  */
 function computeCarryIntoMonth(b, year, monthIndex) {
-  // В текущий месяц переносится остаток ТОЛЬКО прошлого месяца:
-  // remain = лимит - траты_прошлого_месяца (+ или −)
-  // Пустые месяцы в начале года не «надувают» лимит.
-  // Новый год (monthIndex === 0) — без переноса.
+  // Цепочка по всем месяцам ТЕКУЩЕГО года:
+  // remain = лимит + перенос_в_месяц - траты_месяца → уходит в следующий.
+  // Январь (monthIndex 0) — без переноса. Новый год — с нуля.
+  // Плюс и минус переносятся.
   if (!b || b.period === 'year' || !b.autoCarry) return 0;
   if (!(monthIndex > 0)) return 0;
   var kind = b.kind === 'income' ? 'income' : 'expense';
   var base = Number(b.limit) || 0;
-  var spentPrev;
-  if (typeof getSpentForMonth === 'function') {
-    spentPrev = getSpentForMonth(b.categoryId, year, monthIndex - 1, kind);
-  } else {
-    var key = String(year) + '-' + String(monthIndex).padStart(2, '0');
-    spentPrev = getSpentForPeriodKey(b.categoryId, key, kind);
+  var carry = 0;
+  for (var m = 0; m < monthIndex; m++) {
+    var spent;
+    if (typeof getSpentForMonth === 'function') {
+      spent = getSpentForMonth(b.categoryId, year, m, kind);
+    } else {
+      var key = String(year) + '-' + String(m + 1).padStart(2, '0');
+      spent = getSpentForPeriodKey(b.categoryId, key, kind);
+    }
+    carry = Math.round((base + carry - spent) * 100) / 100;
   }
-  return Math.round((base - spentPrev) * 100) / 100;
+  return carry;
 }
 
 function getBudgetEffectiveLimit(b) {
@@ -2770,14 +2774,9 @@ function openBudgetAnalytics(budgetId) {
     let lim = monthPace;
     var carryIn = 0;
     if (period === 'month') {
-      // Прошедшие месяцы — базовый лимит; текущий/будущие — с переносом от прошлого месяца
-      if (isCurrent || (year === nowY && m > nowM) || year > nowY) {
-        carryIn = b.autoCarry ? computeCarryIntoMonth(b, year, m) : 0;
-        lim = limit + carryIn;
-      } else {
-        lim = limit;
-        carryIn = 0;
-      }
+      // Перенос по цепочке месяцев года — видно у каждого месяца
+      carryIn = b.autoCarry ? computeCarryIntoMonth(b, year, m) : 0;
+      lim = limit + carryIn;
     }
     const pctRaw = lim > 0 ? Math.round(spent / lim * 100) : 0;
     let status = 'ok';
