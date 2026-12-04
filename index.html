@@ -646,9 +646,24 @@
       overflow-x: hidden !important;
     }
 
+  
+    /* Light themes: "Этот месяц / Этот год" titles black */
+    html:not(.dark) #card-month span.font-semibold.fit-line,
+    html:not(.dark) #card-year span.font-semibold.fit-line,
+    body.light-wallpaper #card-month span.font-semibold.fit-line,
+    body.light-wallpaper #card-year span.font-semibold.fit-line,
+    html:not(.dark) #card-month .text-muted.font-semibold,
+    html:not(.dark) #card-year .text-muted.font-semibold,
+    body.light-wallpaper #card-month .text-muted.font-semibold,
+    body.light-wallpaper #card-year .text-muted.font-semibold {
+      color: #0f172a !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen dark">
+  <input type="file" id="import-file-input" accept=".json,application/json,text/plain,application/octet-stream,*/*" tabindex="-1" aria-hidden="true" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1;" />
+
   <div id="wallpaper-layer" class="pointer-events-none hidden" aria-hidden="true" style="position:fixed;top:0;left:0;width:100%;height:100vh;z-index:-1;overflow:hidden;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;">
     <div id="wallpaper-img" style="position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center top;background-repeat:no-repeat;transform:translateZ(0);"></div>
     <div id="wallpaper-pattern" style="position:absolute;inset:0;opacity:0;"></div>
@@ -864,7 +879,7 @@
           <div class="mb-4">
             <label class="block text-xs text-muted mb-1.5">Сумма</label>
             <div class="relative">
-              <input id="input-amount" type="number" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3.5 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-primary-500" />
+              <input id="input-amount" type="text" inputmode="decimal" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3.5 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-primary-500" />
               <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-medium">₽</span>
             </div>
           </div>
@@ -925,7 +940,7 @@
           </div>
           <div class="mb-4">
             <label class="block text-xs text-muted mb-1.5">Начальный баланс</label>
-            <input id="input-account-balance" type="number" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            <input id="input-account-balance" type="text" inputmode="decimal" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
           <div class="mb-6">
             <label class="block text-xs text-muted mb-1.5">Иконка</label>
@@ -1104,7 +1119,7 @@
               </div>
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
             </button>
-            <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
+            
             <button id="btn-export" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
               <span class="font-medium">Экспорт в CSV</span>
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
@@ -1156,7 +1171,7 @@
           </div>
           <div class="mb-4">
             <label class="block text-xs text-muted mb-1.5">Баланс счёта</label>
-            <input id="edit-account-balance" type="number" inputmode="decimal" step="0.01" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            <input id="edit-account-balance" type="text" inputmode="decimal" inputmode="decimal" step="0.01" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
             <p class="text-[10px] text-muted mt-1">Можно скорректировать фактический остаток. Операции не изменятся.</p>
           </div>
           <div class="mb-4">
@@ -1222,7 +1237,7 @@
           </div>
           <div class="mb-4">
             <label id="budget-limit-label" class="block text-xs text-muted mb-1.5">Лимит на месяц (₽)</label>
-            <input id="budget-limit" type="number" inputmode="decimal" placeholder="20000" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+            <input id="budget-limit" type="text" inputmode="decimal" inputmode="decimal" placeholder="20000" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
           </div>
           <label class="flex items-center gap-3 mb-3 cursor-pointer">
             <input id="budget-show-home" type="checkbox" checked class="w-5 h-5 rounded accent-sky-500" />
@@ -1467,7 +1482,7 @@
           </div>
           <div class="mb-3">
             <label class="block text-xs text-muted mb-1.5">Сумма (₽)</label>
-            <input id="debt-amount" type="number" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+            <input id="debt-amount" type="text" inputmode="decimal" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
           </div>
           <div class="mb-3">
             <label class="block text-xs text-muted mb-1.5" id="debt-account-label">Со счёта</label>
@@ -1503,7 +1518,7 @@
           </div>
           <div class="mb-3" id="repay-amount-wrap">
             <label class="block text-xs text-muted mb-1.5">Сумма возврата (₽)</label>
-            <input id="repay-amount" type="number" inputmode="decimal" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+            <input id="repay-amount" type="text" inputmode="decimal" inputmode="decimal" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
           </div>
           <div class="mb-4">
             <label class="block text-xs text-muted mb-1.5" id="repay-account-label">На счёт</label>

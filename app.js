@@ -169,14 +169,34 @@ function saveData() {
 
 // ==================== Helpers ====================
 
+function parseAmount(value) {
+  if (value === null || value === undefined) return NaN;
+  if (typeof value === 'number') return Math.round(value * 100) / 100;
+  var s = String(value).trim();
+  if (!s) return NaN;
+  s = s.replace(/\s/g, '').replace(/₽/g, '');
+  if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      s = s.replace(/,/g, '');
+    }
+  } else if (s.indexOf(',') >= 0) {
+    s = s.replace(',', '.');
+  }
+  var n = parseFloat(s);
+  if (!isFinite(n)) return NaN;
+  return Math.round(n * 100) / 100;
+}
+
 function formatMoney(amount) {
   const sign = amount > 0 ? '+' : amount < 0 ? '−' : '';
-  const abs = Math.abs(amount);
-  return sign + new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(abs) + ' ₽';
+  const abs = Math.abs(Number(amount) || 0);
+  return sign + new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(abs) + ' ₽';
 }
 
 function formatMoneyPlain(amount) {
-  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(amount) + ' ₽';
+  return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(amount) || 0) + ' ₽';
 }
 
 function uuid() {
@@ -889,7 +909,7 @@ function openEditTransaction(id) {
   const titleEl = document.getElementById('modal-tx-title');
   if (titleEl) titleEl.textContent = titleMap[t.type] || 'Редактировать';
 
-  document.getElementById('input-amount').value = t.amount;
+  document.getElementById('input-amount').value = (Math.round((Number(t.amount) || 0) * 100) / 100).toString().replace('.', ',');
   document.getElementById('input-note').value = t.note || '';
   document.getElementById('input-date').value = t.date || new Date().toISOString().slice(0, 10);
 
@@ -926,7 +946,7 @@ function saveTransaction() {
   if (state._savingTx) return;
   state._savingTx = true;
   try {
-  const amount = parseFloat(document.getElementById('input-amount').value);
+  const amount = parseAmount(document.getElementById('input-amount').value);
   const note = document.getElementById('input-note').value.trim();
   const date = document.getElementById('input-date').value;
   const accountId = document.getElementById('select-account-from').value;
@@ -1007,7 +1027,7 @@ function openAddAccount() {
 
 function saveAccount() {
   const name = document.getElementById('input-account-name').value.trim();
-  const balance = parseFloat(document.getElementById('input-account-balance').value) || 0;
+  var _pb = parseAmount(document.getElementById('input-account-balance').value); const balance = isFinite(_pb) ? _pb : 0;
   if (!name) { alert('Введите название счёта'); return; }
   const newAccId = uuid();
   state.accounts.push({
@@ -1046,54 +1066,171 @@ function exportCSV() {
   URL.revokeObjectURL(url);
 }
 
-function exportJSON() {
-  const backup = {
-    version: 2,
+function buildBackupObject() {
+  return {
+    version: 3,
+    app: 'fino',
     exportedAt: new Date().toISOString(),
-    accounts: state.accounts,
-    folders: state.folders,
-    accountsOrder: state.accountsOrder,
-    transactions: state.transactions,
-    categories: state.categories,
-    budgets: state.budgets,
-    blockOrder: state.blockOrder,
-      actionOrder: state.actionOrder,
+    accounts: state.accounts || [],
+    folders: state.folders || [],
+    accountsOrder: state.accountsOrder || [],
+    expandedFolders: state.expandedFolders || {},
+    transactions: state.transactions || [],
+    categories: state.categories || {},
+    budgets: state.budgets || [],
+    debts: state.debts || [],
+    blockOrder: state.blockOrder || [],
+    actionOrder: state.actionOrder || [],
+    categorySortMode: state.categorySortMode || {},
+    theme: state.theme || 'dark',
+    fontScale: state.fontScale || 'md',
+    budgetCols: state.budgetCols === 1 ? 1 : 2,
+    wallpaper: state.wallpaper || null,
+    wallpaperBlur: state.wallpaperBlur || 0,
+    cardOpacity: state.cardOpacity,
+    userName: state.userName || 'друг',
+    greeting: state.greeting || 'Фино',
   };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+}
+
+function exportJSON() {
+  try {
+    const backup = buildBackupObject();
+    const json = JSON.stringify(backup, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const fname = 'fino_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+    // Prefer share on mobile if available (better than silent download)
+    if (navigator.share) {
+      try {
+        const file = new File([json], fname, { type: 'application/json' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: 'Фино — резервная копия', text: 'Резервная копия Фино' }).catch(function() {
+            downloadBlob(blob, fname);
+          });
+          return;
+        }
+      } catch (e) {}
+    }
+    downloadBlob(blob, fname);
+    alert('Резервная копия сохранена.\nОтправьте этот файл на второй телефон и нажмите «Восстановить».');
+  } catch (err) {
+    console.error(err);
+    alert('Не удалось создать копию: ' + (err.message || err));
+  }
+}
+
+function downloadBlob(blob, fname) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `fino_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = fname;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
-  alert('Резервная копия сохранена.\nОтправьте этот файл на второй телефон и нажмите «Восстановить».');
+  setTimeout(function() {
+    try { document.body.removeChild(a); } catch (e) {}
+    URL.revokeObjectURL(url);
+  }, 500);
+}
+
+function applyBackupData(data) {
+  if (!data || typeof data !== 'object') throw new Error('Пустой файл');
+  // Accept backups with accounts; transactions may be empty array
+  if (!Array.isArray(data.accounts)) {
+    throw new Error('В файле нет списка счетов — это не копия Фино');
+  }
+
+  state.accounts = data.accounts;
+  state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
+  if (data.folders) state.folders = data.folders;
+  if (data.accountsOrder) state.accountsOrder = data.accountsOrder;
+  if (data.expandedFolders) state.expandedFolders = data.expandedFolders;
+  if (data.categories) state.categories = data.categories;
+  if (data.budgets) {
+    state.budgets = (data.budgets || []).map(function(b) {
+      if (!b.kind) b.kind = 'expense';
+      return b;
+    });
+  } else {
+    state.budgets = state.budgets || [];
+  }
+  if (data.debts) state.debts = data.debts;
+  if (data.blockOrder) state.blockOrder = normalizeBlockOrder(data.blockOrder);
+  if (data.actionOrder) state.actionOrder = data.actionOrder;
+  if (data.categorySortMode) state.categorySortMode = data.categorySortMode;
+  if (data.theme) state.theme = data.theme === 'light' ? 'light' : 'dark';
+  if (data.fontScale) state.fontScale = data.fontScale === 'xs' ? 'sm' : data.fontScale;
+  if (data.budgetCols !== undefined) state.budgetCols = data.budgetCols === 1 ? 1 : 2;
+  if (data.wallpaper !== undefined) state.wallpaper = data.wallpaper;
+  if (data.wallpaperBlur !== undefined) state.wallpaperBlur = data.wallpaperBlur;
+  if (data.cardOpacity !== undefined) state.cardOpacity = data.cardOpacity;
+  if (data.userName !== undefined) state.userName = String(data.userName).slice(0, 20);
+  else if (data.greeting && typeof data.greeting === 'string') {
+    var g = data.greeting.replace(/^Привет,?\s*/i, '').trim();
+    if (g) state.userName = g.slice(0, 20);
+  }
+  if (data.greeting && data.greeting === 'Фино') state.greeting = 'Фино';
+
+  recalculateBalances();
+  saveData();
+  try { applyTheme(); } catch (e) {}
+  try { applyFontScale(); } catch (e) {}
+  try { applyBudgetCols(); } catch (e) {}
+  try { applyCardOpacity(); } catch (e) {}
+  try { applyWallpaper(); } catch (e) {}
+  try { applyGreeting(); } catch (e) {}
+  try { rollBudgetPeriods(); } catch (e) {}
+  renderAll();
 }
 
 function importJSON(file) {
-  if (!file) return;
+  if (!file) {
+    alert('Файл не выбран');
+    return;
+  }
   const reader = new FileReader();
-  reader.onload = (e) => {
+  reader.onerror = function() {
+    alert('Не удалось прочитать файл. Попробуйте ещё раз или выберите другой файл.');
+  };
+  reader.onload = function(e) {
     try {
-      const data = JSON.parse(e.target.result);
-      if (!data.accounts || !data.transactions) {
+      var text = e.target && e.target.result;
+      if (!text || !String(text).trim()) {
+        alert('Файл пустой');
+        return;
+      }
+      var data = JSON.parse(text);
+      if (!data.accounts && data.version) {
         alert('Неверный формат файла резервной копии');
+        return;
+      }
+      if (!Array.isArray(data.accounts)) {
+        alert('Неверный формат файла резервной копии (нет счетов)');
         return;
       }
       if (!confirm('Заменить текущие данные данными из файла?\nТекущие данные будут перезаписаны.')) return;
 
-      state.accounts = data.accounts;
-      state.transactions = data.transactions;
-      if (data.categories) state.categories = data.categories;
-      saveData();
-      closeModal('modal-settings');
-      renderAll();
+      applyBackupData(data);
+      try { closeModal('modal-settings'); } catch (err) {}
       alert('Данные успешно восстановлены!');
     } catch (err) {
       console.error(err);
-      alert('Ошибка при чтении файла. Убедитесь, что это файл резервной копии Фино.');
+      alert('Ошибка при чтении файла: ' + (err.message || err) + '\nУбедитесь, что это файл резервной копии Фино.');
     }
   };
-  reader.readAsText(file);
+  // UTF-8 explicit for mobile
+  reader.readAsText(file, 'UTF-8');
+}
+
+function triggerImportFile() {
+  var input = document.getElementById('import-file-input');
+  if (!input) {
+    alert('Поле выбора файла не найдено');
+    return;
+  }
+  // Reset so change fires even if same file picked again
+  try { input.value = ''; } catch (e) {}
+  input.click();
 }
 
 function clearAllData() {
@@ -1425,7 +1562,7 @@ function saveEditAccount() {
     recalculateBalances();
     const balEl = document.getElementById('edit-account-balance');
     if (balEl && balEl.value !== '' && balEl.value !== null) {
-      const target = Math.round(parseFloat(balEl.value) * 100) / 100;
+      const target = parseAmount(balEl.value);
       if (!isNaN(target)) {
         const current = Number(acc.balance) || 0;
         const delta = target - current;
@@ -1705,7 +1842,7 @@ function openCreateDebt() {
 
 function saveDebt() {
   const person = (document.getElementById('debt-person').value || '').trim();
-  const amount = Math.round(parseFloat(document.getElementById('debt-amount').value) * 100) / 100;
+  const amount = parseAmount(document.getElementById('debt-amount').value);
   const accountId = document.getElementById('debt-account').value;
   const note = (document.getElementById('debt-note').value || '').trim();
   const kind = state._debtKind === 'borrowed' ? 'borrowed' : 'lent';
@@ -1794,7 +1931,7 @@ function confirmRepayDebt() {
   const d = (state.debts || []).find(function(x) { return x.id === state.editingDebtId; });
   if (!d) return;
   const accountId = document.getElementById('repay-account').value;
-  let amount = state._repayMode === 'full' ? d.remaining : Math.round(parseFloat(document.getElementById('repay-amount').value) * 100) / 100;
+  let amount = state._repayMode === 'full' ? d.remaining : parseAmount(document.getElementById('repay-amount').value);
   if (!accountId) { alert('Выберите счёт'); return; }
   if (!amount || amount <= 0) { alert('Укажите сумму'); return; }
   if (amount > d.remaining + 0.001) { alert('Сумма больше остатка долга'); return; }
@@ -1880,18 +2017,15 @@ function renderHomeDebts() {
 // ==================== Share ====================
 
 async function shareToTelegram() {
-  const backup = {
-    version: 2,
+  const backup = (typeof buildBackupObject === 'function') ? buildBackupObject() : {
+    version: 3,
     exportedAt: new Date().toISOString(),
     accounts: state.accounts,
-    folders: state.folders,
-    accountsOrder: state.accountsOrder,
     transactions: state.transactions,
     categories: state.categories,
     budgets: state.budgets,
     debts: state.debts,
-    blockOrder: state.blockOrder,
-    actionOrder: state.actionOrder,
+    userName: state.userName,
   };
   const json = JSON.stringify(backup, null, 2);
   const fname = 'fino_backup_' + new Date().toISOString().slice(0, 10) + '.json';
@@ -2195,7 +2329,7 @@ function openEditBudget(id) {
 function saveBudget() {
   const categoryId = document.getElementById('budget-category').value;
   const kind = state._budgetKind === 'income' ? 'income' : 'expense';
-  const limit = parseFloat(document.getElementById('budget-limit').value);
+  const limit = parseAmount(document.getElementById('budget-limit').value);
   const showOnHome = document.getElementById('budget-show-home').checked;
   const autoCarryEl = document.getElementById('budget-auto-carry');
   const autoCarry = !!(autoCarryEl && autoCarryEl.checked);
@@ -3053,7 +3187,7 @@ function handleSettingsClick(e) {
     if (id === 'btn-manage-budgets') { renderManageBudgets(); openModal('modal-manage-budgets'); return; }
     if (id === 'btn-export-json') { exportJSON(); return; }
     if (id === 'btn-share-telegram') { shareToTelegram(); return; }
-    if (id === 'btn-import-json') { document.getElementById('import-file-input')?.click(); return; }
+    if (id === 'btn-import-json') { triggerImportFile(); return; }
     if (id === 'btn-export') { exportCSV(); return; }
     if (id === 'btn-clear-data') { clearAllData(); return; }
   } catch (err) {
@@ -3341,13 +3475,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   document.getElementById('btn-import-json')?.addEventListener('click', () => {
-    document.getElementById('import-file-input')?.click();
+    triggerImportFile();
   });
-  document.getElementById('import-file-input')?.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (file) importJSON(file);
-    e.target.value = '';
-  });
+  const importInput = document.getElementById('import-file-input');
+  if (importInput) {
+    importInput.addEventListener('change', function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) {
+        importJSON(file);
+      } else {
+        console.warn('import: no file in change event');
+      }
+      try { e.target.value = ''; } catch (err) {}
+    });
+  }
 
 
   const opacityRange = document.getElementById('opacity-range');
