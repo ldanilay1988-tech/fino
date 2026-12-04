@@ -1373,7 +1373,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31852-share');
+    var cache = await caches.open('fino-v31862-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2402,7 +2402,11 @@ function renderBudgetCardsHtml(items, isIncome) {
     const periodTag = period === 'year' ? 'год' : 'мес';
     var carryHint = '';
     if (period === 'month' && b.autoCarry) {
-      var cb = Number(b.carryBalance) || 0;
+      var cb = 0;
+      try {
+        var _n = new Date();
+        cb = computeCarryIntoMonth(b, _n.getFullYear(), _n.getMonth());
+      } catch (e) { cb = Number(b.carryBalance) || 0; }
       if (cb !== 0) {
         carryHint = '<span class="text-[9px] shrink-0 ' + (cb >= 0 ? 'text-emerald-500' : 'text-rose-500') + '">перенос ' + (cb >= 0 ? '+' : '') + formatMoneyPlain(cb) + '</span>';
       } else {
@@ -2704,6 +2708,7 @@ function getCategoryTxYears(categoryId, kind) {
 }
 
 function openBudgetAnalytics(budgetId) {
+  try {
   const b = (state.budgets || []).find(x => x.id === budgetId);
   if (!b) return;
   if (state._baBudgetId !== budgetId) state._baYear = null;
@@ -2763,9 +2768,16 @@ function openBudgetAnalytics(budgetId) {
     const isFuture = (year > nowY) || (year === nowY && m > nowM);
     const isCurrent = (year === nowY && m === nowM);
     let lim = monthPace;
+    var carryIn = 0;
     if (period === 'month') {
-      // лимит месяца с учётом переноса остатка с предыдущих месяцев года
-      lim = limit + (b.autoCarry ? computeCarryIntoMonth(b, year, m) : 0);
+      // Прошедшие месяцы — базовый лимит; текущий/будущие — с переносом от прошлого месяца
+      if (isCurrent || (year === nowY && m > nowM) || year > nowY) {
+        carryIn = b.autoCarry ? computeCarryIntoMonth(b, year, m) : 0;
+        lim = limit + carryIn;
+      } else {
+        lim = limit;
+        carryIn = 0;
+      }
     }
     const pctRaw = lim > 0 ? Math.round(spent / lim * 100) : 0;
     let status = 'ok';
@@ -2784,7 +2796,7 @@ function openBudgetAnalytics(budgetId) {
       sumSpent += spent;
       monthsWithData++;
     }
-    rows.push({ m, spent, lim, carryIn: carryIn || 0, pct: Math.min(100, pctRaw), pctRaw: pctRaw, status, statusLabel, isFuture, isCurrent });
+    rows.push({ m: m, spent: spent, lim: lim, carryIn: carryIn, pct: Math.min(100, pctRaw), pctRaw: pctRaw, status: status, statusLabel: statusLabel, isFuture: isFuture, isCurrent: isCurrent });
   }
   okCount = rows.filter(r => !r.isFuture && r.spent <= r.lim).length;
   const totalCounted = rows.filter(r => !r.isFuture).length;
@@ -2896,6 +2908,10 @@ function openBudgetAnalytics(budgetId) {
       });
     });
   } catch (e) {}
+  } catch (err) {
+    console.error('openBudgetAnalytics', err);
+    try { alert('Ошибка аналитики бюджета: ' + (err && err.message ? err.message : err)); } catch (e2) {}
+  }
 }
 
 
@@ -3558,7 +3574,10 @@ document.addEventListener('click', function(e) {
   if (baId) {
     e.preventDefault();
     e.stopPropagation();
-    openBudgetAnalytics(baId);
+    try { openBudgetAnalytics(baId); } catch (err) {
+      console.error(err);
+      try { alert('Ошибка: ' + (err && err.message ? err.message : err)); } catch (e2) {}
+    }
     return;
   }
   const baYear = btn.getAttribute('data-ba-year');
