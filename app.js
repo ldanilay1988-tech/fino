@@ -1188,37 +1188,62 @@ function importJSON(file) {
     alert('Файл не выбран');
     return;
   }
-  const reader = new FileReader();
-  reader.onerror = function() {
-    alert('Не удалось прочитать файл. Попробуйте ещё раз или выберите другой файл.');
-  };
-  reader.onload = function(e) {
+  if (state._importing) return;
+  state._importing = true;
+  var _clearImp = function() { state._importing = false; };
+  setTimeout(_clearImp, 5000);
+  function processText(text) {
     try {
-      var text = e.target && e.target.result;
       if (!text || !String(text).trim()) {
         alert('Файл пустой');
         return;
       }
       var data = JSON.parse(text);
-      if (!data.accounts && data.version) {
-        alert('Неверный формат файла резервной копии');
-        return;
-      }
-      if (!Array.isArray(data.accounts)) {
+      if (!data || !Array.isArray(data.accounts)) {
         alert('Неверный формат файла резервной копии (нет счетов)');
         return;
       }
-      if (!confirm('Заменить текущие данные данными из файла?\nТекущие данные будут перезаписаны.')) return;
-
-      applyBackupData(data);
-      try { closeModal('modal-settings'); } catch (err) {}
-      alert('Данные успешно восстановлены!');
+      // Delay confirm: iOS/Android PWA often swallow confirm() right after file picker
+      setTimeout(function() {
+        var ok = true;
+        try {
+          ok = confirm('Заменить текущие данные данными из файла?\nТекущие данные будут перезаписаны.');
+        } catch (ce) {
+          ok = true;
+        }
+        if (!ok) return;
+        try {
+          applyBackupData(data);
+          try { closeModal('modal-settings'); } catch (e1) {}
+          try { closeAllModals(); } catch (e2) {}
+          state._importing = false;
+          alert('Данные успешно восстановлены!');
+        } catch (err) {
+          console.error(err);
+          state._importing = false;
+          alert('Ошибка восстановления: ' + (err.message || err));
+        }
+      }, 100);
     } catch (err) {
       console.error(err);
-      alert('Ошибка при чтении файла: ' + (err.message || err) + '\nУбедитесь, что это файл резервной копии Фино.');
+      alert('Ошибка при чтении файла: ' + (err.message || err));
     }
-  };
-  // UTF-8 explicit for mobile
+  }
+
+  // Prefer File.text() (modern), fallback FileReader
+  if (file && typeof file.text === 'function') {
+    file.text().then(processText).catch(function(err) {
+      console.warn('file.text failed, FileReader', err);
+      var reader = new FileReader();
+      reader.onerror = function() { alert('Не удалось прочитать файл'); };
+      reader.onload = function(e) { processText(e.target.result); };
+      reader.readAsText(file, 'UTF-8');
+    });
+    return;
+  }
+  var reader = new FileReader();
+  reader.onerror = function() { alert('Не удалось прочитать файл'); };
+  reader.onload = function(e) { processText(e.target.result); };
   reader.readAsText(file, 'UTF-8');
 }
 
@@ -1228,9 +1253,23 @@ function triggerImportFile() {
     alert('Поле выбора файла не найдено');
     return;
   }
-  // Reset so change fires even if same file picked again
   try { input.value = ''; } catch (e) {}
-  input.click();
+  try { input.click(); } catch (e2) {
+    alert('Не удалось открыть выбор файла');
+  }
+}
+
+function bindImportFileInput() {
+  var input = document.getElementById('import-file-input');
+  if (!input || input.dataset.bound === '1') return;
+  input.dataset.bound = '1';
+  input.addEventListener('change', function(e) {
+    var file = e.target.files && e.target.files[0];
+    if (file) {
+      importJSON(file);
+    }
+    try { e.target.value = ''; } catch (err) {}
+  });
 }
 
 function clearAllData() {
@@ -3422,6 +3461,7 @@ function registerServiceWorker() {
 registerServiceWorker();
 
 document.addEventListener('DOMContentLoaded', () => {
+  try { bindImportFileInput(); } catch (e) { console.warn(e); }
   try { hardUnlockBody(); } catch (e) {
     document.body.style.overflow = '';
     document.documentElement.style.overflow = '';
@@ -3477,18 +3517,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-import-json')?.addEventListener('click', () => {
     triggerImportFile();
   });
-  const importInput = document.getElementById('import-file-input');
-  if (importInput) {
-    importInput.addEventListener('change', function(e) {
-      const file = e.target.files && e.target.files[0];
-      if (file) {
-        importJSON(file);
-      } else {
-        console.warn('import: no file in change event');
-      }
-      try { e.target.value = ''; } catch (err) {}
-    });
-  }
+  try { bindImportFileInput(); } catch (e) {}
 
 
   const opacityRange = document.getElementById('opacity-range');
