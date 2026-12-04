@@ -1188,88 +1188,159 @@ function importJSON(file) {
     alert('Файл не выбран');
     return;
   }
-  if (state._importing) return;
-  state._importing = true;
-  var _clearImp = function() { state._importing = false; };
-  setTimeout(_clearImp, 5000);
+  function done() { try { state._importing = false; } catch (e) {} }
   function processText(text) {
     try {
       if (!text || !String(text).trim()) {
+        done();
         alert('Файл пустой');
         return;
       }
-      var data = JSON.parse(text);
+      var data = JSON.parse(String(text));
       if (!data || !Array.isArray(data.accounts)) {
+        done();
         alert('Неверный формат файла резервной копии (нет счетов)');
         return;
       }
-      // Delay confirm: iOS/Android PWA often swallow confirm() right after file picker
+      // Confirm after picker fully closed (mobile PWA)
       setTimeout(function() {
         var ok = true;
         try {
-          ok = confirm('Заменить текущие данные данными из файла?\nТекущие данные будут перезаписаны.');
-        } catch (ce) {
-          ok = true;
-        }
-        if (!ok) return;
+          ok = window.confirm('Заменить текущие данные данными из файла?\nТекущие данные будут перезаписаны.');
+        } catch (ce) { ok = true; }
+        if (!ok) { done(); return; }
         try {
           applyBackupData(data);
           try { closeModal('modal-settings'); } catch (e1) {}
-          try { closeAllModals(); } catch (e2) {}
-          state._importing = false;
-          alert('Данные успешно восстановлены!');
+          try { closeModal('modal-import-paste'); } catch (e2) {}
+          try { closeAllModals(); } catch (e3) {}
+          done();
+          setTimeout(function() { alert('Данные успешно восстановлены!'); }, 50);
         } catch (err) {
           console.error(err);
-          state._importing = false;
+          done();
           alert('Ошибка восстановления: ' + (err.message || err));
         }
-      }, 100);
+      }, 250);
     } catch (err) {
       console.error(err);
+      done();
       alert('Ошибка при чтении файла: ' + (err.message || err));
     }
   }
 
-  // Prefer File.text() (modern), fallback FileReader
-  if (file && typeof file.text === 'function') {
-    file.text().then(processText).catch(function(err) {
-      console.warn('file.text failed, FileReader', err);
-      var reader = new FileReader();
-      reader.onerror = function() { alert('Не удалось прочитать файл'); };
-      reader.onload = function(e) { processText(e.target.result); };
-      reader.readAsText(file, 'UTF-8');
-    });
-    return;
-  }
+  try {
+    if (file && typeof file.text === 'function') {
+      file.text().then(processText).catch(function() {
+        var reader = new FileReader();
+        reader.onerror = function() { done(); alert('Не удалось прочитать файл'); };
+        reader.onload = function(e) { processText(e.target.result); };
+        reader.readAsText(file, 'UTF-8');
+      });
+      return;
+    }
+  } catch (e) {}
   var reader = new FileReader();
-  reader.onerror = function() { alert('Не удалось прочитать файл'); };
+  reader.onerror = function() { done(); alert('Не удалось прочитать файл'); };
   reader.onload = function(e) { processText(e.target.result); };
   reader.readAsText(file, 'UTF-8');
 }
 
-function triggerImportFile() {
-  var input = document.getElementById('import-file-input');
-  if (!input) {
-    alert('Поле выбора файла не найдено');
+function importJSONText(text) {
+  if (!text || !String(text).trim()) {
+    alert('Вставьте текст резервной копии');
     return;
   }
-  try { input.value = ''; } catch (e) {}
-  try { input.click(); } catch (e2) {
-    alert('Не удалось открыть выбор файла');
+  try {
+    var data = JSON.parse(String(text));
+    if (!data || !Array.isArray(data.accounts)) {
+      alert('Неверный формат (нет счетов)');
+      return;
+    }
+    if (!confirm('Заменить текущие данные данными из текста?\nТекущие данные будут перезаписаны.')) return;
+    applyBackupData(data);
+    try { closeModal('modal-import-paste'); } catch (e1) {}
+    try { closeModal('modal-settings'); } catch (e2) {}
+    alert('Данные успешно восстановлены!');
+  } catch (err) {
+    alert('Ошибка: ' + (err.message || err));
   }
+}
+
+async function triggerImportFile() {
+  // 1) File System Access API (Chrome Android / desktop)
+  if (window.showOpenFilePicker) {
+    try {
+      var handles = await window.showOpenFilePicker({
+        multiple: false,
+        types: [{
+          description: 'JSON',
+          accept: {
+            'application/json': ['.json'],
+            'text/plain': ['.json', '.txt']
+          }
+        }],
+        excludeAcceptAllOption: false
+      });
+      if (handles && handles[0]) {
+        var file = await handles[0].getFile();
+        importJSON(file);
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      console.warn('showOpenFilePicker failed', e);
+    }
+  }
+
+  // 2) Hidden input on body (must not be inside overflow modal)
+  var input = document.getElementById('import-file-input');
+  if (!input) {
+    // create on the fly
+    input = document.createElement('input');
+    input.type = 'file';
+    input.id = 'import-file-input';
+    input.accept = '.json,application/json,text/plain,text/*';
+    input.style.cssText = 'position:fixed;left:0;top:0;width:0.1px;height:0.1px;opacity:0.01;z-index:2147483647;';
+    document.body.appendChild(input);
+    input.addEventListener('change', function(ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (f) importJSON(f);
+      try { ev.target.value = ''; } catch (err) {}
+    });
+  }
+  try { input.value = ''; } catch (e) {}
+  // Defer click one tick so it stays in user-gesture chain on some WebViews
+  setTimeout(function() {
+    try {
+      input.click();
+    } catch (e2) {
+      alert('Не удалось открыть выбор файла. Используйте «Восстановить из текста».');
+      openModal('modal-import-paste');
+    }
+  }, 0);
 }
 
 function bindImportFileInput() {
   var input = document.getElementById('import-file-input');
-  if (!input || input.dataset.bound === '1') return;
+  if (!input) return;
+  if (input.dataset.bound === '1') return;
   input.dataset.bound = '1';
   input.addEventListener('change', function(e) {
     var file = e.target.files && e.target.files[0];
     if (file) {
       importJSON(file);
+    } else {
+      console.warn('import change: no file');
     }
     try { e.target.value = ''; } catch (err) {}
   });
+}
+
+function openImportPaste() {
+  var ta = document.getElementById('import-paste-text');
+  if (ta) ta.value = '';
+  openModal('modal-import-paste');
 }
 
 function clearAllData() {
@@ -3227,6 +3298,8 @@ function handleSettingsClick(e) {
     if (id === 'btn-export-json') { exportJSON(); return; }
     if (id === 'btn-share-telegram') { shareToTelegram(); return; }
     if (id === 'btn-import-json') { triggerImportFile(); return; }
+    if (id === 'btn-import-paste') { openImportPaste(); return; }
+    if (id === 'btn-import-paste-apply') { var ta = document.getElementById('import-paste-text'); importJSONText(ta && ta.value); return; }
     if (id === 'btn-export') { exportCSV(); return; }
     if (id === 'btn-clear-data') { clearAllData(); return; }
   } catch (err) {
@@ -3514,8 +3587,20 @@ document.addEventListener('DOMContentLoaded', () => {
   // removed duplicate: document.getElementById('btn-save-folder
 
 
-  document.getElementById('btn-import-json')?.addEventListener('click', () => {
+  document.getElementById('btn-import-json')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
     triggerImportFile();
+  });
+  document.getElementById('btn-import-paste')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openImportPaste();
+  });
+  document.getElementById('btn-import-paste-apply')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    var ta = document.getElementById('import-paste-text');
+    importJSONText(ta && ta.value);
   });
   try { bindImportFileInput(); } catch (e) {}
 
