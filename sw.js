@@ -1,4 +1,4 @@
-const CACHE = 'fino-v315';
+const CACHE = 'fino-v316';
 const ASSETS = [
   './',
   './index.html',
