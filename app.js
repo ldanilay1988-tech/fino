@@ -103,6 +103,9 @@ function loadData() {
       if (data.budgets) {
         state.budgets = data.budgets.map(function(b) {
           if (!b.kind) b.kind = 'expense';
+          if (!b.period) b.period = 'month';
+          // Включаем перенос остатка для всех месячных бюджетов
+          if (b.period === 'month') b.autoCarry = true;
           return b;
         });
       }
@@ -1370,7 +1373,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31832-share');
+    var cache = await caches.open('fino-v31852-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2300,17 +2303,22 @@ function getSpentForPeriodKey(categoryId, periodKey, kind) {
  * + недорасход, − перерасход.
  */
 function computeCarryIntoMonth(b, year, monthIndex) {
+  // В текущий месяц переносится остаток ТОЛЬКО прошлого месяца:
+  // remain = лимит - траты_прошлого_месяца (+ или −)
+  // Пустые месяцы в начале года не «надувают» лимит.
+  // Новый год (monthIndex === 0) — без переноса.
   if (!b || b.period === 'year' || !b.autoCarry) return 0;
   if (!(monthIndex > 0)) return 0;
   var kind = b.kind === 'income' ? 'income' : 'expense';
   var base = Number(b.limit) || 0;
-  var carry = 0;
-  for (var m = 0; m < monthIndex; m++) {
-    var key = String(year) + '-' + String(m + 1).padStart(2, '0');
-    var spent = getSpentForPeriodKey(b.categoryId, key, kind);
-    carry = Math.round((base + carry - spent) * 100) / 100;
+  var spentPrev;
+  if (typeof getSpentForMonth === 'function') {
+    spentPrev = getSpentForMonth(b.categoryId, year, monthIndex - 1, kind);
+  } else {
+    var key = String(year) + '-' + String(monthIndex).padStart(2, '0');
+    spentPrev = getSpentForPeriodKey(b.categoryId, key, kind);
   }
-  return carry;
+  return Math.round((base - spentPrev) * 100) / 100;
 }
 
 function getBudgetEffectiveLimit(b) {
@@ -2536,7 +2544,7 @@ function openCreateBudget() {
   document.getElementById('budget-limit').value = '';
   document.getElementById('budget-show-home').checked = true;
   const autoCarry = document.getElementById('budget-auto-carry');
-  if (autoCarry) autoCarry.checked = false;
+  if (autoCarry) autoCarry.checked = true;
   document.getElementById('btn-delete-budget').classList.add('hidden');
   const info = document.getElementById('budget-carry-info');
   if (info) { info.classList.add('hidden'); info.textContent = ''; }
@@ -2776,7 +2784,7 @@ function openBudgetAnalytics(budgetId) {
       sumSpent += spent;
       monthsWithData++;
     }
-    rows.push({ m, spent, lim, pct: Math.min(100, pctRaw), pctRaw: pctRaw, status, statusLabel, isFuture, isCurrent });
+    rows.push({ m, spent, lim, carryIn: carryIn || 0, pct: Math.min(100, pctRaw), pctRaw: pctRaw, status, statusLabel, isFuture, isCurrent });
   }
   okCount = rows.filter(r => !r.isFuture && r.spent <= r.lim).length;
   const totalCounted = rows.filter(r => !r.isFuture).length;
@@ -2868,7 +2876,9 @@ function openBudgetAnalytics(budgetId) {
               '<p class="text-sm font-semibold text-main fit-line">' + name + '</p>' +
               '<p class="text-xs font-medium mt-0.5 ' + badgeCls + '">' + r.statusLabel + '</p>' +
               '<p class="text-sm font-semibold tabular-nums text-main mt-0.5">' + formatMoneyPlain(r.spent) +
-                ' <span class="text-muted font-normal text-xs">/ ' + formatMoneyPlain(r.lim) + '</span></p>' +
+                ' <span class="text-muted font-normal text-xs">/ ' + formatMoneyPlain(r.lim) + '</span>' +
+                (r.carryIn && Math.abs(r.carryIn) > 0.001 ? (' <span class="text-[10px] ' + (r.carryIn >= 0 ? 'text-emerald-500' : 'text-rose-400') + '">(перенос ' + (r.carryIn >= 0 ? '+' : '') + formatMoneyPlain(r.carryIn) + ')</span>') : '') +
+                '</p>' +
             '</div>' +
           '</div>' +
         '</div>'
