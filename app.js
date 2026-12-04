@@ -80,31 +80,6 @@ let state = {
 // ==================== Storage ====================
 
 
-function recoverAccountsFromTransactions() {
-  if (state.accounts && state.accounts.length > 0) return false;
-  var ids = {};
-  (state.transactions || []).forEach(function(t) {
-    if (t.accountId) ids[t.accountId] = true;
-    if (t.fromAccountId) ids[t.fromAccountId] = true;
-    if (t.toAccountId) ids[t.toAccountId] = true;
-  });
-  var list = Object.keys(ids);
-  if (list.length === 0) {
-    state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-    return true;
-  }
-  state.accounts = list.map(function(id, i) {
-    return {
-      id: id,
-      name: id === 'cash' ? 'Наличные' : (id === 'card' ? 'Карта' : ('Счёт ' + (i + 1))),
-      icon: id === 'cash' ? '💵' : '💳',
-      balance: 0,
-      initialBalance: 0
-    };
-  });
-  try { recalculateBalances(); } catch (e) {}
-  return true;
-}
 
 function loadData() {
   try {
@@ -154,12 +129,6 @@ function loadData() {
     console.error(e);
     state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
   }
-  // Recover if accounts were wiped but transactions remain
-  try {
-    if ((!state.accounts || state.accounts.length === 0)) {
-      recoverAccountsFromTransactions();
-    }
-  } catch (e) {}
   applyTheme();
   applyFontScale();
   applyBudgetCols();
@@ -169,12 +138,6 @@ function loadData() {
 
 function saveData() {
   try {
-    // Safety: never persist empty accounts while transactions still exist
-    if ((!state.accounts || state.accounts.length === 0) && state.transactions && state.transactions.length > 0) {
-      console.error('saveData blocked: accounts empty but transactions present');
-      try { recoverAccountsFromTransactions(); } catch (e) {}
-      if (!state.accounts || state.accounts.length === 0) return;
-    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       accounts: state.accounts,
       folders: state.folders,
@@ -1399,7 +1362,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v320-share');
+    var cache = await caches.open('fino-v318-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2323,76 +2286,56 @@ function getSpentForPeriodKey(categoryId, periodKey, kind) {
     .reduce(function(s, t) { return s + (Number(t.amount) || 0); }, 0);
 }
 
-/**
- * Carry into a given month (0=Jan … 11=Dec) within year.
- * Chains month-by-month from January of that year only (no cross-year carry).
- * Returns both positive (underspend) and negative (overspend) remainders.
- */
-function computeCarryIntoMonth(b, year, monthIndex) {
-  if (!b || b.period === 'year' || !b.autoCarry) return 0;
-  if (monthIndex <= 0) return 0;
-  var kind = b.kind === 'income' ? 'income' : 'expense';
-  var base = Number(b.limit) || 0;
-  var carry = 0;
-  for (var m = 0; m < monthIndex; m++) {
-    var spent = getSpentForMonth(b.categoryId, year, m, kind);
-    var effective = base + carry;
-    carry = Math.round((effective - spent) * 100) / 100;
-  }
-  return carry;
-}
-
 function getBudgetEffectiveLimit(b) {
   var base = Number(b.limit) || 0;
-  if (b.period === 'year' || !b.autoCarry) return base;
-  var carry = Number(b.carryBalance);
-  if (!Number.isFinite(carry)) {
-    var now = new Date();
-    carry = computeCarryIntoMonth(b, now.getFullYear(), now.getMonth());
-  }
+  var carry = (b.period === 'year') ? 0 : (Number(b.carryBalance) || 0);
   return base + carry;
 }
 
-function getBudgetLimitForMonth(b, year, monthIndex) {
-  var base = Number(b.limit) || 0;
-  if (b.period === 'year') {
-    return base / 12;
-  }
-  if (!b.autoCarry) return base;
-  return base + computeCarryIntoMonth(b, year, monthIndex);
-}
-
-/** Recompute carryBalance from full history of the current year (reliable even if app was closed over month boundary). */
-function syncBudgetCarryFromHistory(b) {
-  if (!b) return false;
-  var before = Number(b.carryBalance) || 0;
-  if (b.period === 'year' || !b.autoCarry) {
-    b.carryBalance = 0;
-    b.nextCarryBalance = null;
-    return before !== 0;
-  }
-  var now = new Date();
-  var carry = computeCarryIntoMonth(b, now.getFullYear(), now.getMonth());
-  b.carryBalance = carry;
-  b.lastPeriodKey = currentMonthKey();
-  // preview next month carry from current month state
-  var spent = getBudgetSpent(b.categoryId, 'month', b.kind === 'income' ? 'income' : 'expense');
-  var effective = (Number(b.limit) || 0) + carry;
-  b.nextCarryBalance = Math.round((effective - spent) * 100) / 100;
-  return before !== carry;
-}
-
+/**
+ * On month change with autoCarry:
+ *   remain = (limit + carryIntoPrevMonth) - spentInPrevMonth
+ *   both positive (under budget) and negative (over budget) are carried.
+ * On year change (Jan of new year): carry resets to 0 — no transfer from previous year.
+ */
 function rollBudgetPeriods() {
   if (!Array.isArray(state.budgets)) return;
   var changed = false;
   state.budgets.forEach(function(b) {
     var period = b.period === 'year' ? 'year' : 'month';
     b.period = period;
-    if (syncBudgetCarryFromHistory(b)) changed = true;
+    var key = getBudgetPeriodKey(period);
     if (!b.lastPeriodKey) {
-      b.lastPeriodKey = getBudgetPeriodKey(period);
+      b.lastPeriodKey = key;
+      if (b.carryBalance == null) b.carryBalance = 0;
       changed = true;
+      return;
     }
+    if (b.lastPeriodKey === key) return;
+
+    var prevKey = b.lastPeriodKey;
+
+    if (period === 'year') {
+      b.carryBalance = 0;
+    } else if (period === 'month' && b.autoCarry) {
+      var prevYear = String(prevKey).slice(0, 4);
+      var curYear = String(key).slice(0, 4);
+      if (prevYear !== curYear) {
+        b.carryBalance = 0;
+      } else {
+        var kind = b.kind === 'income' ? 'income' : 'expense';
+        var spentPrev = getSpentForPeriodKey(b.categoryId, prevKey, kind);
+        var effectivePrev = (Number(b.limit) || 0) + (Number(b.carryBalance) || 0);
+        var remain = Math.round((effectivePrev - spentPrev) * 100) / 100;
+        b.carryBalance = remain;
+      }
+    } else {
+      b.carryBalance = 0;
+    }
+
+    b.nextCarryBalance = null;
+    b.lastPeriodKey = key;
+    changed = true;
   });
   if (changed) {
     try { saveData(); } catch (e) {}
@@ -2401,9 +2344,16 @@ function rollBudgetPeriods() {
 
 function refreshAutoCarryBalances() {
   (state.budgets || []).forEach(function(b) {
-    syncBudgetCarryFromHistory(b);
+    if (b.period === 'year' || !b.autoCarry) {
+      if (!b.autoCarry) b.nextCarryBalance = null;
+      return;
+    }
+    var spent = getBudgetSpent(b.categoryId, 'month', b.kind === 'income' ? 'income' : 'expense');
+    var effective = getBudgetEffectiveLimit(b);
+    b.nextCarryBalance = Math.round((effective - spent) * 100) / 100;
   });
 }
+
 
 
 
@@ -2462,7 +2412,7 @@ function renderHomeBudgets() {
     if (!list) return;
     const shown = all.filter(function(b) {
       const k = b.kind === 'income' ? 'income' : 'expense';
-      return k === kind && (b.showOnHome !== false);
+      return k === kind && b.showOnHome;
     }).slice(0, 20);
     list.className = gridCls;
     if (shown.length === 0) {
@@ -2708,7 +2658,6 @@ function getCategoryTxYears(categoryId, kind) {
 }
 
 function openBudgetAnalytics(budgetId) {
-  try { rollBudgetPeriods(); } catch (e) {}
   const b = (state.budgets || []).find(x => x.id === budgetId);
   if (!b) return;
   if (state._baBudgetId !== budgetId) state._baYear = null;
@@ -2723,11 +2672,7 @@ function openBudgetAnalytics(budgetId) {
   if (emojiEl) emojiEl.textContent = cat.emoji || '📦';
   if (nameEl) nameEl.textContent = cat.name || 'Бюджет';
   if (subEl) {
-    var sub = ((b.kind === 'income' ? 'Доход' : 'Расход') + ' · ' + (period === 'year' ? 'на год' : 'на месяц')) + ' · ' + formatMoneyPlain(limit);
-    if (period === 'month' && b.autoCarry && Math.abs(effective - limit) > 0.001) {
-      sub += ' (с переносом: ' + formatMoneyPlain(effective) + ')';
-    }
-    subEl.textContent = sub;
+    subEl.textContent = ((b.kind === 'income' ? 'Доход' : 'Расход') + ' · ' + (period === 'year' ? 'на год' : 'на месяц')) + ' · ' + formatMoneyPlain(limit);
   }
 
   state._baBudgetId = budgetId;
@@ -2769,8 +2714,7 @@ function openBudgetAnalytics(budgetId) {
     const isCurrent = (year === nowY && m === nowM);
     let lim = monthPace;
     if (period === 'month') {
-      // Effective limit with chained carry for this month of the selected year
-      lim = getBudgetLimitForMonth(b, year, m);
+      lim = (isCurrent) ? effective : limit;
     }
     const pctRaw = lim > 0 ? Math.round(spent / lim * 100) : 0;
     let status = 'ok';
@@ -3398,17 +3342,16 @@ function fitAllLines(root) {
 
 
 function renderAll() {
-  try { applyGreeting(); } catch (e) { console.warn(e); }
-  try { renderSummaries(); } catch (e) { console.error('summaries', e); }
-  try { renderHomeBudgets(); } catch (e) { console.error('budgets', e); }
-  try { renderHomeDebts(); } catch (e) { console.error('debts', e); }
-  try { renderAccounts(); } catch (e) { console.error('accounts', e); }
-  try { renderRecent(); } catch (e) { console.error('recent', e); }
-  try { applyBlockOrder(); } catch (e) { console.warn(e); }
-  try {
-    var st = document.getElementById('screen-transactions');
-    if (st && !st.classList.contains('hidden')) renderAllTransactions();
-  } catch (e) { console.error('tx', e); }
+  try { applyGreeting(); } catch (e) {}
+  renderSummaries();
+  renderHomeBudgets();
+  renderHomeDebts();
+  renderAccounts();
+  renderRecent();
+  applyBlockOrder();
+  if (!document.getElementById('screen-transactions').classList.contains('hidden')) {
+    renderAllTransactions();
+  }
   try { requestAnimationFrame(function() { requestAnimationFrame(function() { fitAllLines(); fitSummaryCards(); }); }); } catch (e) {}
 }
 
