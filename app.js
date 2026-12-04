@@ -9,6 +9,14 @@ const CAT_ICONS = [
 
 const STORAGE_KEY = 'fino_data_v3';
 
+function budgetProgressColor(pct) {
+  pct = Number(pct) || 0;
+  if (pct >= 90) return '#f43f5e';
+  if (pct >= 70) return '#f97316';
+  return '#22c55e';
+}
+
+
 const DEFAULT_CATEGORIES = {
   expense: [
     { id: 'food', name: 'Еда', emoji: '🍔', color: '#f97316' },
@@ -1362,7 +1370,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v3181-share');
+    var cache = await caches.open('fino-v31832-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2286,10 +2294,36 @@ function getSpentForPeriodKey(categoryId, periodKey, kind) {
     .reduce(function(s, t) { return s + (Number(t.amount) || 0); }, 0);
 }
 
+/**
+ * Остаток, переходящий В месяц monthIndex (0=янв..11=дек) внутри year.
+ * Считается цепочкой с января этого года. Новый год всегда с 0.
+ * + недорасход, − перерасход.
+ */
+function computeCarryIntoMonth(b, year, monthIndex) {
+  if (!b || b.period === 'year' || !b.autoCarry) return 0;
+  if (!(monthIndex > 0)) return 0;
+  var kind = b.kind === 'income' ? 'income' : 'expense';
+  var base = Number(b.limit) || 0;
+  var carry = 0;
+  for (var m = 0; m < monthIndex; m++) {
+    var key = String(year) + '-' + String(m + 1).padStart(2, '0');
+    var spent = getSpentForPeriodKey(b.categoryId, key, kind);
+    carry = Math.round((base + carry - spent) * 100) / 100;
+  }
+  return carry;
+}
+
 function getBudgetEffectiveLimit(b) {
   var base = Number(b.limit) || 0;
-  var carry = (b.period === 'year') ? 0 : (Number(b.carryBalance) || 0);
-  return base + carry;
+  if (b.period === 'year' || !b.autoCarry) return base;
+  // Актуальный перенос в текущий месяц по истории года
+  try {
+    var now = new Date();
+    var carry = computeCarryIntoMonth(b, now.getFullYear(), now.getMonth());
+    return base + carry;
+  } catch (e) {
+    return base + (Number(b.carryBalance) || 0);
+  }
 }
 
 /**
@@ -2301,41 +2335,26 @@ function getBudgetEffectiveLimit(b) {
 function rollBudgetPeriods() {
   if (!Array.isArray(state.budgets)) return;
   var changed = false;
+  var now = new Date();
+  var year = now.getFullYear();
+  var monthIndex = now.getMonth();
   state.budgets.forEach(function(b) {
     var period = b.period === 'year' ? 'year' : 'month';
     b.period = period;
     var key = getBudgetPeriodKey(period);
-    if (!b.lastPeriodKey) {
-      b.lastPeriodKey = key;
-      if (b.carryBalance == null) b.carryBalance = 0;
+    var newCarry = 0;
+    if (period === 'month' && b.autoCarry) {
+      // Цепочка месяцев текущего года; январь всегда 0
+      newCarry = computeCarryIntoMonth(b, year, monthIndex);
+    }
+    if (!Number.isFinite(Number(b.carryBalance)) || Number(b.carryBalance) !== newCarry) {
+      b.carryBalance = newCarry;
       changed = true;
-      return;
     }
-    if (b.lastPeriodKey === key) return;
-
-    var prevKey = b.lastPeriodKey;
-
-    if (period === 'year') {
-      b.carryBalance = 0;
-    } else if (period === 'month' && b.autoCarry) {
-      var prevYear = String(prevKey).slice(0, 4);
-      var curYear = String(key).slice(0, 4);
-      if (prevYear !== curYear) {
-        b.carryBalance = 0;
-      } else {
-        var kind = b.kind === 'income' ? 'income' : 'expense';
-        var spentPrev = getSpentForPeriodKey(b.categoryId, prevKey, kind);
-        var effectivePrev = (Number(b.limit) || 0) + (Number(b.carryBalance) || 0);
-        var remain = Math.round((effectivePrev - spentPrev) * 100) / 100;
-        b.carryBalance = remain;
-      }
-    } else {
-      b.carryBalance = 0;
+    if (b.lastPeriodKey !== key) {
+      b.lastPeriodKey = key;
+      changed = true;
     }
-
-    b.nextCarryBalance = null;
-    b.lastPeriodKey = key;
-    changed = true;
   });
   if (changed) {
     try { saveData(); } catch (e) {}
@@ -2357,11 +2376,6 @@ function refreshAutoCarryBalances() {
 
 
 
-function budgetProgressColor(pct) {
-  if (pct >= 90) return '#f43f5e';
-  if (pct >= 70) return '#f97316';
-  return '#22c55e';
-}
 
 function renderBudgetCardsHtml(items, isIncome) {
   return items.map(function(b) {
@@ -2375,7 +2389,7 @@ function renderBudgetCardsHtml(items, isIncome) {
     if (isIncome) {
       color = pct >= 100 ? '#10b981' : (pct >= 50 ? '#34d399' : '#94a3b8');
     } else {
-      color = budgetProgressColor(pct);
+      color = (typeof budgetProgressColor === 'function' ? budgetProgressColor(pct) : '#22c55e');
     }
     const periodTag = period === 'year' ? 'год' : 'мес';
     var carryHint = '';
@@ -2448,6 +2462,7 @@ function moveBudgetItem(index, dir) {
 function renderManageBudgets() {
   const list = document.getElementById('manage-budgets-list');
   if (!list) return;
+  try {
   if (!state.budgets || state.budgets.length === 0) {
     list.innerHTML = '<p class="text-muted text-sm text-center py-4">Нет бюджетов</p>';
     return;
@@ -2456,7 +2471,7 @@ function renderManageBudgets() {
     const cat = getCategory(b.categoryId) || { name: '?', emoji: '📦' };
     const spent = getBudgetSpent(b.categoryId, b.period === 'year' ? 'year' : 'month', b.kind === 'income' ? 'income' : 'expense');
     const pct = b.limit > 0 ? Math.min(100, Math.round(spent / b.limit * 100)) : 0;
-    const color = budgetProgressColor(pct);
+    const color = (typeof budgetProgressColor === 'function' ? budgetProgressColor(pct) : '#22c55e');
     return '<div class="input-surface rounded-2xl px-3 py-3 flex items-center gap-2">' +
       '<div class="flex flex-col gap-0.5 shrink-0">' +
         '<button type="button" data-move-budget="' + i + '" data-move-dir="-1" class="w-7 h-7 rounded-lg input-surface border text-xs' + (i === 0 ? ' opacity-30 pointer-events-none' : '') + '">↑</button>' +
@@ -2472,10 +2487,11 @@ function renderManageBudgets() {
       '<button type="button" data-edit-budget="' + b.id + '" class="px-3 py-1.5 text-xs input-surface border rounded-lg shrink-0">Изменить</button>' +
     '</div>';
   }).join('');
+  } catch (err) {
+    console.error('renderManageBudgets', err);
+    list.innerHTML = '<p class="text-rose-400 text-sm text-center py-4">Ошибка списка бюджетов</p>';
+  }
 }
-
-
-
 
 function setBudgetPeriodUI(period) {
   state._budgetPeriod = period === 'year' ? 'year' : 'month';
@@ -2694,7 +2710,11 @@ function openBudgetAnalytics(budgetId) {
   if (emojiEl) emojiEl.textContent = cat.emoji || '📦';
   if (nameEl) nameEl.textContent = cat.name || 'Бюджет';
   if (subEl) {
-    subEl.textContent = ((b.kind === 'income' ? 'Доход' : 'Расход') + ' · ' + (period === 'year' ? 'на год' : 'на месяц')) + ' · ' + formatMoneyPlain(limit);
+    var subTxt = ((b.kind === 'income' ? 'Доход' : 'Расход') + ' · ' + (period === 'year' ? 'на год' : 'на месяц')) + ' · ' + formatMoneyPlain(limit);
+    if (period === 'month' && b.autoCarry && Math.abs(effective - limit) > 0.001) {
+      subTxt += ' (с переносом: ' + formatMoneyPlain(effective) + ')';
+    }
+    subEl.textContent = subTxt;
   }
 
   state._baBudgetId = budgetId;
@@ -2736,7 +2756,8 @@ function openBudgetAnalytics(budgetId) {
     const isCurrent = (year === nowY && m === nowM);
     let lim = monthPace;
     if (period === 'month') {
-      lim = (isCurrent) ? effective : limit;
+      // лимит месяца с учётом переноса остатка с предыдущих месяцев года
+      lim = limit + (b.autoCarry ? computeCarryIntoMonth(b, year, m) : 0);
     }
     const pctRaw = lim > 0 ? Math.round(spent / lim * 100) : 0;
     let status = 'ok';
@@ -3424,7 +3445,7 @@ function handleSettingsClick(e) {
       openModal('modal-manage-categories');
       return;
     }
-    if (id === 'btn-manage-budgets') { renderManageBudgets(); openModal('modal-manage-budgets'); return; }
+    if (id === 'btn-manage-budgets') { try { renderManageBudgets(); } catch(e){ console.error(e); } openModal('modal-manage-budgets'); return; }
     if (id === 'btn-export-json') { exportJSON(); return; }
     if (id === 'btn-share-telegram') { shareToTelegram(); return; }
     if (id === 'btn-import-json') { triggerImportFile(); return; }
