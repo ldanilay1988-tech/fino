@@ -79,6 +79,33 @@ let state = {
 
 // ==================== Storage ====================
 
+
+function recoverAccountsFromTransactions() {
+  if (state.accounts && state.accounts.length > 0) return false;
+  var ids = {};
+  (state.transactions || []).forEach(function(t) {
+    if (t.accountId) ids[t.accountId] = true;
+    if (t.fromAccountId) ids[t.fromAccountId] = true;
+    if (t.toAccountId) ids[t.toAccountId] = true;
+  });
+  var list = Object.keys(ids);
+  if (list.length === 0) {
+    state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    return true;
+  }
+  state.accounts = list.map(function(id, i) {
+    return {
+      id: id,
+      name: id === 'cash' ? 'Наличные' : (id === 'card' ? 'Карта' : ('Счёт ' + (i + 1))),
+      icon: id === 'cash' ? '💵' : '💳',
+      balance: 0,
+      initialBalance: 0
+    };
+  });
+  try { recalculateBalances(); } catch (e) {}
+  return true;
+}
+
 function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -127,6 +154,12 @@ function loadData() {
     console.error(e);
     state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
   }
+  // Recover if accounts were wiped but transactions remain
+  try {
+    if ((!state.accounts || state.accounts.length === 0)) {
+      recoverAccountsFromTransactions();
+    }
+  } catch (e) {}
   applyTheme();
   applyFontScale();
   applyBudgetCols();
@@ -136,6 +169,12 @@ function loadData() {
 
 function saveData() {
   try {
+    // Safety: never persist empty accounts while transactions still exist
+    if ((!state.accounts || state.accounts.length === 0) && state.transactions && state.transactions.length > 0) {
+      console.error('saveData blocked: accounts empty but transactions present');
+      try { recoverAccountsFromTransactions(); } catch (e) {}
+      if (!state.accounts || state.accounts.length === 0) return;
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       accounts: state.accounts,
       folders: state.folders,
@@ -1360,7 +1399,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319-share');
+    var cache = await caches.open('fino-v320-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2423,7 +2462,7 @@ function renderHomeBudgets() {
     if (!list) return;
     const shown = all.filter(function(b) {
       const k = b.kind === 'income' ? 'income' : 'expense';
-      return k === kind && b.showOnHome;
+      return k === kind && (b.showOnHome !== false);
     }).slice(0, 20);
     list.className = gridCls;
     if (shown.length === 0) {
@@ -3359,16 +3398,17 @@ function fitAllLines(root) {
 
 
 function renderAll() {
-  try { applyGreeting(); } catch (e) {}
-  renderSummaries();
-  renderHomeBudgets();
-  renderHomeDebts();
-  renderAccounts();
-  renderRecent();
-  applyBlockOrder();
-  if (!document.getElementById('screen-transactions').classList.contains('hidden')) {
-    renderAllTransactions();
-  }
+  try { applyGreeting(); } catch (e) { console.warn(e); }
+  try { renderSummaries(); } catch (e) { console.error('summaries', e); }
+  try { renderHomeBudgets(); } catch (e) { console.error('budgets', e); }
+  try { renderHomeDebts(); } catch (e) { console.error('debts', e); }
+  try { renderAccounts(); } catch (e) { console.error('accounts', e); }
+  try { renderRecent(); } catch (e) { console.error('recent', e); }
+  try { applyBlockOrder(); } catch (e) { console.warn(e); }
+  try {
+    var st = document.getElementById('screen-transactions');
+    if (st && !st.classList.contains('hidden')) renderAllTransactions();
+  } catch (e) { console.error('tx', e); }
   try { requestAnimationFrame(function() { requestAnimationFrame(function() { fitAllLines(); fitSummaryCards(); }); }); } catch (e) {}
 }
 
