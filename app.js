@@ -1360,7 +1360,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v316-share');
+    var cache = await caches.open('fino-v317-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2189,28 +2189,36 @@ function shareToTelegram() {
     return;
   }
   var json = JSON.stringify(backup, null, 2);
+  // Always .json — never .txt (Android shows type by extension + MIME)
   var fname = 'fino_backup_' + new Date().toISOString().slice(0, 10) + '.json';
   var title = 'Фино — резервная копия';
-  var isAndroid = /Android/i.test(navigator.userAgent || '');
+  var blobJson = new Blob([json], { type: 'application/json' });
 
   function doDownload() {
-    try { downloadBlob(new Blob([json], { type: 'application/json' }), fname); } catch (e) {}
+    try { downloadBlob(blobJson, fname); } catch (e) {}
   }
 
   function onShareFail(err) {
     if (err && err.name === 'AbortError') return;
-    // Last resort only: download, user attaches manually in Telegram
     doDownload();
-    alert('Файл сохранён в «Загрузки».\\nВ Telegram: скрепка → Файл → выберите ' + fname);
+    alert('Файл сохранён в «Загрузки»: ' + fname + '\\nВ Telegram: скрепка → Файл.');
   }
 
-  function tryShareFile(mime) {
+  function shareWith(mime) {
     try {
-      var file = new File([json], fname, { type: mime });
-      var data = { files: [file], title: title, text: 'Резервная копия Фино (JSON). На другом устройстве: Восстановить из файла.' };
+      var file = new File([json], fname, { type: mime, lastModified: Date.now() });
+      // Double-check name ends with .json
+      if (!/\.json$/i.test(file.name)) {
+        file = new File([json], fname, { type: mime, lastModified: Date.now() });
+      }
+      var data = {
+        files: [file],
+        title: title,
+        text: 'Резервная копия Фино. На другом телефоне: Восстановить из файла.'
+      };
       if (typeof navigator.canShare === 'function') {
         try {
-          if (!navigator.canShare(data)) return false;
+          if (!navigator.canShare({ files: [file] })) return false;
         } catch (e) { return false; }
       }
       navigator.share(data).then(function() {}).catch(onShareFail);
@@ -2221,21 +2229,16 @@ function shareToTelegram() {
   }
 
   if (typeof navigator.share === 'function') {
-    // Prefer real JSON file so the other phone can «Восстановить из файла»
-    if (tryShareFile('application/json')) return;
-    if (tryShareFile('application/octet-stream')) return;
-    if (tryShareFile('text/plain')) return;
-
-    // No file share — do NOT send huge JSON as message text (hard to restore)
-    // Download instead so user attaches the file in Telegram
-    onShareFail(null);
-    return;
+    // Order matters: avoid text/plain — Android labels it TXT and may rename to .txt
+    if (shareWith('application/json')) return;
+    if (shareWith('application/octet-stream')) return;
+    // Some Android builds only allow */* style via octet-stream already tried
   }
 
-  // No Web Share API
   doDownload();
-  alert('Файл сохранён. В Telegram прикрепите его через скрепку.');
+  alert('Файл сохранён: ' + fname + '\\nПрикрепите его в Telegram через скрепку.');
 }
+
 
 
 
