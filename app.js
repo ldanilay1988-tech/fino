@@ -1360,7 +1360,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v317-share');
+    var cache = await caches.open('fino-v318-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2273,59 +2273,76 @@ function getBudgetSpent(categoryId, period, kind) {
     .reduce(function(s, t) { return s + (Number(t.amount) || 0); }, 0);
 }
 
+function getSpentForPeriodKey(categoryId, periodKey, kind) {
+  kind = kind === 'income' ? 'income' : 'expense';
+  if (!periodKey) return 0;
+  var key = String(periodKey);
+  return (state.transactions || [])
+    .filter(function(t) {
+      return t.type === kind && t.categoryId === categoryId && t.date && String(t.date).startsWith(key);
+    })
+    .reduce(function(s, t) { return s + (Number(t.amount) || 0); }, 0);
+}
+
 function getBudgetEffectiveLimit(b) {
-  const base = Number(b.limit) || 0;
-  const carry = (b.period === 'year') ? 0 : (Number(b.carryBalance) || 0);
+  var base = Number(b.limit) || 0;
+  // Year budgets never use carry
+  var carry = (b.period === 'year') ? 0 : (Number(b.carryBalance) || 0);
   return base + carry;
 }
 
+/**
+ * On month change with autoCarry:
+ *   remain = (limit + carryIntoPrevMonth) - spentInPrevMonth
+ *   both positive (under budget) and negative (over budget) are carried.
+ * On year change (Jan of new year): carry resets to 0 — no transfer from previous year.
+ */
 function rollBudgetPeriods() {
   if (!Array.isArray(state.budgets)) return;
-  let changed = false;
+  var changed = false;
   state.budgets.forEach(function(b) {
-    const period = b.period === 'year' ? 'year' : 'month';
+    var period = b.period === 'year' ? 'year' : 'month';
     b.period = period;
-    const key = getBudgetPeriodKey(period);
+    var key = getBudgetPeriodKey(period);
     if (!b.lastPeriodKey) {
       b.lastPeriodKey = key;
+      if (b.carryBalance == null) b.carryBalance = 0;
       changed = true;
       return;
     }
-    if (b.lastPeriodKey !== key) {
-      // new period
-      if (period === 'month' && b.autoCarry && b.nextCarryBalance != null && Number.isFinite(Number(b.nextCarryBalance))) {
-        b.carryBalance = Number(b.nextCarryBalance);
-      } else {
+    if (b.lastPeriodKey === key) return;
+
+    var prevKey = b.lastPeriodKey;
+
+    if (period === 'year') {
+      // Annual budgets: never carry
+      b.carryBalance = 0;
+    } else if (period === 'month' && b.autoCarry) {
+      var prevYear = String(prevKey).slice(0, 4);
+      var curYear = String(key).slice(0, 4);
+      if (prevYear !== curYear) {
+        // New calendar year — start from zero, do not carry last year's remainder
         b.carryBalance = 0;
+      } else {
+        // Compute remainder of the previous month (can be + or -)
+        var kind = b.kind === 'income' ? 'income' : 'expense';
+        var spentPrev = getSpentForPeriodKey(b.categoryId, prevKey, kind);
+        var effectivePrev = (Number(b.limit) || 0) + (Number(b.carryBalance) || 0);
+        var remain = Math.round((effectivePrev - spentPrev) * 100) / 100;
+        b.carryBalance = remain;
       }
-      b.nextCarryBalance = null;
-      b.lastPeriodKey = key;
-      changed = true;
+    } else {
+      // autoCarry off or not monthly
+      b.carryBalance = 0;
     }
+
+    b.nextCarryBalance = null;
+    b.lastPeriodKey = key;
+    changed = true;
   });
-  if (changed) saveData();
-}
-
-function setBudgetPeriodUI(period) {
-  state._budgetPeriod = period === 'year' ? 'year' : 'month';
-  const m = document.getElementById('budget-period-month');
-  const y = document.getElementById('budget-period-year');
-  const label = document.getElementById('budget-limit-label');
-  if (m) m.className = 'flex-1 py-2.5 rounded-xl text-sm font-medium ' + (state._budgetPeriod === 'month' ? 'bg-primary-600 text-white' : 'input-surface text-main');
-  if (y) y.className = 'flex-1 py-2.5 rounded-xl text-sm font-medium ' + (state._budgetPeriod === 'year' ? 'bg-primary-600 text-white' : 'input-surface text-main');
-  if (label) label.textContent = state._budgetPeriod === 'year' ? 'Лимит на год (₽)' : 'Лимит на месяц (₽)';
-  const carryLabel = document.getElementById('budget-carry-label');
-  if (carryLabel) {
-    if (state._budgetPeriod === 'month') carryLabel.classList.remove('hidden');
-    else carryLabel.classList.add('hidden');
+  if (changed) {
+    try { saveData(); } catch (e) {}
   }
-}
-
-
-function budgetProgressColor(pct) {
-  if (pct >= 90) return '#f43f5e';
-  if (pct >= 70) return '#f97316';
-  return '#22c55e';
 }
 
 function refreshAutoCarryBalances() {
@@ -2334,11 +2351,13 @@ function refreshAutoCarryBalances() {
       if (!b.autoCarry) b.nextCarryBalance = null;
       return;
     }
-    const spent = getBudgetSpent(b.categoryId, 'month', b.kind === 'income' ? 'income' : 'expense');
-    const effective = getBudgetEffectiveLimit(b);
+    // Preview of what would carry to NEXT month from current month state
+    var spent = getBudgetSpent(b.categoryId, 'month', b.kind === 'income' ? 'income' : 'expense');
+    var effective = getBudgetEffectiveLimit(b);
     b.nextCarryBalance = Math.round((effective - spent) * 100) / 100;
   });
 }
+
 
 function renderBudgetCardsHtml(items, isIncome) {
   return items.map(function(b) {
@@ -2355,6 +2374,15 @@ function renderBudgetCardsHtml(items, isIncome) {
       color = budgetProgressColor(pct);
     }
     const periodTag = period === 'year' ? 'год' : 'мес';
+    var carryHint = '';
+    if (period === 'month' && b.autoCarry) {
+      var cb = Number(b.carryBalance) || 0;
+      if (cb !== 0) {
+        carryHint = '<span class="text-[9px] shrink-0 ' + (cb >= 0 ? 'text-emerald-500' : 'text-rose-500') + '">перенос ' + (cb >= 0 ? '+' : '') + formatMoneyPlain(cb) + '</span>';
+      } else {
+        carryHint = '<span class="text-[9px] text-muted shrink-0">перенос</span>';
+      }
+    }
     return (
       '<button type="button" data-budget-analytics="' + b.id + '" class="card-surface border rounded-xl px-2.5 py-2 min-w-0 overflow-hidden text-left w-full active:scale-[0.98] transition">' +
         '<div class="flex items-center gap-1 mb-1 min-w-0">' +
@@ -2364,7 +2392,7 @@ function renderBudgetCardsHtml(items, isIncome) {
         '<div class="progress-bar mb-1" style="height:4px"><div class="progress-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
         '<div class="flex items-center gap-1 min-w-0">' +
           '<p class="text-[10px] text-muted fit-line flex-1">' + formatMoneyPlain(spent) + ' / ' + formatMoneyPlain(limit) + '</p>' +
-          '<span class="text-[9px] text-muted shrink-0">' + periodTag + '</span>' +
+          carryHint + '<span class="text-[9px] text-muted shrink-0">' + periodTag + '</span>' +
           '<span class="text-[10px] font-semibold shrink-0 tabular-nums" style="color:' + color + '">' + pct + '%</span>' +
         '</div>' +
       '</button>'
@@ -2433,7 +2461,9 @@ function renderManageBudgets() {
       '<span class="text-xl">' + (cat.emoji || '📦') + '</span>' +
       '<div class="flex-1 min-w-0">' +
         '<p class="font-medium text-sm text-main">' + (cat.name || '?') + ' <span class="text-[10px] font-normal ' + (b.kind === 'income' ? 'text-emerald-500' : 'text-rose-400') + '">' + (b.kind === 'income' ? 'доход' : 'расход') + '</span></p>' +
-        '<p class="text-[10px] text-muted">' + formatMoneyPlain(spent) + ' / ' + formatMoneyPlain(b.limit) + ' · ' + pct + '% · ' + (b.showOnHome ? 'на главной' : 'скрыт') + '</p>' +
+        '<p class="text-[10px] text-muted">' + formatMoneyPlain(spent) + ' / ' + formatMoneyPlain(b.limit) + ' · ' + pct + '% · ' + (b.showOnHome ? 'на главной' : 'скрыт') +
+        (b.autoCarry && b.period !== 'year' ? (' · перенос ' + ((Number(b.carryBalance)||0) >= 0 ? '+' : '') + formatMoneyPlain(Number(b.carryBalance)||0)) : '') +
+        '</p>' +
       '</div>' +
       '<button type="button" data-edit-budget="' + b.id + '" class="px-3 py-1.5 text-xs input-surface border rounded-lg shrink-0">Изменить</button>' +
     '</div>';
@@ -2488,7 +2518,26 @@ function openEditBudget(id) {
   document.getElementById('budget-limit').value = b.limit;
   document.getElementById('budget-show-home').checked = !!b.showOnHome;
   const autoCarry = document.getElementById('budget-auto-carry');
+  
   if (autoCarry) autoCarry.checked = !!b.autoCarry;
+  try {
+    const info = document.getElementById('budget-carry-info');
+    if (info) {
+      if (b.period === 'year') {
+        info.classList.add('hidden');
+      } else {
+        const spent = getBudgetSpent(b.categoryId, 'month', b.kind === 'income' ? 'income' : 'expense');
+        const effective = getBudgetEffectiveLimit(b);
+        const remain = Math.round((effective - spent) * 100) / 100;
+        const cb = Number(b.carryBalance) || 0;
+        info.classList.remove('hidden');
+        info.textContent = (cb !== 0 ? ('Уже перенесено в этот месяц: ' + (cb >= 0 ? '+' : '') + formatMoneyPlain(cb) + '. ') : '') +
+          (b.autoCarry
+            ? ('К переносу на следующий месяц: ' + (remain >= 0 ? '+' : '') + formatMoneyPlain(remain))
+            : 'Перенос остатка выключен');
+      }
+    }
+  } catch (e) {}
   document.getElementById('btn-delete-budget').classList.remove('hidden');
   setBudgetPeriodUI(state._budgetPeriod);
   setBudgetKindUI(b.kind === 'income' ? 'income' : 'expense');
