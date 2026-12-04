@@ -1360,7 +1360,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v314-share');
+    var cache = await caches.open('fino-v315-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2171,77 +2171,102 @@ function renderHomeDebts() {
 
 // ==================== Share ====================
 
-async function shareToTelegram() {
-  var backup = (typeof buildBackupObject === 'function') ? buildBackupObject() : {
-    version: 3,
-    exportedAt: new Date().toISOString(),
-    accounts: state.accounts,
-    transactions: state.transactions,
-    categories: state.categories,
-    budgets: state.budgets,
-    debts: state.debts,
-    userName: state.userName,
-  };
+function shareToTelegram() {
+  var backup;
+  try {
+    backup = (typeof buildBackupObject === 'function') ? buildBackupObject() : {
+      version: 3,
+      exportedAt: new Date().toISOString(),
+      accounts: state.accounts,
+      transactions: state.transactions,
+      categories: state.categories,
+      budgets: state.budgets,
+      debts: state.debts,
+      userName: state.userName
+    };
+  } catch (e) {
+    alert('Не удалось подготовить копию');
+    return;
+  }
   var json = JSON.stringify(backup, null, 2);
-  var fname = 'fino_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  var fname = 'fino_backup_' + new Date().toISOString().slice(0, 10) + '.txt';
   var title = 'Фино — резервная копия';
+  var isAndroid = /Android/i.test(navigator.userAgent || '');
 
-  if (!navigator.share) {
-    // Android fallback without Web Share: try Telegram share URL with text (truncated)
+  function doDownload() {
     try {
-      var url = 'https://t.me/share/url?text=' + encodeURIComponent(json.length > 3500 ? ('Резервная копия Фино (откройте файл).') : json);
-      window.open(url, '_blank');
-      if (json.length > 3500) {
-        var blob = new Blob([json], { type: 'application/json' });
-        downloadBlob(blob, fname);
-        alert('Откройте Telegram и приложите скачанный файл копии к сообщению.');
+      downloadBlob(new Blob([json], { type: 'text/plain' }), fname);
+    } catch (e) {}
+  }
+
+  // Android Intent: opens system share sheet (choose Telegram)
+  function androidIntentShare() {
+    try {
+      // Keep payload reasonable for intent URL length limits
+      var text = json;
+      if (text.length > 200000) {
+        text = 'Резервная копия Фино слишком большая для прямой отправки текстом. Файл будет сохранён — приложите его в Telegram.';
+        doDownload();
       }
+      var intent =
+        'intent:#Intent;action=android.intent.action.SEND;type=text/plain;' +
+        'S.android.intent.extra.SUBJECT=' + encodeURIComponent(title) + ';' +
+        'S.android.intent.extra.TEXT=' + encodeURIComponent(text) + ';' +
+        'end';
+      window.location.href = intent;
+      return true;
     } catch (e) {
-      exportJSON();
-      alert('Файл сохранён. Откройте его и отправьте в Telegram вручную.');
+      return false;
     }
-    return;
   }
 
-  // 1) File as text/plain — Android accepts this more often than application/json
-  try {
-    var fileTxt = new File([json], fname.replace(/\.json$/i, '.txt'), { type: 'text/plain' });
-    var payload1 = { files: [fileTxt], title: title, text: 'Резервная копия Фино' };
-    if (!navigator.canShare || navigator.canShare(payload1)) {
-      await navigator.share(payload1);
+  function onShareFail(err) {
+    if (err && err.name === 'AbortError') return;
+    if (isAndroid && androidIntentShare()) return;
+    doDownload();
+    alert('Файл сохранён.\\nОткройте Telegram → выберите чат → скрепка → файл из «Загрузки».');
+  }
+
+  // --- Web Share: must call share() synchronously in the click stack ---
+  if (typeof navigator.share === 'function') {
+    var file = null;
+    try {
+      file = new File([json], fname, { type: 'text/plain' });
+    } catch (e) { file = null; }
+
+    // Prefer files when allowed
+    if (file) {
+      try {
+        var dataFiles = { files: [file], title: title, text: 'Резервная копия Фино' };
+        var canFiles = true;
+        try {
+          if (typeof navigator.canShare === 'function') canFiles = !!navigator.canShare(dataFiles);
+        } catch (e) { canFiles = false; }
+        if (canFiles) {
+          navigator.share(dataFiles).then(function() {}).catch(onShareFail);
+          return;
+        }
+      } catch (e) {
+        // fall through to text share
+      }
+    }
+
+    // Text share — widely supported on Android Chrome / PWA
+    try {
+      navigator.share({ title: title, text: json }).then(function() {}).catch(onShareFail);
+      return;
+    } catch (e) {
+      onShareFail(e);
       return;
     }
-  } catch (e1) {
-    if (e1 && e1.name === 'AbortError') return;
   }
 
-  // 2) File as application/json
-  try {
-    var fileJson = new File([json], fname, { type: 'application/json' });
-    var payload2 = { files: [fileJson], title: title, text: 'Резервная копия Фино' };
-    if (!navigator.canShare || navigator.canShare(payload2)) {
-      await navigator.share(payload2);
-      return;
-    }
-  } catch (e2) {
-    if (e2 && e2.name === 'AbortError') return;
-  }
-
-  // 3) Share whole JSON as text — works in Telegram on Android (restore via «из текста»)
-  try {
-    await navigator.share({ title: title, text: json });
-    return;
-  } catch (e3) {
-    if (e3 && e3.name === 'AbortError') return;
-  }
-
-  // 4) Last resort: download + hint
-  try {
-    var blob2 = new Blob([json], { type: 'application/json' });
-    downloadBlob(blob2, fname);
-  } catch (e4) {}
-  alert('Не удалось открыть «Поделиться».\nФайл сохранён в загрузки — отправьте его в Telegram вручную.');
+  // No Web Share API
+  if (isAndroid && androidIntentShare()) return;
+  doDownload();
+  alert('Файл сохранён. Отправьте его в Telegram вручную.');
 }
+
 
 // ==================== Render all ====================
 
@@ -3823,3 +3848,5 @@ window.moveAccountItem = moveAccountItem;
 window.closeAllModals = closeAllModals;
 window.selectSubcategory = selectSubcategory;
 window.deleteTransaction = deleteTransaction;
+window.shareToTelegram = shareToTelegram;
+window.exportJSON = exportJSON;
