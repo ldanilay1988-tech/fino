@@ -1099,20 +1099,8 @@ function exportJSON() {
     const json = JSON.stringify(backup, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const fname = 'fino_backup_' + new Date().toISOString().slice(0, 10) + '.json';
-    // Prefer share on mobile if available (better than silent download)
-    if (navigator.share) {
-      try {
-        const file = new File([json], fname, { type: 'application/json' });
-        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: 'Фино — резервная копия', text: 'Резервная копия Фино' }).catch(function() {
-            downloadBlob(blob, fname);
-          });
-          return;
-        }
-      } catch (e) {}
-    }
     downloadBlob(blob, fname);
-    alert('Резервная копия сохранена.\nОтправьте этот файл на второй телефон и нажмите «Восстановить».');
+    alert('Резервная копия сохранена в загрузки.\nЧтобы отправить в Telegram — нажмите «Отправить в Telegram».');
   } catch (err) {
     console.error(err);
     alert('Не удалось создать копию: ' + (err.message || err));
@@ -1372,7 +1360,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v313-share');
+    var cache = await caches.open('fino-v314-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2184,7 +2172,7 @@ function renderHomeDebts() {
 // ==================== Share ====================
 
 async function shareToTelegram() {
-  const backup = (typeof buildBackupObject === 'function') ? buildBackupObject() : {
+  var backup = (typeof buildBackupObject === 'function') ? buildBackupObject() : {
     version: 3,
     exportedAt: new Date().toISOString(),
     accounts: state.accounts,
@@ -2194,49 +2182,65 @@ async function shareToTelegram() {
     debts: state.debts,
     userName: state.userName,
   };
-  const json = JSON.stringify(backup, null, 2);
-  const fname = 'fino_backup_' + new Date().toISOString().slice(0, 10) + '.json';
-  const title = 'Фино — резервная копия';
-  const text = 'Резервная копия приложения Фино';
+  var json = JSON.stringify(backup, null, 2);
+  var fname = 'fino_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  var title = 'Фино — резервная копия';
 
   if (!navigator.share) {
-    exportJSON();
-    alert('На этом устройстве нет системного «Поделиться». Файл сохранён — откройте его и отправьте в Telegram.');
+    // Android fallback without Web Share: try Telegram share URL with text (truncated)
+    try {
+      var url = 'https://t.me/share/url?text=' + encodeURIComponent(json.length > 3500 ? ('Резервная копия Фино (откройте файл).') : json);
+      window.open(url, '_blank');
+      if (json.length > 3500) {
+        var blob = new Blob([json], { type: 'application/json' });
+        downloadBlob(blob, fname);
+        alert('Откройте Telegram и приложите скачанный файл копии к сообщению.');
+      }
+    } catch (e) {
+      exportJSON();
+      alert('Файл сохранён. Откройте его и отправьте в Telegram вручную.');
+    }
     return;
   }
 
-  // Try several payloads: Android often rejects application/json in canShare
-  const attempts = [
-    { mime: 'application/json', name: fname },
-    { mime: 'text/plain', name: fname.replace(/\.json$/, '.txt') },
-    { mime: 'application/octet-stream', name: fname },
-  ];
-
-  for (let i = 0; i < attempts.length; i++) {
-    const a = attempts[i];
-    try {
-      const file = new File([json], a.name, { type: a.mime });
-      const payload = { files: [file], title: title, text: text };
-      // If canShare exists and says no — skip this attempt
-      if (navigator.canShare && !navigator.canShare(payload)) continue;
-      await navigator.share(payload);
-      return;
-    } catch (e) {
-      if (e && e.name === 'AbortError') return; // user cancelled
-      // try next
-    }
-  }
-
-  // Last resort: open share sheet without file (Android always supports this),
-  // and also download so the user can attach the file in Telegram.
+  // 1) File as text/plain — Android accepts this more often than application/json
   try {
-    await navigator.share({ title: title, text: text + '\n\nФайл копии сейчас сохранится — приложите его в чат Telegram.' });
-  } catch (e) {
-    if (e && e.name === 'AbortError') {
-      // still offer file
+    var fileTxt = new File([json], fname.replace(/\.json$/i, '.txt'), { type: 'text/plain' });
+    var payload1 = { files: [fileTxt], title: title, text: 'Резервная копия Фино' };
+    if (!navigator.canShare || navigator.canShare(payload1)) {
+      await navigator.share(payload1);
+      return;
     }
+  } catch (e1) {
+    if (e1 && e1.name === 'AbortError') return;
   }
-  exportJSON();
+
+  // 2) File as application/json
+  try {
+    var fileJson = new File([json], fname, { type: 'application/json' });
+    var payload2 = { files: [fileJson], title: title, text: 'Резервная копия Фино' };
+    if (!navigator.canShare || navigator.canShare(payload2)) {
+      await navigator.share(payload2);
+      return;
+    }
+  } catch (e2) {
+    if (e2 && e2.name === 'AbortError') return;
+  }
+
+  // 3) Share whole JSON as text — works in Telegram on Android (restore via «из текста»)
+  try {
+    await navigator.share({ title: title, text: json });
+    return;
+  } catch (e3) {
+    if (e3 && e3.name === 'AbortError') return;
+  }
+
+  // 4) Last resort: download + hint
+  try {
+    var blob2 = new Blob([json], { type: 'application/json' });
+    downloadBlob(blob2, fname);
+  } catch (e4) {}
+  alert('Не удалось открыть «Поделиться».\nФайл сохранён в загрузки — отправьте его в Telegram вручную.');
 }
 
 // ==================== Render all ====================
