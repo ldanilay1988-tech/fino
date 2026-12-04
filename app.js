@@ -1267,80 +1267,137 @@ function importJSONText(text) {
   }
 }
 
-async function triggerImportFile() {
-  // 1) File System Access API (Chrome Android / desktop)
-  if (window.showOpenFilePicker) {
-    try {
-      var handles = await window.showOpenFilePicker({
-        multiple: false,
-        types: [{
-          description: 'JSON',
-          accept: {
-            'application/json': ['.json'],
-            'text/plain': ['.json', '.txt']
-          }
-        }],
-        excludeAcceptAllOption: false
-      });
-      if (handles && handles[0]) {
-        var file = await handles[0].getFile();
-        importJSON(file);
-        return;
-      }
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-      console.warn('showOpenFilePicker failed', e);
-    }
-  }
-
-  // 2) Hidden input on body (must not be inside overflow modal)
+function ensureImportInput() {
   var input = document.getElementById('import-file-input');
   if (!input) {
-    // create on the fly
     input = document.createElement('input');
     input.type = 'file';
     input.id = 'import-file-input';
-    input.accept = '.json,application/json,text/plain,text/*';
-    input.style.cssText = 'position:fixed;left:0;top:0;width:0.1px;height:0.1px;opacity:0.01;z-index:2147483647;';
+    input.accept = '.json,application/json,text/plain';
+    input.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;overflow:hidden;z-index:2147483646;';
     document.body.appendChild(input);
-    input.addEventListener('change', function(ev) {
-      var f = ev.target.files && ev.target.files[0];
-      if (f) importJSON(f);
-      try { ev.target.value = ''; } catch (err) {}
+  }
+  // Always re-bind change (safe)
+  if (input.dataset.bound !== '1') {
+    input.dataset.bound = '1';
+    input.addEventListener('change', function(e) {
+      var file = e.target.files && e.target.files[0];
+      try { e.target.value = ''; } catch (err) {}
+      if (file) {
+        importJSON(file);
+      }
     });
   }
+  return input;
+}
+
+/**
+ * CRITICAL for installed PWA (Android/iOS standalone):
+ * input.click() MUST run synchronously inside the user click handler.
+ * No await, no setTimeout — otherwise the OS file picker result never returns to the page.
+ */
+function triggerImportFile() {
+  var input = ensureImportInput();
   try { input.value = ''; } catch (e) {}
-  // Defer click one tick so it stays in user-gesture chain on some WebViews
-  setTimeout(function() {
+  // Optional: File System Access only if available AND we call it without prior await
+  if (typeof window.showOpenFilePicker === 'function') {
     try {
-      input.click();
-    } catch (e2) {
-      alert('Не удалось открыть выбор файла. Используйте «Восстановить из текста».');
-      openModal('modal-import-paste');
+      var p = window.showOpenFilePicker({
+        multiple: false,
+        types: [{
+          description: 'JSON',
+          accept: { 'application/json': ['.json'], 'text/plain': ['.json', '.txt'] }
+        }]
+      });
+      // Handle promise result — do NOT fall back to input.click() after await (gesture lost)
+      p.then(function(handles) {
+        if (!handles || !handles[0]) return;
+        return handles[0].getFile();
+      }).then(function(file) {
+        if (file) importJSON(file);
+      }).catch(function(e) {
+        if (e && e.name === 'AbortError') return;
+        // Fallback only via instructing user — cannot call input.click() here reliably in PWA
+        console.warn('showOpenFilePicker', e);
+        alert('Не удалось открыть файл этим способом.\nИспользуйте «Восстановить из текста» или откройте Фино во вкладке браузера.');
+      });
+      return;
+    } catch (e) {
+      // fall through to input.click()
     }
-  }, 0);
+  }
+  try {
+    input.click();
+  } catch (e2) {
+    alert('Не удалось открыть выбор файла.\nИспользуйте «Восстановить из текста».');
+  }
 }
 
 function bindImportFileInput() {
-  var input = document.getElementById('import-file-input');
-  if (!input) return;
-  if (input.dataset.bound === '1') return;
-  input.dataset.bound = '1';
-  input.addEventListener('change', function(e) {
-    var file = e.target.files && e.target.files[0];
-    if (file) {
-      importJSON(file);
-    } else {
-      console.warn('import change: no file');
-    }
-    try { e.target.value = ''; } catch (err) {}
-  });
+  ensureImportInput();
 }
 
 function openImportPaste() {
+  try { closeModal('modal-settings'); } catch (e) {}
   var ta = document.getElementById('import-paste-text');
   if (ta) ta.value = '';
   openModal('modal-import-paste');
+  setTimeout(function() {
+    try { document.getElementById('import-paste-text').focus(); } catch (e) {}
+  }, 200);
+}
+
+/** Handle file shared into the installed PWA (Web Share Target) */
+async function handleShareTarget(request) {
+  try {
+    var formData = await request.formData();
+    var file = formData.get('file') || formData.get('files') || formData.get('media');
+    if (file && typeof file === 'object' && file.size !== undefined) {
+      importJSON(file);
+      return true;
+    }
+    var text = formData.get('text') || formData.get('title') || '';
+    if (text && String(text).indexOf('{') >= 0) {
+      importJSONText(String(text));
+      return true;
+    }
+  } catch (e) {
+    console.warn('share target', e);
+  }
+  return false;
+}
+
+
+async function loadSharedFileIfAny() {
+  try {
+    var params = new URLSearchParams(location.search);
+    if (params.get('shared') !== '1') return;
+    var cache = await caches.open('fino-v313-share');
+    var res = await cache.match('shared-file');
+    if (!res) return;
+    var blob = await res.blob();
+    var name = res.headers.get('X-File-Name') || 'backup.json';
+    var file = new File([blob], name, { type: blob.type || 'application/json' });
+    await cache.delete('shared-file');
+    // clean URL
+    try { history.replaceState({}, '', location.pathname + location.hash); } catch (e) {}
+    importJSON(file);
+  } catch (e) {
+    console.warn('loadSharedFileIfAny', e);
+  }
+}
+
+function checkLaunchQueue() {
+  if ('launchQueue' in window) {
+    try {
+      window.launchQueue.setConsumer(function(launchParams) {
+        if (!launchParams || !launchParams.files || !launchParams.files.length) return;
+        launchParams.files[0].getFile().then(function(file) {
+          if (file) importJSON(file);
+        }).catch(function() {});
+      });
+    } catch (e) {}
+  }
 }
 
 function clearAllData() {
@@ -3535,6 +3592,8 @@ registerServiceWorker();
 
 document.addEventListener('DOMContentLoaded', () => {
   try { bindImportFileInput(); } catch (e) { console.warn(e); }
+  try { checkLaunchQueue(); } catch (e) {}
+  try { loadSharedFileIfAny(); } catch (e) {}
   try { hardUnlockBody(); } catch (e) {
     document.body.style.overflow = '';
     document.documentElement.style.overflow = '';
@@ -3583,13 +3642,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('modal-settings')?.addEventListener('click', handleSettingsClick);
 
-  // removed duplicate: document.getElementById('btn-create-fold
-  // removed duplicate: document.getElementById('btn-save-folder
+  
 
 
   document.getElementById('btn-import-json')?.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
+    // Synchronous path required for installed PWA
     triggerImportFile();
   });
   document.getElementById('btn-import-paste')?.addEventListener('click', function(e) {
@@ -3644,8 +3703,7 @@ document.addEventListener('DOMContentLoaded', () => {
     closeModal('modal-manage-accounts');
     openAddAccount();
   });
-  // removed duplicate: document.getElementById('btn-save-edit-a
-  // removed duplicate: document.getElementById('btn-delete-acco
+  
   document.querySelectorAll('.edit-acc-icon').forEach(btn => {
     btn.addEventListener('click', () => {
       state.selectedIcon = btn.dataset.icon;
@@ -3680,44 +3738,8 @@ document.addEventListener('DOMContentLoaded', () => {
     renderManageCategories();
   });
 
-  // removed duplicate: document.getElementById('btn-open-add-ca
-  // removed duplicate: document.getElementById('btn-save-catego
-  // removed duplicate: document.getElementById('btn-delete-cate
-  // removed duplicate: document.getElementById('btn-add-sub')?.
-  document.getElementById('cat-sub-name')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addSubcategory(); });
-
-  document.querySelectorAll('.an-period').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.analyticsPeriod = btn.dataset.period;
-      if (btn.dataset.period === 'custom') {
-        const fromEl = document.getElementById('an-date-from');
-        const toEl = document.getElementById('an-date-to');
-        if (fromEl && !state.analyticsCustomFrom) {
-          const n = new Date();
-          state.analyticsCustomFrom = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-01';
-          fromEl.value = state.analyticsCustomFrom;
-        }
-        if (toEl && !state.analyticsCustomTo) {
-          state.analyticsCustomTo = new Date().toISOString().slice(0, 10);
-          toEl.value = state.analyticsCustomTo;
-        }
-      }
-      renderAnalytics();
-    });
-  });
-  document.getElementById('btn-apply-custom-period')?.addEventListener('click', () => {
-    const fromEl = document.getElementById('an-date-from');
-    const toEl = document.getElementById('an-date-to');
-    state.analyticsCustomFrom = fromEl?.value || '';
-    state.analyticsCustomTo = toEl?.value || '';
-    state.analyticsPeriod = 'custom';
-    renderAnalytics();
-  });
-
-  // removed duplicate: document.getElementById('btn-save-tx')?.
-  document.getElementById('btn-add-account')?.addEventListener('click', openAddAccount);
-  document.getElementById('btn-add-debt')?.addEventListener('click', function(e){ e.preventDefault(); openCreateDebt(); });
-  // removed duplicate: document.getElementById('btn-save-accoun
+  
+  
 
   document.querySelectorAll('.acc-icon').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -3756,7 +3778,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderManageBudgets();
     openModal('modal-manage-budgets');
   });
-  // removed duplicate: document.getElementById('btn-create-budg
+
   document.querySelectorAll('.btn-all-budgets').forEach(function(btn) {
     btn.addEventListener('click', function() {
       renderManageBudgets();
@@ -3766,8 +3788,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-create-budget')?.addEventListener('click', function() {
     openCreateBudget();
   });
-  // removed duplicate: document.getElementById('btn-save-budget
-  // removed duplicate: document.getElementById('btn-delete-budg
 
   window.addEventListener('resize', function() {
     try { fitAllLines(); } catch (e) {}
@@ -3791,16 +3811,11 @@ window.selectCatIcon = selectCatIcon;
 window.removeSub = removeSub;
 window.openAddCategory = openAddCategory;
 window.openSettings = openSettings;
-
-
 window.toggleFolder = toggleFolder;
 window.openEditFolder = openEditFolder;
 window.deleteFolder = deleteFolder;
 window.openManageFolders = openManageFolders;
 window.moveAccountItem = moveAccountItem;
-
 window.closeAllModals = closeAllModals;
-
 window.selectSubcategory = selectSubcategory;
-
 window.deleteTransaction = deleteTransaction;
