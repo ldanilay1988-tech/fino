@@ -1441,7 +1441,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31922-share');
+    var cache = await caches.open('fino-v31932-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2987,12 +2987,20 @@ function getAllTxYears() {
   var years = {};
   (state.transactions || []).forEach(function(t) {
     if (!t || !t.date) return;
-    var y = parseInt(String(t.date).slice(0, 4), 10);
+    var s = String(t.date);
+    var y = 0;
+    // YYYY-MM-DD
+    if (/^\d{4}/.test(s)) y = parseInt(s.slice(0, 4), 10);
+    // DD.MM.YYYY or DD/MM/YYYY
+    else {
+      var m = s.match(/(\d{4})/);
+      if (m) y = parseInt(m[1], 10);
+    }
     if (y >= 2000 && y <= 2100) years[y] = true;
   });
-  // если транзакций нет — показываем текущий год
   var nowY = new Date().getFullYear();
-  if (Object.keys(years).length === 0) years[nowY] = true;
+  // всегда показываем текущий год + все годы с операциями
+  years[nowY] = true;
   return Object.keys(years).map(Number).sort(function(a, b) { return b - a; });
 }
 
@@ -3124,7 +3132,15 @@ function renderAnalyticsCategoryList(listEl, byCat, bySub, color) {
 }
 
 function renderAnalytics() {
-  const period = state.analyticsPeriod || 'month';
+  var period = state.analyticsPeriod || 'month';
+  // legacy → конкретный год
+  if (period === 'year') {
+    period = 'y:' + new Date().getFullYear();
+    state.analyticsPeriod = period;
+  } else if (period === 'prev_year') {
+    period = 'y:' + (new Date().getFullYear() - 1);
+    state.analyticsPeriod = period;
+  }
   let start, end;
   try {
     ({ start: start, end: end } = getPeriodRange(period));
@@ -3204,26 +3220,32 @@ function renderAnalytics() {
   renderAnalyticsCategoryList(document.getElementById('analytics-by-category'), byExpCat, byExpSub, '#f43f5e');
   renderAnalyticsCategoryList(document.getElementById('analytics-by-income'), byIncCat, byIncSub, '#10b981');
 
-  // годы, в которых были операции
-  var yearsWrap = document.getElementById('an-years-chips');
-  if (yearsWrap) {
-    var years = getAllTxYears();
-    yearsWrap.innerHTML = years.map(function(yy) {
-      var key = 'y:' + yy;
-      var on = period === key || (period === 'year' && yy === new Date().getFullYear());
-      return '<button type="button" data-period="' + key + '" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium ' +
-        (on ? 'bg-primary-600 text-white' : 'input-surface text-muted') + '">' + yy + '</button>';
-    }).join('');
-  }
-
-  document.querySelectorAll('.an-period').forEach(function(btn) {
-    var p = btn.getAttribute('data-period');
-    var active = p === period;
-    // "Этот год" legacy maps to current year chip only
-    if (period === 'year' && p === ('y:' + new Date().getFullYear())) active = true;
-    btn.className = 'an-period px-3 py-1.5 rounded-lg text-xs font-medium ' + (active ? 'bg-primary-600 text-white' : 'input-surface text-muted');
-  });
+  // Полный ряд периодов: месяцы + годы с операциями + всё время + свой
+  try {
+    var chips = document.getElementById('an-period-chips');
+    if (chips) {
+      var years = getAllTxYears();
+      var items = [
+        { key: 'month', label: 'Этот месяц' },
+        { key: 'prev_month', label: 'Прошлый месяц' }
+      ];
+      years.forEach(function(yy) {
+        items.push({ key: 'y:' + yy, label: String(yy) });
+      });
+      items.push({ key: 'all', label: 'Всё время' });
+      items.push({ key: 'custom', label: 'Свой период' });
+      var curY = new Date().getFullYear();
+      chips.innerHTML = items.map(function(it) {
+        var on = (period === it.key) ||
+          (period === 'year' && it.key === ('y:' + curY)) ||
+          (period === 'prev_year' && it.key === ('y:' + (curY - 1)));
+        return '<button type="button" data-period="' + it.key + '" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium ' +
+          (on ? 'bg-primary-600 text-white' : 'input-surface text-muted') + '">' + it.label + '</button>';
+      }).join('');
+    }
+  } catch (eChips) { console.error('period chips', eChips); }
 }
+
 
 
 
