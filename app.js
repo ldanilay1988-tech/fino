@@ -1441,7 +1441,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31912-share');
+    var cache = await caches.open('fino-v31922-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2982,6 +2982,20 @@ function openBudgetAnalytics(budgetId) {
 }
 
 
+
+function getAllTxYears() {
+  var years = {};
+  (state.transactions || []).forEach(function(t) {
+    if (!t || !t.date) return;
+    var y = parseInt(String(t.date).slice(0, 4), 10);
+    if (y >= 2000 && y <= 2100) years[y] = true;
+  });
+  // если транзакций нет — показываем текущий год
+  var nowY = new Date().getFullYear();
+  if (Object.keys(years).length === 0) years[nowY] = true;
+  return Object.keys(years).map(Number).sort(function(a, b) { return b - a; });
+}
+
 function getPeriodRange(period) {
   const now = new Date();
   const y = now.getFullYear();
@@ -3004,6 +3018,11 @@ function getPeriodRange(period) {
   if (period === 'prev_year') {
     return { start: (y - 1) + '-01-01', end: (y - 1) + '-12-31' };
   }
+  // конкретный год: y:2026
+  if (typeof period === 'string' && period.indexOf('y:') === 0) {
+    var yy = parseInt(period.slice(2), 10);
+    if (yy) return { start: yy + '-01-01', end: yy + '-12-31' };
+  }
   if (period === 'custom') {
     const from = state.analyticsCustomFrom || '2000-01-01';
     const to = state.analyticsCustomTo || '2100-12-31';
@@ -3014,6 +3033,7 @@ function getPeriodRange(period) {
 }
 
 function openAnalytics(period) {
+  if (period === 'year') period = 'y:' + new Date().getFullYear();
   state.analyticsPeriod = period || state.analyticsPeriod || 'month';
   // close any leftover modals/sheets so they cannot block analytics or home after
   document.querySelectorAll('[id^="modal-"], [id^="sheet-"]').forEach(function(m) {
@@ -3138,8 +3158,9 @@ function renderAnalytics() {
   const label = document.getElementById('an-period-label');
   if (label) {
     var names = { month: 'Этот месяц', prev_month: 'Прошлый месяц', year: 'Этот год', prev_year: 'Прошлый год', all: 'Всё время', custom: 'Свой период' };
-    if (period === 'custom') label.textContent = (names[period] || period) + ': ' + start + ' — ' + end;
-    else label.textContent = (names[period] || period) + ': ' + start + ' — ' + end;
+    var title = names[period] || period;
+    if (typeof period === 'string' && period.indexOf('y:') === 0) title = period.slice(2) + ' год';
+    label.textContent = title + ': ' + start + ' — ' + end;
   }
 
   const txs = (state.transactions || []).filter(function(t) {
@@ -3183,8 +3204,23 @@ function renderAnalytics() {
   renderAnalyticsCategoryList(document.getElementById('analytics-by-category'), byExpCat, byExpSub, '#f43f5e');
   renderAnalyticsCategoryList(document.getElementById('analytics-by-income'), byIncCat, byIncSub, '#10b981');
 
+  // годы, в которых были операции
+  var yearsWrap = document.getElementById('an-years-chips');
+  if (yearsWrap) {
+    var years = getAllTxYears();
+    yearsWrap.innerHTML = years.map(function(yy) {
+      var key = 'y:' + yy;
+      var on = period === key || (period === 'year' && yy === new Date().getFullYear());
+      return '<button type="button" data-period="' + key + '" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium ' +
+        (on ? 'bg-primary-600 text-white' : 'input-surface text-muted') + '">' + yy + '</button>';
+    }).join('');
+  }
+
   document.querySelectorAll('.an-period').forEach(function(btn) {
-    const active = btn.dataset.period === period;
+    var p = btn.getAttribute('data-period');
+    var active = p === period;
+    // "Этот год" legacy maps to current year chip only
+    if (period === 'year' && p === ('y:' + new Date().getFullYear())) active = true;
     btn.className = 'an-period px-3 py-1.5 rounded-lg text-xs font-medium ' + (active ? 'bg-primary-600 text-white' : 'input-surface text-muted');
   });
 }
