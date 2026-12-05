@@ -67,6 +67,7 @@ let state = {
   editingCategoryIcon: '📦',
   editingCategorySubs: [],
   analyticsPeriod: 'month',
+  autoSaveTx: false,
   analyticsCustomFrom: '',
   analyticsCustomTo: '',
   analyticsExpanded: {},
@@ -133,6 +134,7 @@ function loadData() {
       }
       if (data.greeting !== undefined) state.greeting = String(data.greeting).slice(0, 24);
       if (data.summaryExpanded !== undefined) state.summaryExpanded = !!data.summaryExpanded;
+      if (data.autoSaveTx !== undefined) state.autoSaveTx = !!data.autoSaveTx;
     } else {
       state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
     }
@@ -167,6 +169,7 @@ function saveData() {
       userName: state.userName,
       greeting: state.greeting,
       summaryExpanded: state.summaryExpanded,
+      autoSaveTx: !!state.autoSaveTx,
     }));
     // wallpaper separately (can be large)
     if (state.wallpaper) {
@@ -894,12 +897,51 @@ function selectCategory(id) {
   state.selectedCategoryId = id;
   state.selectedSubcategoryId = null;
   renderCategoriesGrid();
+  var cat = getCategory(id);
+  var subs = (cat && cat.subcategories) ? cat.subcategories : [];
+  if (subs.length > 0) {
+    openSubcategoryPicker(cat, subs);
+    return;
+  }
+  // no subcategories — optional auto-save
+  tryAutoSaveTransaction();
 }
 
 function selectSubcategory(id) {
-  state.selectedSubcategoryId = id;
+  state.selectedSubcategoryId = id || null;
   renderSubcategoriesRow();
+  try { closeModal('modal-subcategory'); } catch (e) {}
+  tryAutoSaveTransaction();
 }
+
+function openSubcategoryPicker(cat, subs) {
+  var title = document.getElementById('subcat-picker-title');
+  var list = document.getElementById('subcat-picker-list');
+  if (!list) return;
+  if (title) title.textContent = (cat.emoji || '') + ' ' + (cat.name || 'Подкатегория');
+  var html = '';
+  html += '<button type="button" data-pick-sub="" class="w-full flex items-center gap-3 input-surface border rounded-xl px-4 py-3 text-left active:scale-[0.98] transition">' +
+    '<span class="text-lg">📁</span><span class="flex-1 font-medium text-main">Без подкатегории</span></button>';
+  (subs || []).forEach(function(s) {
+    html += '<button type="button" data-pick-sub="' + s.id + '" class="w-full flex items-center gap-3 input-surface border rounded-xl px-4 py-3 text-left active:scale-[0.98] transition">' +
+      '<span class="text-lg">' + (s.emoji || cat.emoji || '•') + '</span>' +
+      '<span class="flex-1 font-medium text-main">' + (s.name || '') + '</span></button>';
+  });
+  list.innerHTML = html;
+  openModal('modal-subcategory');
+}
+
+function tryAutoSaveTransaction() {
+  if (!state.autoSaveTx) return;
+  if (state.editingTxId) return; // при редактировании — только вручную
+  if (state.currentAction === 'transfer') return;
+  var amountEl = document.getElementById('input-amount');
+  var amount = amountEl ? parseAmount(amountEl.value) : 0;
+  if (!amount || amount <= 0) return; // сумма ещё не введена
+  if (!state.selectedCategoryId) return;
+  try { saveTransaction(); } catch (e) { console.error(e); }
+}
+
 
 
 function openEditTransaction(id) {
@@ -1373,7 +1415,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31892-share');
+    var cache = await caches.open('fino-v31902-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3428,6 +3470,20 @@ function renderAll() {
 // ==================== Init ====================
 
 
+
+function applyAutoSaveTxToggle() {
+  var btn = document.getElementById('toggle-auto-save-tx');
+  var knob = document.getElementById('toggle-auto-save-tx-knob');
+  if (!btn || !knob) return;
+  if (state.autoSaveTx) {
+    btn.style.background = '#0284c7';
+    knob.style.transform = 'translateX(20px)';
+  } else {
+    btn.style.background = '#94a3b8';
+    knob.style.transform = 'translateX(0)';
+  }
+}
+
 function openSettings() {
   try {
     try { renderBlockOrderList(); } catch (e) { console.warn('block order', e); }
@@ -3436,6 +3492,7 @@ function openSettings() {
     try { applyCardOpacity(); } catch (e) {}
     try { applyGreeting(); } catch (e) {}
     try { renderActionOrderList(); } catch (e) {}
+    try { applyAutoSaveTxToggle(); } catch (e) {}
     openModal('modal-settings');
   } catch (e) {
     console.error(e);
@@ -3470,6 +3527,12 @@ function handleSettingsClick(e) {
       state.catTab = 'expense';
       renderManageCategories();
       openModal('modal-manage-categories');
+      return;
+    }
+    if (id === 'toggle-auto-save-tx') {
+      state.autoSaveTx = !state.autoSaveTx;
+      try { saveData(); } catch (e) {}
+      applyAutoSaveTxToggle();
       return;
     }
     if (id === 'btn-manage-budgets') { try { renderManageBudgets(); } catch(e){ console.error(e); } openModal('modal-manage-budgets'); return; }
@@ -3569,6 +3632,13 @@ document.addEventListener('click', function(e) {
     e.preventDefault();
     e.stopPropagation();
     moveActionItem(parseInt(moveAct, 10), parseInt(btn.getAttribute('data-move-dir') || '0', 10));
+    return;
+  }
+  const pickSubAttr = btn.getAttribute('data-pick-sub');
+  if (btn.hasAttribute('data-pick-sub')) {
+    e.preventDefault();
+    e.stopPropagation();
+    selectSubcategory(pickSubAttr || null);
     return;
   }
   const baId = btn.getAttribute('data-budget-analytics');
