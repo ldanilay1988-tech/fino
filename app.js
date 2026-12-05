@@ -1441,7 +1441,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31942-share');
+    var cache = await caches.open('fino-v31952-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3889,7 +3889,7 @@ document.addEventListener('click', function(e) {
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./sw.js').then(function(reg) {
+    navigator.serviceWorker.register('./sw.js').then(function(reg){ try{ reg.update(); }catch(e){} return reg; }).then(function(reg) {
       try { reg.update(); } catch (e) {}
     }).catch(function(err) {
       console.warn('SW register failed', err);
