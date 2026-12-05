@@ -1373,7 +1373,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31872-share');
+    var cache = await caches.open('fino-v31892-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2941,6 +2941,7 @@ function getPeriodRange(period) {
     const to = state.analyticsCustomTo || '2100-12-31';
     return { start: from, end: to };
   }
+  // all / default — всё время
   return { start: '2000-01-01', end: '2100-12-31' };
 }
 
@@ -3068,8 +3069,9 @@ function renderAnalytics() {
 
   const label = document.getElementById('an-period-label');
   if (label) {
-    if (period === 'custom') label.textContent = 'Период: ' + start + ' — ' + end;
-    else label.textContent = '';
+    var names = { month: 'Этот месяц', prev_month: 'Прошлый месяц', year: 'Этот год', prev_year: 'Прошлый год', all: 'Всё время', custom: 'Свой период' };
+    if (period === 'custom') label.textContent = (names[period] || period) + ': ' + start + ' — ' + end;
+    else label.textContent = (names[period] || period) + ': ' + start + ' — ' + end;
   }
 
   const txs = (state.transactions || []).filter(function(t) {
@@ -3577,6 +3579,26 @@ document.addEventListener('click', function(e) {
       console.error(err);
       try { alert('Ошибка: ' + (err && err.message ? err.message : err)); } catch (e2) {}
     }
+    return;
+  }
+  // Analytics period chips
+  const anPeriod = btn.getAttribute('data-period');
+  if (anPeriod && btn.classList.contains('an-period')) {
+    e.preventDefault();
+    e.stopPropagation();
+    state.analyticsPeriod = anPeriod;
+    try { renderAnalytics(); } catch (err) { console.error(err); }
+    return;
+  }
+  if (btn.id === 'btn-apply-custom-period') {
+    e.preventDefault();
+    e.stopPropagation();
+    var fromEl = document.getElementById('an-date-from');
+    var toEl = document.getElementById('an-date-to');
+    if (fromEl && fromEl.value) state.analyticsCustomFrom = fromEl.value;
+    if (toEl && toEl.value) state.analyticsCustomTo = toEl.value;
+    state.analyticsPeriod = 'custom';
+    try { renderAnalytics(); } catch (err) { console.error(err); }
     return;
   }
   const baYear = btn.getAttribute('data-ba-year');

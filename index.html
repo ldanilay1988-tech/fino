@@ -291,7 +291,7 @@
     #home-transactions-list > * {
       min-width: 0;
     }
-  
+
     /* FORCE summary amount colors (highest priority) */
     #month-income, #year-income, #month-diff, #year-diff {
       color: #059669 !important;
@@ -604,6 +604,31 @@
         min-height: 100dvh;
       }
     }
+
+    /* Analytics screen: same fit as main app (iOS PWA safe areas + desktop column) */
+    #screen-analytics {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      box-sizing: border-box;
+      background: var(--bg);
+    }
+    #screen-analytics > div {
+      width: 100%;
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      height: 100%;
+      max-height: 100%;
+    }
+    @media (min-width: 768px) {
+      #screen-analytics > div {
+        max-width: 512px !important;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.12);
+      }
+    }
+
     /* Modals: full width on phone */
     [id^="modal-"] > .absolute.bottom-0,
     [id^="sheet-"] > .absolute.bottom-0 {
@@ -659,6 +684,53 @@
       color: #0f172a !important;
     }
 
+  
+    /* FINAL: summary titles Этот месяц / Этот год */
+    #card-month .summary-card-title,
+    #card-year .summary-card-title {
+      color: #0f172a !important;
+    }
+    html.dark #card-month .summary-card-title,
+    html.dark #card-year .summary-card-title {
+      color: #f8fafc !important;
+    }
+    body.light-wallpaper #card-month .summary-card-title,
+    body.light-wallpaper #card-year .summary-card-title,
+    html.dark body.light-wallpaper #card-month .summary-card-title,
+    html.dark body.light-wallpaper #card-year .summary-card-title,
+    body.cards-solid #card-month .summary-card-title,
+    body.cards-solid #card-year .summary-card-title,
+    html.dark body.cards-solid #card-month .summary-card-title,
+    html.dark body.cards-solid #card-year .summary-card-title {
+      color: #0f172a !important;
+    }
+    /* solid cards are light-colored → always black titles even in dark theme */
+    body.has-wallpaper.cards-glass:not(.light-wallpaper) #card-month .summary-card-title,
+    body.has-wallpaper.cards-glass:not(.light-wallpaper) #card-year .summary-card-title {
+      color: #f8fafc !important;
+    }
+    #card-month > div:first-child svg,
+    #card-year > div:first-child svg {
+      color: inherit !important;
+      stroke: currentColor !important;
+    }
+    #card-month > div:first-child,
+    #card-year > div:first-child {
+      color: inherit;
+    }
+    body.cards-solid #card-month > div:first-child,
+    body.cards-solid #card-year > div:first-child,
+    body.light-wallpaper #card-month > div:first-child,
+    body.light-wallpaper #card-year > div:first-child {
+      color: #0f172a !important;
+    }
+    body.has-wallpaper.cards-glass:not(.light-wallpaper) #card-month > div:first-child,
+    body.has-wallpaper.cards-glass:not(.light-wallpaper) #card-year > div:first-child,
+    html.dark body:not(.cards-solid):not(.light-wallpaper) #card-month > div:first-child,
+    html.dark body:not(.cards-solid):not(.light-wallpaper) #card-year > div:first-child {
+      color: #f8fafc !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen dark">
@@ -692,7 +764,7 @@
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span class="text-xs font-semibold text-muted fit-line">Этот месяц</span>
+              <span class="summary-card-title text-xs font-semibold fit-line">Этот месяц</span>
             </div>
             <div class="space-y-1.5">
               <div class="min-w-0">
@@ -714,7 +786,7 @@
               <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span class="text-xs font-semibold text-muted fit-line">Этот год</span>
+              <span class="summary-card-title text-xs font-semibold fit-line">Этот год</span>
             </div>
             <div class="space-y-1.5">
               <div class="min-w-0">
@@ -1139,7 +1211,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.18.7.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.18.9.2</p>
         </div>
       </div>
     </div>
@@ -1278,7 +1350,7 @@
 
     <!-- ANALYTICS SCREEN (simple) -->
     <div id="screen-analytics" class="fixed inset-0 z-[90] hidden bg-[var(--bg)] overflow-hidden">
-      <div class="max-w-lg mx-auto h-full max-h-[100dvh] flex flex-col overflow-hidden">
+      <div class="mx-auto h-full flex flex-col overflow-hidden w-full">
         <header class="shrink-0 z-30 header-surface px-4 pt-3 pb-3 flex items-center gap-3">
           <button id="btn-back-from-analytics" class="p-2 -ml-2 rounded-xl">←</button>
           <h1 class="text-lg font-bold">Аналитика</h1>
