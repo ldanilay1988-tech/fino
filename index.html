@@ -731,6 +731,13 @@
       color: #f8fafc !important;
     }
 
+  
+    #input-amount {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      font-size: 24px; /* >= 16px prevents iOS zoom on focus */
+    }
+
   </style>
 </head>
 <body class="min-h-screen dark">
@@ -949,7 +956,7 @@
           <div class="mb-4">
             <label class="block text-xs text-muted mb-1.5">Сумма</label>
             <div class="relative">
-              <input id="input-amount" type="text" inputmode="decimal" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3.5 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-primary-500" />
+              <input id="input-amount" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3.5 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-primary-500" />
               <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-medium">₽</span>
             </div>
           </div>
@@ -1224,7 +1231,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.0.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.1.2</p>
         </div>
       </div>
     </div>

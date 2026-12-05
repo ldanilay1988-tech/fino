@@ -789,6 +789,34 @@ function openAccountSheet(accountId) {
   document.body.style.overflow = '';
 }
 
+
+function focusAmountInput() {
+  var el = document.getElementById('input-amount');
+  if (!el) return;
+  try {
+    el.removeAttribute('readonly');
+    el.removeAttribute('disabled');
+    // Синхронный focus — единственный надёжный способ открыть клавиатуру на iOS
+    el.focus({ preventScroll: true });
+    // Некоторые WebKit всё же требуют click
+    try { el.click(); } catch (e1) {}
+    // Если фокус не удержался (анимация модалки) — ещё раз на следующем кадре
+    requestAnimationFrame(function() {
+      if (document.activeElement !== el) {
+        try { el.focus({ preventScroll: true }); } catch (e2) {}
+      }
+      // и ещё через короткий таймаут (не для iOS-клавиатуры, а для курсора)
+      setTimeout(function() {
+        if (document.activeElement !== el) {
+          try { el.focus(); } catch (e3) {}
+        }
+      }, 50);
+    });
+  } catch (e) {
+    try { el.focus(); } catch (e4) {}
+  }
+}
+
 function startAction(type) {
   state.editingTxId = null;
   state.currentAction = type;
@@ -837,11 +865,9 @@ function startAction(type) {
   if (!isTransfer) renderCategoriesGrid();
 
   openModal('modal-transaction');
-  setTimeout(function() {
-    const el = document.getElementById('input-amount');
-    if (el) el.focus();
-  }, 250);
+  focusAmountInput();
 }
+
 
 
 function renderCategoriesGrid() {
@@ -1415,7 +1441,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31902-share');
+    var cache = await caches.open('fino-v31912-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
