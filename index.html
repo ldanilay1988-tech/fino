@@ -739,19 +739,28 @@
     }
 
 
-    /* iOS PWA: no white strip under home indicator / after resume */
+    /* Viewport + wallpaper stacking (Android Chrome + iOS PWA) */
     html {
-      background: var(--bg, #020617) !important;
       min-height: 100%;
       min-height: -webkit-fill-available;
+      background: var(--bg, #020617);
     }
     body {
-      background: var(--bg, #020617) !important;
       min-height: 100%;
       min-height: 100dvh;
       min-height: -webkit-fill-available;
+      background: var(--bg, #020617);
+    }
+    /* When wallpaper is on: do NOT paint opaque body over the layer (Android issue) */
+    body.has-wallpaper {
+      background: transparent !important;
+    }
+    html:has(body.has-wallpaper) {
+      background: #0f172a; /* fallback while image loads */
     }
     #app {
+      position: relative;
+      z-index: 1;
       min-height: 100%;
       min-height: 100dvh;
       min-height: -webkit-fill-available;
@@ -759,15 +768,14 @@
     }
     #wallpaper-layer {
       position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
+      inset: 0 !important;
       width: 100% !important;
       height: 100% !important;
-      height: 100dvh !important;
+      min-height: 100dvh !important;
       min-height: -webkit-fill-available !important;
-      z-index: -1 !important;
+      z-index: 0 !important; /* above html/body bg, below #app */
+      pointer-events: none !important;
+      overflow: hidden !important;
     }
     #wallpaper-img, #wallpaper-overlay, #wallpaper-pattern {
       position: absolute !important;
@@ -775,7 +783,6 @@
       width: 100% !important;
       height: 100% !important;
     }
-    /* fixed bottom filler matches theme so iOS home-indicator zone is never white */
     #ios-bottom-fill {
       position: fixed;
       left: 0; right: 0; bottom: 0;
@@ -785,14 +792,14 @@
       pointer-events: none;
     }
     body.has-wallpaper #ios-bottom-fill {
-      background: transparent;
+      display: none;
     }
 
   </style>
 </head>
 <body class="min-h-screen dark">
   <div id="ios-bottom-fill" aria-hidden="true"></div>
-  <div id="wallpaper-layer" class="pointer-events-none hidden" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;z-index:-1;overflow:hidden;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;">
+  <div id="wallpaper-layer" class="pointer-events-none hidden" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;z-index:0;overflow:hidden;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;">
     <div id="wallpaper-img" style="position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center top;background-repeat:no-repeat;transform:translateZ(0);"></div>
     <div id="wallpaper-pattern" style="position:absolute;inset:0;opacity:0;"></div>
     <div id="wallpaper-overlay" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.06) 0%,rgba(0,0,0,0.18) 100%);"></div>
@@ -1282,7 +1289,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.13.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.15.2</p>
         </div>
       </div>
     </div>
@@ -1757,17 +1764,17 @@
           <button type="button" data-close="modal-year-totals" class="p-2 rounded-xl input-surface shrink-0">✕</button>
         </div>
         <div class="px-5 pb-3 grid grid-cols-3 gap-2 shrink-0">
-          <div class="input-surface rounded-xl p-2.5 text-center min-w-0">
+          <div class="input-surface rounded-xl px-1.5 py-2.5 text-center min-w-0 overflow-hidden">
             <p class="text-[10px] text-muted mb-0.5">Доходы</p>
-            <p id="yt-income" class="text-sm font-bold text-emerald-500 tabular-nums">0</p>
+            <p id="yt-income" class="font-bold text-emerald-500 tabular-nums w-full">0</p>
           </div>
-          <div class="input-surface rounded-xl p-2.5 text-center min-w-0">
+          <div class="input-surface rounded-xl px-1.5 py-2.5 text-center min-w-0 overflow-hidden">
             <p class="text-[10px] text-muted mb-0.5">Расходы</p>
-            <p id="yt-expense" class="text-sm font-bold text-rose-500 tabular-nums">0</p>
+            <p id="yt-expense" class="font-bold text-rose-500 tabular-nums w-full">0</p>
           </div>
-          <div class="input-surface rounded-xl p-2.5 text-center min-w-0">
+          <div class="input-surface rounded-xl px-1.5 py-2.5 text-center min-w-0 overflow-hidden">
             <p class="text-[10px] text-muted mb-0.5">Разница</p>
-            <p id="yt-diff" class="text-sm font-bold tabular-nums">0</p>
+            <p id="yt-diff" class="font-bold tabular-nums w-full">0</p>
           </div>
         </div>
         <p class="px-5 text-xs font-medium text-muted mb-2 shrink-0">По месяцам</p>

@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319132-share');
+    var cache = await caches.open('fino-v319152-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -1687,9 +1687,14 @@ function applyWallpaper() {
   const pattern = document.getElementById('wallpaper-pattern');
   if (pattern) { pattern.style.opacity = '0'; pattern.style.backgroundImage = ''; }
 
+  // Android: opaque body bg hides z-index:-1 layers — keep layer at 0, body transparent when on
+  layer.style.zIndex = '0';
+  layer.style.pointerEvents = 'none';
+
   if (preset) {
     layer.classList.remove('hidden');
     document.body.classList.add('has-wallpaper');
+    document.body.style.backgroundColor = 'transparent';
     const src = preset.url || WALLPAPER_BASE;
     img.style.cssText = [
       'position:absolute',
@@ -1706,6 +1711,7 @@ function applyWallpaper() {
   } else if (state.wallpaper && String(state.wallpaper).startsWith('data:')) {
     layer.classList.remove('hidden');
     document.body.classList.add('has-wallpaper');
+    document.body.style.backgroundColor = 'transparent';
     img.style.cssText = [
       'position:absolute',
       'inset:0',
@@ -1722,6 +1728,7 @@ function applyWallpaper() {
   } else {
     layer.classList.add('hidden');
     document.body.classList.remove('has-wallpaper');
+    document.body.style.backgroundColor = '';
     img.style.cssText = 'position:absolute;inset:0;';
   }
   try { renderBgPresets(); } catch (e) {}
@@ -3178,6 +3185,25 @@ function renderAnalyticsCategoryGrids() {
 }
 
 
+
+function fitTextToBox(el, maxPx, minPx) {
+  if (!el) return;
+  maxPx = maxPx || 14;
+  minPx = minPx || 9;
+  el.style.whiteSpace = 'nowrap';
+  el.style.display = 'block';
+  el.style.width = '100%';
+  el.style.overflow = 'hidden';
+  var size = maxPx;
+  el.style.fontSize = size + 'px';
+  // binary-ish shrink
+  var guard = 20;
+  while (guard-- > 0 && size > minPx && el.scrollWidth > el.clientWidth + 1) {
+    size -= 0.5;
+    el.style.fontSize = size + 'px';
+  }
+}
+
 function openYearTotalsStats() {
   var year = new Date().getFullYear();
   // if analytics is on a specific year chip, use that
@@ -3217,12 +3243,24 @@ function openYearTotalsStats() {
   var elI = document.getElementById('yt-income');
   var elE = document.getElementById('yt-expense');
   var elD = document.getElementById('yt-diff');
-  if (elI) elI.textContent = '+' + formatMoneyPlain(totInc);
-  if (elE) elE.textContent = '−' + formatMoneyPlain(totExp);
+  if (elI) {
+    elI.textContent = '+' + formatMoneyPlain(totInc);
+    elI.className = 'font-bold tabular-nums text-emerald-500 w-full';
+  }
+  if (elE) {
+    elE.textContent = '−' + formatMoneyPlain(totExp);
+    elE.className = 'font-bold tabular-nums text-rose-500 w-full';
+  }
   if (elD) {
     elD.textContent = (totDiff >= 0 ? '+' : '') + formatMoneyPlain(totDiff);
-    elD.className = 'text-sm font-bold tabular-nums ' + (totDiff >= 0 ? 'text-emerald-500' : 'text-rose-500');
+    elD.className = 'font-bold tabular-nums w-full ' + (totDiff >= 0 ? 'text-emerald-500' : 'text-rose-500');
   }
+  // auto-size so long amounts stay on one line (Android narrow cells)
+  requestAnimationFrame(function() {
+    fitTextToBox(elI, 13, 8);
+    fitTextToBox(elE, 13, 8);
+    fitTextToBox(elD, 13, 8);
+  });
 
   var list = document.getElementById('yt-months');
   if (list) {
@@ -3286,6 +3324,11 @@ function openCategoryYearStats(catId, kind) {
   if (tEl) tEl.textContent = formatMoneyPlain(total);
   if (aEl) aEl.textContent = formatMoneyPlain(avg);
   if (xEl) xEl.textContent = formatMoneyPlain(maxAmt);
+  requestAnimationFrame(function() {
+    fitTextToBox(tEl, 13, 8);
+    fitTextToBox(aEl, 13, 8);
+    fitTextToBox(xEl, 13, 8);
+  });
 
   var list = document.getElementById('cys-months');
   if (list) {
@@ -4322,17 +4365,21 @@ window.openAccountSheet = openAccountSheet;
 function fixIosViewportGap() {
   try {
     var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#020617';
-    document.documentElement.style.backgroundColor = bg;
-    document.body.style.backgroundColor = bg;
+    var hasWp = document.body.classList.contains('has-wallpaper');
+    document.documentElement.style.backgroundColor = hasWp ? '#0f172a' : bg;
+    document.body.style.backgroundColor = hasWp ? 'transparent' : bg;
     var fill = document.getElementById('ios-bottom-fill');
-    if (fill && !document.body.classList.contains('has-wallpaper')) {
-      fill.style.background = bg;
-      fill.style.height = Math.max(34, (window.visualViewport ? window.innerHeight - window.visualViewport.height : 0) || 0, 0) + 'px';
-      // prefer safe-area
-      fill.style.height = '';
+    if (fill) {
+      if (hasWp) fill.style.display = 'none';
+      else {
+        fill.style.display = '';
+        fill.style.background = bg;
+        fill.style.height = '';
+      }
     }
     var layer = document.getElementById('wallpaper-layer');
     if (layer) {
+      layer.style.zIndex = '0';
       layer.style.bottom = '0';
       layer.style.height = '100%';
       layer.style.minHeight = '-webkit-fill-available';
