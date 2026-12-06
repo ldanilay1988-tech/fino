@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319272-share');
+    var cache = await caches.open('fino-v319282-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3069,6 +3069,13 @@ function openAnalytics(period) {
     m.style.pointerEvents = 'none';
   });
   try { renderAnalytics(); } catch (e) { console.error(e); }
+  // Hide home/transactions so they do not show through transparent analytics
+  try {
+    var home = document.getElementById('screen-home');
+    var tx = document.getElementById('screen-transactions');
+    if (home) home.classList.add('hidden');
+    if (tx) tx.classList.add('hidden');
+  } catch (e) {}
   const screen = document.getElementById('screen-analytics');
   if (screen) {
     screen.classList.remove('hidden');
@@ -3085,6 +3092,13 @@ function closeAnalytics() {
     screen.classList.add('hidden');
     screen.style.pointerEvents = 'none';
   }
+  // Restore home screen
+  try {
+    var home = document.getElementById('screen-home');
+    var tx = document.getElementById('screen-transactions');
+    if (home) home.classList.remove('hidden');
+    if (tx) tx.classList.add('hidden');
+  } catch (e) {}
   // Full unlock — analytics is a full-screen layer
   document.body.style.overflow = '';
   document.body.style.pointerEvents = '';
