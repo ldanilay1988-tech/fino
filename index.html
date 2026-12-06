@@ -738,10 +738,61 @@
       font-size: 24px; /* >= 16px prevents iOS zoom on focus */
     }
 
+
+    /* iOS PWA: no white strip under home indicator / after resume */
+    html {
+      background: var(--bg, #020617) !important;
+      min-height: 100%;
+      min-height: -webkit-fill-available;
+    }
+    body {
+      background: var(--bg, #020617) !important;
+      min-height: 100%;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+    }
+    #app {
+      min-height: 100%;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    }
+    #wallpaper-layer {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      height: 100dvh !important;
+      min-height: -webkit-fill-available !important;
+      z-index: -1 !important;
+    }
+    #wallpaper-img, #wallpaper-overlay, #wallpaper-pattern {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    /* fixed bottom filler matches theme so iOS home-indicator zone is never white */
+    #ios-bottom-fill {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: max(34px, env(safe-area-inset-bottom, 0px));
+      background: var(--bg, #020617);
+      z-index: 0;
+      pointer-events: none;
+    }
+    body.has-wallpaper #ios-bottom-fill {
+      background: transparent;
+    }
+
   </style>
 </head>
 <body class="min-h-screen dark">
-  <div id="wallpaper-layer" class="pointer-events-none hidden" aria-hidden="true" style="position:fixed;top:0;left:0;width:100%;height:100vh;z-index:-1;overflow:hidden;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;">
+  <div id="ios-bottom-fill" aria-hidden="true"></div>
+  <div id="wallpaper-layer" class="pointer-events-none hidden" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;z-index:-1;overflow:hidden;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;">
     <div id="wallpaper-img" style="position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center top;background-repeat:no-repeat;transform:translateZ(0);"></div>
     <div id="wallpaper-pattern" style="position:absolute;inset:0;opacity:0;"></div>
     <div id="wallpaper-overlay" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.06) 0%,rgba(0,0,0,0.18) 100%);"></div>
@@ -1231,7 +1282,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.11.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.12.2</p>
         </div>
       </div>
     </div>

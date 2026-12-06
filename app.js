@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319112-share');
+    var cache = await caches.open('fino-v319122-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -4233,6 +4233,34 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.openAccountSheet = openAccountSheet;
+
+function fixIosViewportGap() {
+  try {
+    var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#020617';
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+    var fill = document.getElementById('ios-bottom-fill');
+    if (fill && !document.body.classList.contains('has-wallpaper')) {
+      fill.style.background = bg;
+      fill.style.height = Math.max(34, (window.visualViewport ? window.innerHeight - window.visualViewport.height : 0) || 0, 0) + 'px';
+      // prefer safe-area
+      fill.style.height = '';
+    }
+    var layer = document.getElementById('wallpaper-layer');
+    if (layer) {
+      layer.style.bottom = '0';
+      layer.style.height = '100%';
+      layer.style.minHeight = '-webkit-fill-available';
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('pageshow', function() { fixIosViewportGap(); });
+window.addEventListener('orientationchange', function() { setTimeout(fixIosViewportGap, 100); });
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible') setTimeout(fixIosViewportGap, 50);
+});
+
 window.openBudgetAnalytics = openBudgetAnalytics;
 window.openCreateDebt = openCreateDebt;
 window.openRepayDebt = openRepayDebt;
