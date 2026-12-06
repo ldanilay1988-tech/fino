@@ -371,25 +371,37 @@
     }
 
   
-    /* Analytics: independent of home glass opacity */
-    #screen-analytics .card-surface {
-      background: var(--card) !important;
-      border: 1px solid var(--card-border) !important;
+    /* Analytics: same wallpaper as home/operations; cards use global glass opacity */
+    #screen-analytics {
+      color: var(--text);
+      background: transparent !important;
+    }
+    body:not(.has-wallpaper) #screen-analytics {
+      background: var(--bg) !important;
+    }
+    #an-header {
+      background: transparent !important;
+      border: none !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
+      box-shadow: none !important;
+    }
+    body.has-wallpaper #an-header h1,
+    body.has-wallpaper #an-header button {
+      color: #ffffff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    body.light-wallpaper.has-wallpaper #an-header h1,
+    body.light-wallpaper.has-wallpaper #an-header button {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.35) !important;
+    }
+    body:not(.has-wallpaper) #an-header h1,
+    body:not(.has-wallpaper) #an-header button {
       color: var(--text) !important;
+      text-shadow: none !important;
     }
-    #screen-analytics .card-surface .text-main,
-    #screen-analytics .card-surface p,
-    #screen-analytics .card-surface span,
-    #screen-analytics .card-surface div {
-      color: var(--text) !important;
-    }
-    #screen-analytics .card-surface .text-muted,
-    #screen-analytics .text-muted {
-      color: var(--text-muted) !important;
-    }
+    /* Keep amount colors readable on analytics */
     #screen-analytics .text-emerald-400,
     #screen-analytics .text-emerald-500,
     #screen-analytics .card-surface .text-emerald-400,
@@ -414,12 +426,14 @@
     html.dark #screen-analytics .card-surface .text-rose-500 {
       color: #fb7185 !important;
     }
-    #screen-analytics {
-      color: var(--text);
+    body.has-wallpaper #screen-analytics h1,
+    body.has-wallpaper #screen-analytics h2,
+    body.has-wallpaper #screen-analytics h3 {
+      color: inherit;
     }
-    #screen-analytics h1,
-    #screen-analytics h2,
-    #screen-analytics h3 {
+    body:not(.has-wallpaper) #screen-analytics h1,
+    body:not(.has-wallpaper) #screen-analytics h2,
+    body:not(.has-wallpaper) #screen-analytics h3 {
       color: var(--text) !important;
     }
 
@@ -612,7 +626,7 @@
       padding-left: env(safe-area-inset-left, 0px);
       padding-right: env(safe-area-inset-right, 0px);
       box-sizing: border-box;
-      background: var(--bg);
+      background: transparent;
     }
     #screen-analytics > div {
       width: 100%;
@@ -1316,7 +1330,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.26.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.27.2</p>
         </div>
       </div>
     </div>
@@ -1454,10 +1468,10 @@
     </div>
 
     <!-- ANALYTICS SCREEN (simple) -->
-    <div id="screen-analytics" class="fixed inset-0 z-[90] hidden bg-[var(--bg)] overflow-hidden">
+    <div id="screen-analytics" class="fixed inset-0 z-[90] hidden overflow-hidden">
       <div class="mx-auto h-full flex flex-col overflow-hidden w-full">
-        <header class="shrink-0 z-30 header-surface px-4 pt-3 pb-3 flex items-center gap-3">
-          <button id="btn-back-from-analytics" class="p-2 -ml-2 rounded-xl">←</button>
+        <header id="an-header" class="shrink-0 z-30 px-4 pt-3 pb-3 flex items-center gap-3" style="background:transparent;border:none;">
+          <button id="btn-back-from-analytics" class="p-2 -ml-2 rounded-xl" aria-label="Назад">←</button>
           <h1 class="text-lg font-bold">Аналитика</h1>
         </header>
         <main class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 pb-16">
