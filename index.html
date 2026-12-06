@@ -1243,19 +1243,6 @@
                 <span id="opacity-value" class="text-xs text-muted">92%</span>
               </div>
               
-          <div class="input-surface rounded-2xl p-3 mb-3">
-            <p class="text-xs font-medium text-main mb-2">Верхние блоки сводки</p>
-            <p class="text-[10px] text-muted mb-2">«Этот месяц» всегда есть. Второй блок:</p>
-            <div class="flex gap-2 mb-3">
-              <button type="button" id="sum-sec-year" class="flex-1 py-2 rounded-xl text-xs font-medium bg-primary-600 text-white">Этот год</button>
-              <button type="button" id="sum-sec-prev" class="flex-1 py-2 rounded-xl text-xs font-medium input-surface text-main">Прошлый месяц</button>
-            </div>
-            <p class="text-[10px] text-muted mb-2">Порядок блоков:</p>
-            <div class="flex gap-2">
-              <button type="button" id="sum-ord-month" class="flex-1 py-2 rounded-xl text-xs font-medium bg-primary-600 text-white">Сначала месяц</button>
-              <button type="button" id="sum-ord-sec" class="flex-1 py-2 rounded-xl text-xs font-medium input-surface text-main">Сначала второй</button>
-            </div>
-          </div>
 
               <input type="range" id="opacity-range" min="0" max="100" step="5" value="92" class="w-full accent-sky-500">
               <p class="text-[10px] text-muted mt-1">Блоки на главном экране</p>
@@ -1304,6 +1291,29 @@
           <!-- Order accordion -->
           <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Порядок</p>
           <div class="space-y-2 mb-5" id="order-accordion">
+
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="summary">
+                <div>
+                  <p class="font-medium">Верхние блоки сводки</p>
+                  <p class="text-[10px] text-muted">Месяц / год или прошлый месяц</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-summary" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-[10px] text-muted my-2">«Этот месяц» всегда есть. Второй блок:</p>
+                <div class="flex gap-2 mb-3">
+                  <button type="button" id="sum-sec-year" class="flex-1 py-2 rounded-xl text-xs font-medium bg-primary-600 text-white">Этот год</button>
+                  <button type="button" id="sum-sec-prev" class="flex-1 py-2 rounded-xl text-xs font-medium input-surface text-main">Прошлый месяц</button>
+                </div>
+                <p class="text-[10px] text-muted mb-2">Порядок блоков:</p>
+                <div class="flex gap-2">
+                  <button type="button" id="sum-ord-month" class="flex-1 py-2 rounded-xl text-xs font-medium bg-primary-600 text-white">Сначала месяц</button>
+                  <button type="button" id="sum-ord-sec" class="flex-1 py-2 rounded-xl text-xs font-medium input-surface text-main">Сначала второй</button>
+                </div>
+              </div>
+            </div>
+
             <div class="input-surface rounded-xl overflow-hidden">
               <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="blocks">
                 <div>
@@ -1393,7 +1403,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.30.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.31.2</p>
         </div>
       </div>
     </div>
