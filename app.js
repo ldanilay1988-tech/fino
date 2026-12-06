@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319222-share');
+    var cache = await caches.open('fino-v319232-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3302,12 +3302,19 @@ function openYearTotalsStats() {
       requestAnimationFrame(function() {
         ticking = false;
         var top = list.scrollTop;
-        // hysteresis: hide after 40px, show only near top — less flicker
-        var next = collapsed ? (top > 8) : (top > 40);
+        // hysteresis: collapse after 48px, expand only near top
+        var next = collapsed ? (top > 16) : (top > 48);
         if (next === collapsed) return;
         collapsed = next;
         var s = document.getElementById('yt-summary');
-        if (s) s.classList.toggle('yt-collapsed', collapsed);
+        if (!s) return;
+        if (collapsed) {
+          s.classList.add('yt-collapsed');
+        } else {
+          // force reflow so expand transition always runs
+          s.classList.remove('yt-collapsed');
+          void s.offsetHeight;
+        }
       });
     }, { passive: true });
   }

@@ -796,20 +796,30 @@
     }
 
 
+    /* Smooth collapse/expand of year summary (both directions) */
     #yt-summary {
-      max-height: 240px;
+      display: grid;
+      grid-template-rows: 1fr;
       opacity: 1;
-      transform: translateY(0);
-      transition: max-height 0.35s ease, opacity 0.28s ease, padding 0.35s ease, margin 0.35s ease, transform 0.28s ease;
+      transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.38s ease,
+                  padding 0.42s ease,
+                  margin 0.42s ease;
+      overflow: hidden;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+      padding-bottom: 0.5rem;
+    }
+    #yt-summary > .yt-summary-inner {
+      min-height: 0;
       overflow: hidden;
     }
     #yt-summary.yt-collapsed {
-      max-height: 0 !important;
+      grid-template-rows: 0fr;
       opacity: 0;
       padding-top: 0 !important;
       padding-bottom: 0 !important;
       margin: 0 !important;
-      transform: translateY(-6px);
       pointer-events: none;
     }
 
@@ -1307,7 +1317,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.22.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.23.2</p>
         </div>
       </div>
     </div>
@@ -1781,19 +1791,21 @@
           </div>
           <button type="button" data-close="modal-year-totals" class="p-2 rounded-xl input-surface shrink-0">✕</button>
         </div>
-        <div id="yt-summary" class="px-5 pb-2 shrink-0 overflow-hidden">
-          <div class="input-surface rounded-2xl p-4">
-            <div class="flex justify-between items-center text-sm">
-              <span class="text-muted">Доходы</span>
-              <span id="yt-income" class="text-emerald-500 font-semibold tabular-nums">0</span>
-            </div>
-            <div class="flex justify-between items-center text-sm mt-1">
-              <span class="text-muted">Расходы</span>
-              <span id="yt-expense" class="text-rose-500 font-semibold tabular-nums">0</span>
-            </div>
-            <div class="flex justify-between items-center text-sm mt-2 pt-2 border-t border-[var(--card-border)]">
-              <span class="text-main font-medium">Разница</span>
-              <span id="yt-diff" class="font-bold tabular-nums">0</span>
+        <div id="yt-summary" class="shrink-0">
+          <div class="yt-summary-inner">
+            <div class="input-surface rounded-2xl p-4">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-muted">Доходы</span>
+                <span id="yt-income" class="text-emerald-500 font-semibold tabular-nums">0</span>
+              </div>
+              <div class="flex justify-between items-center text-sm mt-1">
+                <span class="text-muted">Расходы</span>
+                <span id="yt-expense" class="text-rose-500 font-semibold tabular-nums">0</span>
+              </div>
+              <div class="flex justify-between items-center text-sm mt-2 pt-2 border-t border-[var(--card-border)]">
+                <span class="text-main font-medium">Разница</span>
+                <span id="yt-diff" class="font-bold tabular-nums">0</span>
+              </div>
             </div>
           </div>
         </div>
