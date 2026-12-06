@@ -796,16 +796,21 @@
     }
 
 
+    #yt-summary {
+      max-height: 240px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: max-height 0.35s ease, opacity 0.28s ease, padding 0.35s ease, margin 0.35s ease, transform 0.28s ease;
+      overflow: hidden;
+    }
     #yt-summary.yt-collapsed {
       max-height: 0 !important;
       opacity: 0;
+      padding-top: 0 !important;
       padding-bottom: 0 !important;
       margin: 0 !important;
+      transform: translateY(-6px);
       pointer-events: none;
-    }
-    #yt-summary {
-      max-height: 220px;
-      opacity: 1;
     }
 
   </style>
@@ -1302,7 +1307,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.19.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.22.2</p>
         </div>
       </div>
     </div>
@@ -1776,7 +1781,7 @@
           </div>
           <button type="button" data-close="modal-year-totals" class="p-2 rounded-xl input-surface shrink-0">✕</button>
         </div>
-        <div id="yt-summary" class="px-5 pb-2 shrink-0 transition-all duration-200 overflow-hidden">
+        <div id="yt-summary" class="px-5 pb-2 shrink-0 overflow-hidden">
           <div class="input-surface rounded-2xl p-4">
             <div class="flex justify-between items-center text-sm">
               <span class="text-muted">Доходы</span>
@@ -1790,13 +1795,6 @@
               <span class="text-main font-medium">Разница</span>
               <span id="yt-diff" class="font-bold tabular-nums">0</span>
             </div>
-          </div>
-        </div>
-        <div id="yt-summary-compact" class="hidden px-5 pb-2 shrink-0">
-          <div class="input-surface rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <span id="yt-c-inc" class="text-emerald-500 font-semibold tabular-nums min-w-0 fit-line">0</span>
-            <span id="yt-c-exp" class="text-rose-500 font-semibold tabular-nums min-w-0 fit-line">0</span>
-            <span id="yt-c-diff" class="font-bold tabular-nums min-w-0 fit-line">0</span>
           </div>
         </div>
         <p class="px-5 text-xs font-medium text-muted mb-2 shrink-0">По месяцам</p>
