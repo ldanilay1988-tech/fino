@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319182-share');
+    var cache = await caches.open('fino-v319192-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3285,7 +3285,42 @@ function openYearTotalsStats() {
       '</div>';
     }).join('');
   }
+  // compact mirrors
+  var cI = document.getElementById('yt-c-inc');
+  var cE = document.getElementById('yt-c-exp');
+  var cD = document.getElementById('yt-c-diff');
+  if (cI) cI.textContent = '+' + formatMoneyPlain(totInc);
+  if (cE) cE.textContent = '−' + formatMoneyPlain(totExp);
+  if (cD) {
+    cD.textContent = (totDiff >= 0 ? '+' : '') + formatMoneyPlain(totDiff);
+    cD.className = 'font-bold tabular-nums min-w-0 fit-line ' + (totDiff >= 0 ? 'text-emerald-500' : 'text-rose-500');
+  }
+
+  var sum = document.getElementById('yt-summary');
+  var compact = document.getElementById('yt-summary-compact');
+  if (sum) sum.classList.remove('yt-collapsed');
+  if (compact) compact.classList.add('hidden');
+
   openModal('modal-year-totals');
+
+  // collapse summary while scrolling months — more space for list
+  if (list && !list._ytScrollBound) {
+    list._ytScrollBound = true;
+    var ticking = false;
+    list.addEventListener('scroll', function() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function() {
+        ticking = false;
+        var sc = list.scrollTop > 24;
+        var s = document.getElementById('yt-summary');
+        var c = document.getElementById('yt-summary-compact');
+        if (s) s.classList.toggle('yt-collapsed', sc);
+        if (c) c.classList.toggle('hidden', !sc);
+      });
+    }, { passive: true });
+  }
+  if (list) list.scrollTop = 0;
 }
 
 function openCategoryYearStats(catId, kind) {
