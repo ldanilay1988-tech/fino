@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31972-share');
+    var cache = await caches.open('fino-v31982-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3156,8 +3156,12 @@ function renderAnalyticsCategoryList(listEl, byCat, bySub, color) {
 function renderAnalyticsCategoryGrids() {
   function fill(elId, kind) {
     var el = document.getElementById(elId);
-    if (!el) return;
-    var cats = (state.categories && state.categories[kind]) ? state.categories[kind].slice() : [];
+    if (!el) { console.warn('no grid', elId); return; }
+    var src = (state.categories && state.categories[kind]) ? state.categories[kind] : [];
+    if ((!src || !src.length) && typeof DEFAULT_CATEGORIES !== 'undefined' && DEFAULT_CATEGORIES[kind]) {
+      src = DEFAULT_CATEGORIES[kind];
+    }
+    var cats = (src || []).slice();
     var mode = (state.categorySortMode && state.categorySortMode[kind]) || 'alpha';
     if (mode === 'alpha') {
       cats.sort(function(a, b) {
@@ -3169,9 +3173,9 @@ function renderAnalyticsCategoryGrids() {
       return;
     }
     el.innerHTML = cats.map(function(c) {
-      return '<button type="button" data-an-cat="' + c.id + '" data-an-cat-kind="' + kind + '" class="flex flex-col items-center justify-center gap-1 input-surface border rounded-xl px-1 py-2.5 min-w-0 active:scale-[0.97] transition">' +
-        '<span class="text-2xl leading-none">' + (c.emoji || '📦') + '</span>' +
-        '<span class="text-[10px] text-main font-medium text-center leading-tight w-full truncate">' + (c.name || '') + '</span>' +
+      return '<button type="button" data-an-cat="' + c.id + '" data-an-cat-kind="' + kind + '" class="flex flex-col items-center justify-center gap-0.5 input-surface border rounded-lg px-0.5 py-1.5 min-w-0 active:scale-[0.97] transition">' +
+        '<span class="text-lg leading-none">' + (c.emoji || '📦') + '</span>' +
+        '<span class="text-[9px] text-main font-medium text-center leading-tight w-full truncate">' + (c.name || '') + '</span>' +
       '</button>';
     }).join('');
   }
@@ -3344,6 +3348,7 @@ function renderAnalytics() {
       }).join('');
     }
   } catch (eChips) { console.error('period chips', eChips); }
+  try { renderAnalyticsCategoryGrids(); } catch (eG) { console.error('cat grids', eG); }
 }
 
 

@@ -1231,7 +1231,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.7.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.8.2</p>
         </div>
       </div>
     </div>
@@ -1395,13 +1395,21 @@
           <p id="an-period-label" class="text-xs text-muted mb-3"></p>
 
 
-          <div class="card-surface border rounded-2xl p-4 mb-4">
-            <p class="text-sm font-semibold text-main mb-1">Категории</p>
-            <p class="text-[11px] text-muted mb-3">Нажмите на категорию — статистика по месяцам текущего года</p>
-            <p class="text-xs font-medium text-rose-400 mb-2">Расходы</p>
-            <div id="an-cat-grid-expense" class="grid grid-cols-4 gap-2 mb-4"></div>
-            <p class="text-xs font-medium text-emerald-500 mb-2">Доходы</p>
-            <div id="an-cat-grid-income" class="grid grid-cols-4 gap-2"></div>
+          <div class="card-surface border rounded-2xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-sm font-semibold text-main">Категории</p>
+              <p class="text-[10px] text-muted">статистика за год</p>
+            </div>
+            <div class="grid grid-cols-2 gap-0 rounded-xl overflow-hidden border border-[var(--card-border)]">
+              <div class="p-2 border-r border-[var(--card-border)]">
+                <p class="text-[11px] font-semibold text-rose-500 mb-1.5 text-center">Расходы</p>
+                <div id="an-cat-grid-expense" class="grid grid-cols-3 gap-1.5"></div>
+              </div>
+              <div class="p-2">
+                <p class="text-[11px] font-semibold text-emerald-500 mb-1.5 text-center">Доходы</p>
+                <div id="an-cat-grid-income" class="grid grid-cols-3 gap-1.5"></div>
+              </div>
+            </div>
           </div>
 
           <div class="card-surface border rounded-2xl p-4 mb-4">
