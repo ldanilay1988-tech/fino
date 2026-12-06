@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31982-share');
+    var cache = await caches.open('fino-v31992-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3153,37 +3153,43 @@ function renderAnalyticsCategoryList(listEl, byCat, bySub, color) {
 }
 
 
-function renderAnalyticsCategoryGrids() {
-  function fill(elId, kind) {
-    var el = document.getElementById(elId);
-    if (!el) { console.warn('no grid', elId); return; }
-    var src = (state.categories && state.categories[kind]) ? state.categories[kind] : [];
-    if ((!src || !src.length) && typeof DEFAULT_CATEGORIES !== 'undefined' && DEFAULT_CATEGORIES[kind]) {
-      src = DEFAULT_CATEGORIES[kind];
-    }
-    var cats = (src || []).slice();
-    var mode = (state.categorySortMode && state.categorySortMode[kind]) || 'alpha';
-    if (mode === 'alpha') {
-      cats.sort(function(a, b) {
-        return String(a.name || '').localeCompare(String(b.name || ''), 'ru', { sensitivity: 'base' });
-      });
-    }
-    if (!cats.length) {
-      el.innerHTML = '<p class="text-xs text-muted col-span-4">Нет категорий</p>';
-      return;
-    }
-    el.innerHTML = cats.map(function(c) {
-      return '<button type="button" data-an-cat="' + c.id + '" data-an-cat-kind="' + kind + '" class="flex flex-col items-center justify-center gap-0.5 input-surface border rounded-lg px-0.5 py-1.5 min-w-0 active:scale-[0.97] transition">' +
-        '<span class="text-lg leading-none">' + (c.emoji || '📦') + '</span>' +
-        '<span class="text-[9px] text-main font-medium text-center leading-tight w-full truncate">' + (c.name || '') + '</span>' +
+function openAnalyticsCategoryPicker(kind) {
+  kind = kind === 'income' ? 'income' : 'expense';
+  var title = document.getElementById('an-cat-pick-title');
+  if (title) title.textContent = kind === 'income' ? 'Доходы' : 'Расходы';
+  var wrap = document.getElementById('an-cat-pick-grid');
+  if (!wrap) return;
+  var grid = wrap.querySelector('.grid') || wrap;
+  var src = (state.categories && state.categories[kind]) ? state.categories[kind] : [];
+  if ((!src || !src.length) && typeof DEFAULT_CATEGORIES !== 'undefined' && DEFAULT_CATEGORIES[kind]) {
+    src = DEFAULT_CATEGORIES[kind];
+  }
+  var cats = (src || []).slice();
+  var mode = (state.categorySortMode && state.categorySortMode[kind]) || 'alpha';
+  if (mode === 'alpha') {
+    cats.sort(function(a, b) {
+      return String(a.name || '').localeCompare(String(b.name || ''), 'ru', { sensitivity: 'base' });
+    });
+  }
+  if (!cats.length) {
+    grid.innerHTML = '<p class="text-sm text-muted col-span-4 text-center py-6">Нет категорий</p>';
+  } else {
+    grid.innerHTML = cats.map(function(c) {
+      return '<button type="button" data-an-cat="' + c.id + '" data-an-cat-kind="' + kind + '" class="flex flex-col items-center justify-center gap-1 input-surface border rounded-xl px-1 py-2.5 min-w-0 active:scale-[0.97] transition">' +
+        '<span class="text-2xl leading-none">' + (c.emoji || '📦') + '</span>' +
+        '<span class="text-[10px] text-main font-medium text-center leading-tight w-full truncate">' + (c.name || '') + '</span>' +
       '</button>';
     }).join('');
   }
-  fill('an-cat-grid-expense', 'expense');
-  fill('an-cat-grid-income', 'income');
+  openModal('modal-an-cat-pick');
+}
+
+function renderAnalyticsCategoryGrids() {
+  /* rows are static; picker opens on demand */
 }
 
 function openCategoryYearStats(catId, kind) {
+  try { closeModal('modal-an-cat-pick'); } catch (e) {}
   kind = kind === 'income' ? 'income' : 'expense';
   var cat = getCategory(catId) || { name: 'Категория', emoji: '📦' };
   var year = new Date().getFullYear();
@@ -3852,6 +3858,18 @@ document.addEventListener('click', function(e) {
     return;
   }
   // Analytics period chips
+  if (btn.id === 'btn-an-cats-expense') {
+    e.preventDefault();
+    e.stopPropagation();
+    openAnalyticsCategoryPicker('expense');
+    return;
+  }
+  if (btn.id === 'btn-an-cats-income') {
+    e.preventDefault();
+    e.stopPropagation();
+    openAnalyticsCategoryPicker('income');
+    return;
+  }
   const anCat = btn.getAttribute('data-an-cat');
   if (anCat) {
     e.preventDefault();
