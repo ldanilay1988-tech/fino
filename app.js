@@ -99,6 +99,8 @@ let state = {
   wallpaper: null, // dataURL
   wallpaperBlur: 0,
   cardOpacity: 0.55,
+  summarySecondary: 'year',
+  summaryOrder: 'month_first',
   userName: 'друг',
   greeting: 'Фино',
   summaryExpanded: false,
@@ -143,6 +145,8 @@ function loadData() {
       else state.wallpaper = localStorage.getItem(STORAGE_KEY + '_wp') || null;
       if (data.wallpaperBlur !== undefined) state.wallpaperBlur = data.wallpaperBlur;
       if (data.cardOpacity !== undefined) state.cardOpacity = data.cardOpacity;
+      if (data.summarySecondary === 'prev_month' || data.summarySecondary === 'year') state.summarySecondary = data.summarySecondary;
+      if (data.summaryOrder === 'secondary_first' || data.summaryOrder === 'month_first') state.summaryOrder = data.summaryOrder;
       if (data.userName !== undefined) state.userName = String(data.userName).slice(0, 20);
       if (data.greeting && !data.userName) {
         // migrate old greeting "Привет, Name" or plain name
@@ -184,6 +188,8 @@ function saveData() {
       budgetCols: state.budgetCols,
       wallpaperBlur: state.wallpaperBlur,
       cardOpacity: state.cardOpacity,
+      summarySecondary: state.summarySecondary || 'year',
+      summaryOrder: state.summaryOrder || 'month_first',
       userName: state.userName,
       greeting: state.greeting,
       summaryExpanded: state.summaryExpanded,
@@ -303,31 +309,81 @@ function toggleSummaryExpand() {
   saveData();
 }
 
+function getPrevMonthRange() {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const last = new Date(y, d.getMonth() + 1, 0).getDate();
+  return { start: y + '-' + m + '-01', end: y + '-' + m + '-' + String(last).padStart(2, '0') };
+}
+
+function applySummaryLayout() {
+  const grid = document.getElementById('summary-grid');
+  const cardM = document.getElementById('card-month');
+  const cardS = document.getElementById('card-year');
+  if (!grid || !cardM || !cardS) return;
+  if (state.summaryOrder === 'secondary_first') {
+    if (grid.firstElementChild !== cardS) grid.insertBefore(cardS, cardM);
+  } else {
+    if (grid.firstElementChild !== cardM) grid.insertBefore(cardM, cardS);
+  }
+  // title for secondary
+  const title = document.getElementById('year-card-title');
+  if (title) title.textContent = state.summarySecondary === 'prev_month' ? 'Прошлый месяц' : 'Этот год';
+  // settings buttons
+  const sy = document.getElementById('sum-sec-year');
+  const sp = document.getElementById('sum-sec-prev');
+  const om = document.getElementById('sum-ord-month');
+  const os = document.getElementById('sum-ord-sec');
+  if (sy) sy.className = 'flex-1 py-2 rounded-xl text-xs font-medium ' + (state.summarySecondary !== 'prev_month' ? 'bg-primary-600 text-white' : 'input-surface text-main');
+  if (sp) sp.className = 'flex-1 py-2 rounded-xl text-xs font-medium ' + (state.summarySecondary === 'prev_month' ? 'bg-primary-600 text-white' : 'input-surface text-main');
+  if (om) om.className = 'flex-1 py-2 rounded-xl text-xs font-medium ' + (state.summaryOrder !== 'secondary_first' ? 'bg-primary-600 text-white' : 'input-surface text-main');
+  if (os) os.className = 'flex-1 py-2 rounded-xl text-xs font-medium ' + (state.summaryOrder === 'secondary_first' ? 'bg-primary-600 text-white' : 'input-surface text-main');
+}
+
 function renderSummaries() {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
 
-  const monthStart = `${year}-${month}-01`;
-  const monthEnd = `${year}-${month}-31`;
-  const yearStart = `${year}-01-01`;
-  const yearEnd = `${year}-12-31`;
-
+  const monthStart = year + '-' + month + '-01';
+  const monthEnd = year + '-' + month + '-31';
   const m = getPeriodStats(monthStart, monthEnd);
-  const y = getPeriodStats(yearStart, yearEnd);
 
   document.getElementById('month-income').textContent = '+' + formatMoneyPlain(m.income);
   document.getElementById('month-expense').textContent = '−' + formatMoneyPlain(m.expense);
   const mDiffEl = document.getElementById('month-diff');
   mDiffEl.textContent = formatMoney(m.diff);
-  mDiffEl.className = `text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full ${m.diff >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+  mDiffEl.className = 'text-base font-semibold fit-line tabular-nums leading-tight w-full ' + (m.diff >= 0 ? 'text-emerald-500' : 'text-rose-500');
 
-  document.getElementById('year-income').textContent = '+' + formatMoneyPlain(y.income);
-  document.getElementById('year-expense').textContent = '−' + formatMoneyPlain(y.expense);
+  var s;
+  if (state.summarySecondary === 'prev_month') {
+    var r = getPrevMonthRange();
+    s = getPeriodStats(r.start, r.end);
+  } else {
+    s = getPeriodStats(year + '-01-01', year + '-12-31');
+  }
+  document.getElementById('year-income').textContent = '+' + formatMoneyPlain(s.income);
+  document.getElementById('year-expense').textContent = '−' + formatMoneyPlain(s.expense);
   const yDiffEl = document.getElementById('year-diff');
-  yDiffEl.textContent = formatMoney(y.diff);
-  yDiffEl.className = `text-base font-semibold fit-line tabular-nums leading-tight w-full ${y.diff >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+  yDiffEl.textContent = formatMoney(s.diff);
+  yDiffEl.className = 'text-base font-semibold fit-line tabular-nums leading-tight w-full ' + (s.diff >= 0 ? 'text-emerald-500' : 'text-rose-500');
+
+  applySummaryLayout();
   try { requestAnimationFrame(function() { fitSummaryCards(); }); } catch (e) {}
+}
+
+function setSummarySecondary(mode) {
+  state.summarySecondary = mode === 'prev_month' ? 'prev_month' : 'year';
+  saveData();
+  renderSummaries();
+}
+function setSummaryOrder(mode) {
+  state.summaryOrder = mode === 'secondary_first' ? 'secondary_first' : 'month_first';
+  saveData();
+  renderSummaries();
 }
 
 // ==================== Accounts ====================
@@ -1251,6 +1307,8 @@ function applyBackupData(data) {
   if (data.wallpaper !== undefined) state.wallpaper = data.wallpaper;
   if (data.wallpaperBlur !== undefined) state.wallpaperBlur = data.wallpaperBlur;
   if (data.cardOpacity !== undefined) state.cardOpacity = data.cardOpacity;
+  if (data.summarySecondary === 'prev_month' || data.summarySecondary === 'year') state.summarySecondary = data.summarySecondary;
+  if (data.summaryOrder === 'secondary_first' || data.summaryOrder === 'month_first') state.summaryOrder = data.summaryOrder;
   if (data.userName !== undefined) state.userName = String(data.userName).slice(0, 20);
   else if (data.greeting && typeof data.greeting === 'string') {
     var g = data.greeting.replace(/^Привет,?\s*/i, '').trim();
@@ -1264,6 +1322,7 @@ function applyBackupData(data) {
   try { applyFontScale(); } catch (e) {}
   try { applyBudgetCols(); } catch (e) {}
   try { applyCardOpacity(); } catch (e) {}
+    try { applySummaryLayout(); } catch (e) {}
   try { applyWallpaper(); } catch (e) {}
   try { applyGreeting(); } catch (e) {}
   try { rollBudgetPeriods(); } catch (e) {}
@@ -1459,7 +1518,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319282-share');
+    var cache = await caches.open('fino-v319302-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3873,6 +3932,10 @@ function handleSettingsClick(e) {
     if (id === 'font-md') { setFontScale('md'); return; }
     if (id === 'font-lg') { setFontScale('lg'); return; }
     if (id === 'font-xl') { setFontScale('xl'); return; }
+    if (id === 'sum-sec-year') { setSummarySecondary('year'); return; }
+    if (id === 'sum-sec-prev') { setSummarySecondary('prev_month'); return; }
+    if (id === 'sum-ord-month') { setSummaryOrder('month_first'); return; }
+    if (id === 'sum-ord-sec') { setSummaryOrder('secondary_first'); return; }
     if (id === 'budget-cols-1') { setBudgetCols(1); return; }
     if (id === 'budget-cols-2') { setBudgetCols(2); return; }
     if (id === 'btn-wallpaper') {
@@ -4399,7 +4462,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try { fitAllLines(); } catch (e) {}
   });
   document.getElementById('card-month')?.addEventListener('click', () => openAnalytics('month'));
-  document.getElementById('card-year')?.addEventListener('click', () => openAnalytics('year'));
+  document.getElementById('card-year')?.addEventListener('click', () => openAnalytics(state.summarySecondary === 'prev_month' ? 'prev_month' : 'year'));
   document.getElementById('btn-back-from-analytics')?.addEventListener('click', closeAnalytics);
 });
 
