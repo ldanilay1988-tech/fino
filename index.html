@@ -385,6 +385,16 @@
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       box-shadow: none !important;
+      min-height: 0 !important;
+      padding-top: 0.35rem !important;
+      padding-bottom: 0.25rem !important;
+    }
+    #an-header h1 {
+      font-size: 1rem !important;
+      line-height: 1.2 !important;
+    }
+    #an-header button {
+      padding: 0.25rem !important;
     }
     body.has-wallpaper #an-header h1,
     body.has-wallpaper #an-header button {
@@ -401,51 +411,55 @@
       color: var(--text) !important;
       text-shadow: none !important;
     }
-    /* Solid enough cards so light theme + dark wallpaper stays readable */
+    /* Analytics cards: same liquid glass + opacity as home */
     #screen-analytics .card-surface {
-      background: color-mix(in srgb, var(--card) 94%, transparent) !important;
-      border: 1px solid var(--card-border) !important;
-      backdrop-filter: blur(10px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08) !important;
-      color: var(--text) !important;
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
     }
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface,
-    body.has-wallpaper.cards-solid #screen-analytics .card-surface,
-    body.cards-glass #screen-analytics .card-surface,
     body.cards-solid #screen-analytics .card-surface {
-      background: color-mix(in srgb, var(--card) 94%, transparent) !important;
-      color: var(--text) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08) !important;
     }
-    #screen-analytics .card-surface .text-main,
-    #screen-analytics .card-surface p,
-    #screen-analytics .card-surface span,
-    #screen-analytics .card-surface div,
-    #screen-analytics .card-surface h2,
-    #screen-analytics .card-surface h3,
+    html.dark #screen-analytics .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    /* Readable text on glass (follow wallpaper / solid rules like home) */
+    body.has-wallpaper.cards-glass #screen-analytics .card-surface,
     body.has-wallpaper.cards-glass #screen-analytics .card-surface .text-main,
     body.has-wallpaper.cards-glass #screen-analytics .card-surface p,
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface span,
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface div,
-    body.has-wallpaper.cards-solid #screen-analytics .card-surface .text-main,
-    body.has-wallpaper.cards-solid #screen-analytics .card-surface p,
-    body.has-wallpaper.cards-solid #screen-analytics .card-surface span,
-    body.has-wallpaper.cards-solid #screen-analytics .card-surface div,
-    body.light-wallpaper.cards-glass #screen-analytics .card-surface .text-main,
-    body.light-wallpaper.cards-glass #screen-analytics .card-surface p,
-    body.light-wallpaper.cards-glass #screen-analytics .card-surface span {
-      color: var(--text) !important;
-      text-shadow: none !important;
+    body.has-wallpaper.cards-glass #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.has-wallpaper.cards-glass #screen-analytics .card-surface div {
+      color: #f8fafc !important;
     }
-    #screen-analytics .card-surface .text-muted,
-    #screen-analytics .text-muted,
-    body.has-wallpaper.cards-glass #screen-analytics .text-muted,
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface .text-muted {
+    body.has-wallpaper.cards-glass #screen-analytics .card-surface .text-muted,
+    body.has-wallpaper.cards-glass #screen-analytics .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface,
+    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface .text-main,
+    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface p,
+    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface div {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .text-muted,
+    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.65) !important;
+    }
+    body.cards-solid #screen-analytics .card-surface,
+    body.cards-solid #screen-analytics .card-surface .text-main,
+    body.cards-solid #screen-analytics .card-surface p,
+    body.cards-solid #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.cards-solid #screen-analytics .card-surface div {
+      color: var(--text) !important;
+    }
+    body.cards-solid #screen-analytics .text-muted,
+    body.cards-solid #screen-analytics .card-surface .text-muted {
       color: var(--text-muted) !important;
-      text-shadow: none !important;
-    }
-    #screen-analytics .input-surface {
-      color: var(--text) !important;
     }
     /* Amount colors */
     #screen-analytics .text-emerald-400,
@@ -1403,7 +1417,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.31.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.33.2</p>
         </div>
       </div>
     </div>
@@ -1543,9 +1557,9 @@
     <!-- ANALYTICS SCREEN (simple) -->
     <div id="screen-analytics" class="fixed inset-0 z-[90] hidden overflow-hidden">
       <div class="mx-auto h-full flex flex-col overflow-hidden w-full">
-        <header id="an-header" class="shrink-0 z-30 px-4 pt-3 pb-3 flex items-center gap-3" style="background:transparent;border:none;">
-          <button id="btn-back-from-analytics" class="p-2 -ml-2 rounded-xl" aria-label="Назад">←</button>
-          <h1 class="text-lg font-bold">Аналитика</h1>
+        <header id="an-header" class="shrink-0 z-30 px-4 pt-1.5 pb-1 flex items-center gap-2" style="background:transparent;border:none;">
+          <button id="btn-back-from-analytics" class="p-1.5 -ml-1 rounded-lg text-base leading-none" aria-label="Назад">←</button>
+          <h1 class="text-base font-bold leading-tight">Аналитика</h1>
         </header>
         <main class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 pb-16">
           <div id="an-period-chips" class="flex gap-2 mb-3 flex-wrap">
