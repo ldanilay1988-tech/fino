@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319122-share');
+    var cache = await caches.open('fino-v319132-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3177,6 +3177,85 @@ function renderAnalyticsCategoryGrids() {
   /* rows are static; picker opens on demand */
 }
 
+
+function openYearTotalsStats() {
+  var year = new Date().getFullYear();
+  // if analytics is on a specific year chip, use that
+  var p = state.analyticsPeriod || '';
+  if (typeof p === 'string' && p.indexOf('y:') === 0) {
+    var yy = parseInt(p.slice(2), 10);
+    if (yy) year = yy;
+  }
+  var nowY = new Date().getFullYear();
+  var nowM = new Date().getMonth();
+  var sub = document.getElementById('yt-sub');
+  if (sub) sub.textContent = year + ' год · доходы, расходы и разница по месяцам';
+
+  var totInc = 0, totExp = 0;
+  var rows = [];
+  for (var m = 0; m < 12; m++) {
+    var prefix = year + '-' + String(m + 1).padStart(2, '0');
+    var inc = 0, exp = 0;
+    (state.transactions || []).forEach(function(t) {
+      if (!t || !t.date || String(t.date).slice(0, 7) !== prefix) return;
+      var a = Number(t.amount) || 0;
+      if (t.type === 'income') inc += a;
+      else if (t.type === 'expense') exp += a;
+    });
+    totInc += inc;
+    totExp += exp;
+    rows.push({
+      m: m,
+      inc: inc,
+      exp: exp,
+      diff: inc - exp,
+      isFuture: year > nowY || (year === nowY && m > nowM),
+      isCurrent: year === nowY && m === nowM
+    });
+  }
+  var totDiff = totInc - totExp;
+  var elI = document.getElementById('yt-income');
+  var elE = document.getElementById('yt-expense');
+  var elD = document.getElementById('yt-diff');
+  if (elI) elI.textContent = '+' + formatMoneyPlain(totInc);
+  if (elE) elE.textContent = '−' + formatMoneyPlain(totExp);
+  if (elD) {
+    elD.textContent = (totDiff >= 0 ? '+' : '') + formatMoneyPlain(totDiff);
+    elD.className = 'text-sm font-bold tabular-nums ' + (totDiff >= 0 ? 'text-emerald-500' : 'text-rose-500');
+  }
+
+  var list = document.getElementById('yt-months');
+  if (list) {
+    var maxAbs = 1;
+    rows.forEach(function(r) {
+      maxAbs = Math.max(maxAbs, r.inc, r.exp, Math.abs(r.diff));
+    });
+    list.innerHTML = rows.map(function(r) {
+      var name = (typeof MONTH_NAMES_RU !== 'undefined' ? MONTH_NAMES_RU[r.m] : ('М' + (r.m + 1))) + ' ' + year;
+      var opacity = r.isFuture && r.inc === 0 && r.exp === 0 ? 'opacity-50' : '';
+      var border = r.isCurrent ? 'border:2px solid #0284c7;' : '';
+      var dCls = r.diff >= 0 ? 'text-emerald-500' : 'text-rose-500';
+      var wInc = Math.round(r.inc / maxAbs * 100);
+      var wExp = Math.round(r.exp / maxAbs * 100);
+      return '<div class="input-surface rounded-xl px-3 py-2.5 ' + opacity + '" style="' + border + '">' +
+        '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+          '<span class="text-sm font-semibold text-main">' + name + (r.isCurrent ? ' · сейчас' : '') + '</span>' +
+          '<span class="text-sm font-bold tabular-nums ' + dCls + '">' + (r.diff >= 0 ? '+' : '') + formatMoneyPlain(r.diff) + '</span>' +
+        '</div>' +
+        '<div class="flex justify-between text-[11px] mb-1">' +
+          '<span class="text-emerald-500">+' + formatMoneyPlain(r.inc) + '</span>' +
+          '<span class="text-rose-500">−' + formatMoneyPlain(r.exp) + '</span>' +
+        '</div>' +
+        '<div class="h-1.5 rounded-full bg-black/5 overflow-hidden flex">' +
+          '<div class="h-full" style="width:' + wInc + '%;background:#10b981;"></div>' +
+          '<div class="h-full" style="width:' + wExp + '%;background:#f43f5e;"></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  openModal('modal-year-totals');
+}
+
 function openCategoryYearStats(catId, kind) {
   try { closeModal('modal-an-cat-pick'); } catch (e) {}
   kind = kind === 'income' ? 'income' : 'expense';
@@ -3847,6 +3926,12 @@ document.addEventListener('click', function(e) {
     return;
   }
   // Analytics period chips
+  if (btn.id === 'btn-an-period-stats') {
+    e.preventDefault();
+    e.stopPropagation();
+    openYearTotalsStats();
+    return;
+  }
   if (btn.id === 'btn-an-cats-expense') {
     e.preventDefault();
     e.stopPropagation();
