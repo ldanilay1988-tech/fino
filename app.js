@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31962-share');
+    var cache = await caches.open('fino-v31972-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3152,6 +3152,85 @@ function renderAnalyticsCategoryList(listEl, byCat, bySub, color) {
   }).join('');
 }
 
+
+function renderAnalyticsCategoryGrids() {
+  function fill(elId, kind) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    var cats = (state.categories && state.categories[kind]) ? state.categories[kind].slice() : [];
+    var mode = (state.categorySortMode && state.categorySortMode[kind]) || 'alpha';
+    if (mode === 'alpha') {
+      cats.sort(function(a, b) {
+        return String(a.name || '').localeCompare(String(b.name || ''), 'ru', { sensitivity: 'base' });
+      });
+    }
+    if (!cats.length) {
+      el.innerHTML = '<p class="text-xs text-muted col-span-4">Нет категорий</p>';
+      return;
+    }
+    el.innerHTML = cats.map(function(c) {
+      return '<button type="button" data-an-cat="' + c.id + '" data-an-cat-kind="' + kind + '" class="flex flex-col items-center justify-center gap-1 input-surface border rounded-xl px-1 py-2.5 min-w-0 active:scale-[0.97] transition">' +
+        '<span class="text-2xl leading-none">' + (c.emoji || '📦') + '</span>' +
+        '<span class="text-[10px] text-main font-medium text-center leading-tight w-full truncate">' + (c.name || '') + '</span>' +
+      '</button>';
+    }).join('');
+  }
+  fill('an-cat-grid-expense', 'expense');
+  fill('an-cat-grid-income', 'income');
+}
+
+function openCategoryYearStats(catId, kind) {
+  kind = kind === 'income' ? 'income' : 'expense';
+  var cat = getCategory(catId) || { name: 'Категория', emoji: '📦' };
+  var year = new Date().getFullYear();
+  var nowM = new Date().getMonth();
+  var emojiEl = document.getElementById('cys-emoji');
+  var nameEl = document.getElementById('cys-name');
+  var subEl = document.getElementById('cys-sub');
+  if (emojiEl) emojiEl.textContent = cat.emoji || '📦';
+  if (nameEl) nameEl.textContent = cat.name || 'Категория';
+  if (subEl) subEl.textContent = (kind === 'income' ? 'Доход' : 'Расход') + ' · ' + year + ' год по месяцам';
+
+  var total = 0, maxAmt = 0, monthsWith = 0;
+  var rows = [];
+  for (var m = 0; m < 12; m++) {
+    var spent = 0;
+    try { spent = getSpentForMonth(catId, year, m, kind) || 0; } catch (e) { spent = 0; }
+    total += spent;
+    if (spent > maxAmt) maxAmt = spent;
+    if (spent > 0) monthsWith++;
+    rows.push({ m: m, spent: spent, isFuture: m > nowM });
+  }
+  var avg = monthsWith > 0 ? total / monthsWith : 0;
+  var tEl = document.getElementById('cys-total');
+  var aEl = document.getElementById('cys-avg');
+  var xEl = document.getElementById('cys-max');
+  if (tEl) tEl.textContent = formatMoneyPlain(total);
+  if (aEl) aEl.textContent = formatMoneyPlain(avg);
+  if (xEl) xEl.textContent = formatMoneyPlain(maxAmt);
+
+  var list = document.getElementById('cys-months');
+  if (list) {
+    var maxForBar = maxAmt > 0 ? maxAmt : 1;
+    var accent = kind === 'income' ? '#10b981' : '#f43f5e';
+    list.innerHTML = rows.map(function(r) {
+      var pct = Math.round(r.spent / maxForBar * 100);
+      var name = (typeof MONTH_NAMES_RU !== 'undefined' ? MONTH_NAMES_RU[r.m] : ('М ' + (r.m + 1))) + ' ' + year;
+      var opacity = r.isFuture && r.spent === 0 ? 'opacity-50' : '';
+      return '<div class="input-surface rounded-xl px-3 py-2.5 ' + opacity + '">' +
+        '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+          '<span class="text-sm font-semibold text-main">' + name + '</span>' +
+          '<span class="text-sm font-bold tabular-nums text-main">' + formatMoneyPlain(r.spent) + '</span>' +
+        '</div>' +
+        '<div class="h-1.5 rounded-full bg-black/5 overflow-hidden">' +
+          '<div class="h-full rounded-full" style="width:' + pct + '%;background:' + accent + ';"></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  openModal('modal-cat-year-stats');
+}
+
 function renderAnalytics() {
   var period = state.analyticsPeriod || 'month';
   // legacy → конкретный год
@@ -3580,9 +3659,20 @@ function applyAutoSaveTxToggle() {
   var btn = document.getElementById('toggle-auto-save-tx');
   var knob = document.getElementById('toggle-auto-save-tx-knob');
   if (!btn || !knob) return;
+  btn.style.width = '52px';
+  btn.style.height = '30px';
+  btn.style.borderRadius = '9999px';
+  btn.style.position = 'relative';
+  knob.style.width = '24px';
+  knob.style.height = '24px';
+  knob.style.top = '3px';
+  knob.style.left = '3px';
+  knob.style.position = 'absolute';
+  knob.style.borderRadius = '9999px';
+  knob.style.transition = 'transform 0.2s ease';
   if (state.autoSaveTx) {
     btn.style.background = '#0284c7';
-    knob.style.transform = 'translateX(20px)';
+    knob.style.transform = 'translateX(22px)';
   } else {
     btn.style.background = '#94a3b8';
     knob.style.transform = 'translateX(0)';
@@ -3757,6 +3847,13 @@ document.addEventListener('click', function(e) {
     return;
   }
   // Analytics period chips
+  const anCat = btn.getAttribute('data-an-cat');
+  if (anCat) {
+    e.preventDefault();
+    e.stopPropagation();
+    openCategoryYearStats(anCat, btn.getAttribute('data-an-cat-kind') || 'expense');
+    return;
+  }
   const anPeriod = btn.getAttribute('data-period');
   if (anPeriod && btn.classList.contains('an-period')) {
     e.preventDefault();
