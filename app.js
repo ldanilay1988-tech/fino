@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319172-share');
+    var cache = await caches.open('fino-v319182-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3245,15 +3245,15 @@ function openYearTotalsStats() {
   var elD = document.getElementById('yt-diff');
   if (elI) {
     elI.textContent = '+' + formatMoneyPlain(totInc);
-    elI.className = 'text-base font-semibold text-emerald-500 tabular-nums';
+    elI.className = 'text-emerald-500 font-semibold tabular-nums';
   }
   if (elE) {
     elE.textContent = '−' + formatMoneyPlain(totExp);
-    elE.className = 'text-base font-semibold text-rose-500 tabular-nums';
+    elE.className = 'text-rose-500 font-semibold tabular-nums';
   }
   if (elD) {
     elD.textContent = (totDiff >= 0 ? '+' : '') + formatMoneyPlain(totDiff);
-    elD.className = 'text-base font-bold tabular-nums ' + (totDiff >= 0 ? 'text-emerald-500' : 'text-rose-500');
+    elD.className = 'font-bold tabular-nums ' + (totDiff >= 0 ? 'text-emerald-500' : 'text-rose-500');
   }
 
   var list = document.getElementById('yt-months');
