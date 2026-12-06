@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v31992-share');
+    var cache = await caches.open('fino-v319112-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2490,19 +2490,7 @@ function renderBudgetCardsHtml(items, isIncome) {
       color = (typeof budgetProgressColor === 'function' ? budgetProgressColor(pct) : '#22c55e');
     }
     const periodTag = period === 'year' ? 'год' : 'мес';
-    var carryHint = '';
-    if (period === 'month' && b.autoCarry) {
-      var cb = 0;
-      try {
-        var _n = new Date();
-        cb = computeCarryIntoMonth(b, _n.getFullYear(), _n.getMonth());
-      } catch (e) { cb = Number(b.carryBalance) || 0; }
-      if (cb !== 0) {
-        carryHint = '<span class="text-[9px] shrink-0 ' + (cb >= 0 ? 'text-emerald-500' : 'text-rose-500') + '">перенос ' + (cb >= 0 ? '+' : '') + formatMoneyPlain(cb) + '</span>';
-      } else {
-        carryHint = '<span class="text-[9px] text-muted shrink-0">перенос</span>';
-      }
-    }
+    // перенос не показываем на главной — он есть в аналитике бюджета
     return (
       '<button type="button" data-budget-analytics="' + b.id + '" class="card-surface border rounded-xl px-2.5 py-2 min-w-0 overflow-hidden text-left w-full active:scale-[0.98] transition">' +
         '<div class="flex items-center gap-1 mb-1 min-w-0">' +
@@ -2512,7 +2500,7 @@ function renderBudgetCardsHtml(items, isIncome) {
         '<div class="progress-bar mb-1" style="height:4px"><div class="progress-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
         '<div class="flex items-center gap-1 min-w-0">' +
           '<p class="text-[10px] text-muted fit-line flex-1">' + formatMoneyPlain(spent) + ' / ' + formatMoneyPlain(limit) + '</p>' +
-          carryHint + '<span class="text-[9px] text-muted shrink-0">' + periodTag + '</span>' +
+          '<span class="text-[9px] text-muted shrink-0">' + periodTag + '</span>' +
           '<span class="text-[10px] font-semibold shrink-0 tabular-nums" style="color:' + color + '">' + pct + '%</span>' +
         '</div>' +
       '</button>'
@@ -2975,10 +2963,11 @@ function openBudgetAnalytics(budgetId) {
             '<div class="flex-1 min-w-0 text-left">' +
               '<p class="text-sm font-semibold text-main fit-line">' + name + '</p>' +
               '<p class="text-xs font-medium mt-0.5 ' + badgeCls + '">' + r.statusLabel + '</p>' +
-              '<p class="text-sm font-semibold tabular-nums text-main mt-0.5">' + formatMoneyPlain(r.spent) +
-                ' <span class="text-muted font-normal text-xs">/ ' + formatMoneyPlain(r.lim) + '</span>' +
-                (r.carryIn && Math.abs(r.carryIn) > 0.001 ? (' <span class="text-[10px] ' + (r.carryIn >= 0 ? 'text-emerald-500' : 'text-rose-400') + '">(перенос ' + (r.carryIn >= 0 ? '+' : '') + formatMoneyPlain(r.carryIn) + ')</span>') : '') +
-                '</p>' +
+              '<p class="text-sm font-semibold tabular-nums text-main mt-0.5 fit-line">' + formatMoneyPlain(r.spent) +
+                ' <span class="text-muted font-normal text-xs">/ ' + formatMoneyPlain(r.lim) + '</span></p>' +
+                (r.carryIn && Math.abs(r.carryIn) > 0.001
+                  ? ('<p class="text-[11px] mt-0.5 tabular-nums ' + (r.carryIn >= 0 ? 'text-emerald-500' : 'text-rose-400') + '">перенос ' + (r.carryIn >= 0 ? '+' : '') + formatMoneyPlain(r.carryIn) + '</p>')
+                  : '') +
             '</div>' +
           '</div>' +
         '</div>'
