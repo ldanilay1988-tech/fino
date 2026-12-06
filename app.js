@@ -1459,7 +1459,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319152-share');
+    var cache = await caches.open('fino-v319172-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3245,22 +3245,16 @@ function openYearTotalsStats() {
   var elD = document.getElementById('yt-diff');
   if (elI) {
     elI.textContent = '+' + formatMoneyPlain(totInc);
-    elI.className = 'font-bold tabular-nums text-emerald-500 w-full';
+    elI.className = 'text-base font-semibold text-emerald-500 tabular-nums';
   }
   if (elE) {
     elE.textContent = '−' + formatMoneyPlain(totExp);
-    elE.className = 'font-bold tabular-nums text-rose-500 w-full';
+    elE.className = 'text-base font-semibold text-rose-500 tabular-nums';
   }
   if (elD) {
     elD.textContent = (totDiff >= 0 ? '+' : '') + formatMoneyPlain(totDiff);
-    elD.className = 'font-bold tabular-nums w-full ' + (totDiff >= 0 ? 'text-emerald-500' : 'text-rose-500');
+    elD.className = 'text-base font-bold tabular-nums ' + (totDiff >= 0 ? 'text-emerald-500' : 'text-rose-500');
   }
-  // auto-size so long amounts stay on one line (Android narrow cells)
-  requestAnimationFrame(function() {
-    fitTextToBox(elI, 13, 8);
-    fitTextToBox(elE, 13, 8);
-    fitTextToBox(elD, 13, 8);
-  });
 
   var list = document.getElementById('yt-months');
   if (list) {
@@ -3280,9 +3274,9 @@ function openYearTotalsStats() {
           '<span class="text-sm font-semibold text-main">' + name + (r.isCurrent ? ' · сейчас' : '') + '</span>' +
           '<span class="text-sm font-bold tabular-nums ' + dCls + '">' + (r.diff >= 0 ? '+' : '') + formatMoneyPlain(r.diff) + '</span>' +
         '</div>' +
-        '<div class="flex justify-between text-[11px] mb-1">' +
-          '<span class="text-emerald-500">+' + formatMoneyPlain(r.inc) + '</span>' +
-          '<span class="text-rose-500">−' + formatMoneyPlain(r.exp) + '</span>' +
+        '<div class="flex justify-between items-center gap-2 mb-1.5 min-w-0">' +
+          '<span class="text-[13px] font-medium text-emerald-500 tabular-nums min-w-0 fit-line">+' + formatMoneyPlain(r.inc) + '</span>' +
+          '<span class="text-[13px] font-medium text-rose-500 tabular-nums min-w-0 fit-line text-right">−' + formatMoneyPlain(r.exp) + '</span>' +
         '</div>' +
         '<div class="h-1.5 rounded-full bg-black/5 overflow-hidden flex">' +
           '<div class="h-full" style="width:' + wInc + '%;background:#10b981;"></div>' +
