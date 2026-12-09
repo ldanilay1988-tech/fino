@@ -145,6 +145,13 @@ function loadData() {
       else state.wallpaper = localStorage.getItem(STORAGE_KEY + '_wp') || null;
       if (data.wallpaperBlur !== undefined) state.wallpaperBlur = data.wallpaperBlur;
       if (data.cardOpacity !== undefined) state.cardOpacity = data.cardOpacity;
+      try {
+        var opRaw = localStorage.getItem('fino-card-opacity');
+        if (opRaw !== null && opRaw !== '') {
+          var opN = Number(opRaw);
+          if (Number.isFinite(opN)) state.cardOpacity = opN;
+        }
+      } catch (e) {}
       if (data.summarySecondary === 'prev_month' || data.summarySecondary === 'year') state.summarySecondary = data.summarySecondary;
       if (data.summaryOrder === 'secondary_first' || data.summaryOrder === 'month_first') state.summaryOrder = data.summaryOrder;
       if (data.userName !== undefined) state.userName = String(data.userName).slice(0, 20);
@@ -1529,7 +1536,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319422-share');
+    var cache = await caches.open('fino-v319432-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -1703,27 +1710,27 @@ const BG_PRESETS = [
 
 
 
-function applyCardOpacity() {
+function applyCardOpacity(skipRange) {
   let v = Number(state.cardOpacity);
   if (!Number.isFinite(v)) v = 0.55;
   v = Math.min(1, Math.max(0, v));
   state.cardOpacity = v;
+  try { localStorage.setItem('fino-card-opacity', String(v)); } catch (e) {}
   const pct = Math.round(v * 100);
   document.documentElement.style.setProperty('--card-opacity-pct', pct + '%');
   document.documentElement.style.setProperty('--card-opacity', String(v));
-  // More transparent → stronger glass blur
-  // Keep blur modest — heavy backdrop-filter kills scroll on mobile
-  const blur = v >= 0.55 ? 0 : Math.round(8 + (1 - v) * 6); // 0 when solid, else 8–14px
+  const blur = v >= 0.55 ? 0 : Math.round(8 + (1 - v) * 6);
   const sat = Math.round(130 + (1 - v) * 20);
   document.documentElement.style.setProperty('--glass-blur', blur + 'px');
   document.documentElement.style.setProperty('--glass-sat', sat + '%');
-  // Solid cards need dark text; glass needs light text on wallpaper
   const solid = v >= 0.55;
   document.body.classList.toggle('cards-solid', solid);
   document.body.classList.toggle('cards-glass', !solid);
-  const range = document.getElementById('opacity-range');
+  if (!skipRange) {
+    const range = document.getElementById('opacity-range');
+    if (range) range.value = String(pct);
+  }
   const label = document.getElementById('opacity-value');
-  if (range) range.value = String(pct);
   if (label) label.textContent = pct + '%';
 }
 
@@ -3070,6 +3077,7 @@ function openBudgetAnalytics(budgetId) {
     if (tx) tx.classList.add('hidden');
   } catch (e) {}
   openModal('modal-budget-analytics');
+  try { applyCardOpacity(); } catch (e) {}
   try {
     requestAnimationFrame(function() {
       requestAnimationFrame(function() {
@@ -3169,6 +3177,7 @@ function openAnalytics(period) {
   }
   document.body.style.overflow = '';
   document.body.style.pointerEvents = '';
+  try { applyCardOpacity(); } catch (e) {}
 }
 
 function closeAnalytics() {
@@ -3996,10 +4005,11 @@ window.handleSettingsClick = handleSettingsClick;
 
 
 document.addEventListener('input', function(e) {
-  if (e.target && e.target.id === 'opacity-range') {
+  if (e.target && e.target.id === 'opacity-range' && e.isTrusted) {
     const pct = parseInt(e.target.value, 10);
-    state.cardOpacity = (Number.isFinite(pct) ? pct : Math.round(state.cardOpacity * 100)) / 100;
-    applyCardOpacity();
+    if (!Number.isFinite(pct)) return;
+    state.cardOpacity = pct / 100;
+    applyCardOpacity(true);
     try { saveData(); } catch (e2) {}
   }
 });
@@ -4351,9 +4361,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const opacityRange = document.getElementById('opacity-range');
   if (opacityRange) {
     opacityRange.addEventListener('input', function(e) {
+      if (!e.isTrusted) return;
       const pct = parseInt(e.target.value, 10);
-      state.cardOpacity = (Number.isFinite(pct) ? pct : Math.round(state.cardOpacity * 100)) / 100;
-      applyCardOpacity();
+      if (!Number.isFinite(pct)) return;
+      state.cardOpacity = pct / 100;
+      applyCardOpacity(true);
       try { saveData(); } catch (e2) {}
     });
   }
