@@ -427,30 +427,50 @@
     html.dark #screen-analytics .card-surface {
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
     }
-    /* Analytics text always follows theme: light = black, dark = white */
-    #screen-analytics .card-surface,
-    #screen-analytics .card-surface .text-main,
-    #screen-analytics .card-surface p,
-    #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
-    #screen-analytics .card-surface div,
-    #screen-analytics .text-main {
-      color: #0a0a0a !important;
+    /* Analytics text: depends on wallpaper brightness + theme
+       - dark wallpaper → white text (any theme)
+       - light wallpaper → black text (any theme)
+       - no wallpaper → follow theme */
+    /* No wallpaper: follow theme */
+    body:not(.has-wallpaper) #screen-analytics .card-surface,
+    body:not(.has-wallpaper) #screen-analytics .card-surface .text-main,
+    body:not(.has-wallpaper) #screen-analytics .card-surface p,
+    body:not(.has-wallpaper) #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body:not(.has-wallpaper) #screen-analytics .card-surface div,
+    body:not(.has-wallpaper) #screen-analytics .text-main {
+      color: var(--text) !important;
     }
-    #screen-analytics .text-muted,
-    #screen-analytics .card-surface .text-muted {
-      color: rgba(15, 23, 42, 0.7) !important;
+    body:not(.has-wallpaper) #screen-analytics .text-muted,
+    body:not(.has-wallpaper) #screen-analytics .card-surface .text-muted {
+      color: var(--text-muted) !important;
     }
-    html.dark #screen-analytics .card-surface,
-    html.dark #screen-analytics .card-surface .text-main,
-    html.dark #screen-analytics .card-surface p,
-    html.dark #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
-    html.dark #screen-analytics .card-surface div,
-    html.dark #screen-analytics .text-main {
+    /* Dark wallpaper (not light): always white text */
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface p,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface div,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #an-period-chips button.an-period:not(.bg-primary-600) {
       color: #f8fafc !important;
     }
-    html.dark #screen-analytics .text-muted,
-    html.dark #screen-analytics .card-surface .text-muted {
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .text-muted,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface .text-muted {
       color: rgba(248, 250, 252, 0.75) !important;
+    }
+    /* Light wallpaper: always black text */
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface,
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface .text-main,
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface p,
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface div,
+    body.light-wallpaper.has-wallpaper #screen-analytics .text-main,
+    body.light-wallpaper.has-wallpaper #an-period-chips button.an-period:not(.bg-primary-600) {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.has-wallpaper #screen-analytics .text-muted,
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
     }
     /* Period chips also glass */
     #an-period-chips button.an-period:not(.bg-primary-600),
@@ -1421,7 +1441,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.35.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.36.2</p>
         </div>
       </div>
     </div>
