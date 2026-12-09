@@ -1518,7 +1518,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319372-share');
+    var cache = await caches.open('fino-v319382-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3025,7 +3025,7 @@ function openBudgetAnalytics(budgetId) {
       const pctLabel = (r.status === 'future' && r.spent === 0) ? '—' : (showPct + '%');
       const pctFont = String(pctLabel).length > 4 ? '9' : '11';
       return (
-        '<div class="rounded-2xl px-3 py-2.5 input-surface" style="' + opacity + curStyle + cardBg + '">' +
+        '<div class="rounded-2xl px-3 py-2.5 card-surface border" style="' + opacity + curStyle + cardBg + '">' +
           '<div class="flex items-center gap-3">' +
             '<div class="relative shrink-0" style="width:56px;height:56px;">' +
               '<svg width="56" height="56" viewBox="0 0 36 36" style="transform:rotate(-90deg);">' +
