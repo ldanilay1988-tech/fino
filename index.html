@@ -427,39 +427,43 @@
     html.dark #screen-analytics .card-surface {
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
     }
-    /* Readable text on glass (follow wallpaper / solid rules like home) */
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface,
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface .text-main,
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface p,
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface div {
-      color: #f8fafc !important;
-    }
-    body.has-wallpaper.cards-glass #screen-analytics .card-surface .text-muted,
-    body.has-wallpaper.cards-glass #screen-analytics .text-muted {
-      color: rgba(248, 250, 252, 0.75) !important;
-    }
-    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface,
-    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface .text-main,
-    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface p,
-    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
-    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface div {
+    /* Analytics text always follows theme: light = black, dark = white */
+    #screen-analytics .card-surface,
+    #screen-analytics .card-surface .text-main,
+    #screen-analytics .card-surface p,
+    #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    #screen-analytics .card-surface div,
+    #screen-analytics .text-main {
       color: #0a0a0a !important;
     }
-    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .text-muted,
-    body.light-wallpaper.has-wallpaper.cards-glass #screen-analytics .card-surface .text-muted {
-      color: rgba(15, 23, 42, 0.65) !important;
+    #screen-analytics .text-muted,
+    #screen-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
     }
-    body.cards-solid #screen-analytics .card-surface,
-    body.cards-solid #screen-analytics .card-surface .text-main,
-    body.cards-solid #screen-analytics .card-surface p,
-    body.cards-solid #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
-    body.cards-solid #screen-analytics .card-surface div {
-      color: var(--text) !important;
+    html.dark #screen-analytics .card-surface,
+    html.dark #screen-analytics .card-surface .text-main,
+    html.dark #screen-analytics .card-surface p,
+    html.dark #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html.dark #screen-analytics .card-surface div,
+    html.dark #screen-analytics .text-main {
+      color: #f8fafc !important;
     }
-    body.cards-solid #screen-analytics .text-muted,
-    body.cards-solid #screen-analytics .card-surface .text-muted {
-      color: var(--text-muted) !important;
+    html.dark #screen-analytics .text-muted,
+    html.dark #screen-analytics .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    /* Period chips also glass */
+    #an-period-chips button.an-period:not(.bg-primary-600),
+    #an-period-chips .chip {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255,255,255,0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+    }
+    #an-period-chips button.active,
+    #an-period-chips button[aria-pressed="true"] {
+      background: #0284c7 !important;
+      color: #fff !important;
     }
     /* Amount colors */
     #screen-analytics .text-emerald-400,
@@ -1417,7 +1421,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.34.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.35.2</p>
         </div>
       </div>
     </div>
@@ -1578,7 +1582,9 @@
             </div>
             <button type="button" id="btn-apply-custom-period" class="w-full py-2 rounded-lg bg-primary-600 text-white text-sm font-medium">Применить</button>
           </div>
-          <p id="an-period-label" class="text-xs text-muted mb-3"></p>
+          <div id="an-period-label-wrap" class="card-surface border rounded-2xl px-4 py-2.5 mb-3">
+            <p id="an-period-label" class="text-xs text-main font-medium m-0"></p>
+          </div>
 
 
           <div class="card-surface border rounded-2xl p-2 mb-3 space-y-1.5">

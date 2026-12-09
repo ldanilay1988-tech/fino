@@ -1518,7 +1518,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319342-share');
+    var cache = await caches.open('fino-v319352-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3563,7 +3563,7 @@ function renderAnalytics() {
           (period === 'year' && it.key === ('y:' + curY)) ||
           (period === 'prev_year' && it.key === ('y:' + (curY - 1)));
         return '<button type="button" data-period="' + it.key + '" class="an-period px-3 py-1.5 rounded-lg text-xs font-medium ' +
-          (on ? 'bg-primary-600 text-white' : 'input-surface text-muted') + '">' + it.label + '</button>';
+          (on ? 'bg-primary-600 text-white' : 'card-surface text-main') + '">' + it.label + '</button>';
       }).join('');
     }
   } catch (eChips) { console.error('period chips', eChips); }
