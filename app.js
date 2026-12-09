@@ -735,9 +735,20 @@ function closeModal(id) {
     el.style.pointerEvents = 'none';
   }
   if (id === 'modal-transaction') state.editingTxId = null;
+  // Restore home after budget analytics
+  if (id === 'modal-budget-analytics') {
+    try {
+      var home = document.getElementById('screen-home');
+      var tx = document.getElementById('screen-transactions');
+      var an = document.getElementById('screen-analytics');
+      if (home) home.classList.remove('hidden');
+      if (tx) tx.classList.add('hidden');
+      if (an) an.classList.add('hidden');
+    } catch (e) {}
+  }
   forceUnlockIfIdle();
   // belt-and-suspenders for known full-screen flows
-  if (id === 'modal-transaction' || id === 'modal-wallpaper' || id === 'sheet-account' || id === 'modal-settings') {
+  if (id === 'modal-transaction' || id === 'modal-wallpaper' || id === 'sheet-account' || id === 'modal-settings' || id === 'modal-budget-analytics') {
     setTimeout(forceUnlockIfIdle, 0);
   }
 }
@@ -1518,7 +1529,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319392-share');
+    var cache = await caches.open('fino-v319402-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3051,6 +3062,13 @@ function openBudgetAnalytics(budgetId) {
     }).join('');
   }
 
+  // Hide home so only wallpaper shows through glass
+  try {
+    var home = document.getElementById('screen-home');
+    var tx = document.getElementById('screen-transactions');
+    if (home) home.classList.add('hidden');
+    if (tx) tx.classList.add('hidden');
+  } catch (e) {}
   openModal('modal-budget-analytics');
   try {
     requestAnimationFrame(function() {
@@ -3902,6 +3920,10 @@ function applyAutoSaveTxToggle() {
 
 function openSettings() {
   try {
+    var r = document.getElementById('opacity-range');
+    if (r) r.value = String(Math.round((Number(state.cardOpacity) || 0.55) * 100));
+  } catch (e) {}
+  try {
     try { renderBlockOrderList(); } catch (e) { console.warn('block order', e); }
     try { renderAccountsOrderList(); } catch (e) { console.warn('acc order', e); }
     try { applyBudgetCols(); } catch (e) {}
@@ -3976,13 +3998,9 @@ window.handleSettingsClick = handleSettingsClick;
 document.addEventListener('input', function(e) {
   if (e.target && e.target.id === 'opacity-range') {
     const pct = parseInt(e.target.value, 10);
-    state.cardOpacity = (Number.isFinite(pct) ? pct : 92) / 100;
+    state.cardOpacity = (Number.isFinite(pct) ? pct : Math.round(state.cardOpacity * 100)) / 100;
     applyCardOpacity();
-  }
-});
-document.addEventListener('change', function(e) {
-  if (e.target && e.target.id === 'opacity-range') {
-    saveData();
+    try { saveData(); } catch (e2) {}
   }
 });
 
@@ -4334,11 +4352,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (opacityRange) {
     opacityRange.addEventListener('input', function(e) {
       const pct = parseInt(e.target.value, 10);
-      state.cardOpacity = (Number.isFinite(pct) ? pct : 92) / 100;
+      state.cardOpacity = (Number.isFinite(pct) ? pct : Math.round(state.cardOpacity * 100)) / 100;
       applyCardOpacity();
-    });
-    opacityRange.addEventListener('change', function() {
-      saveData();
+      try { saveData(); } catch (e2) {}
     });
   }
   document.getElementById('btn-wallpaper')?.addEventListener('click', () => {
