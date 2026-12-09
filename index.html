@@ -1135,6 +1135,91 @@
     html.dark #modal-manage-budgets .card-surface .text-emerald-500 { color: #34d399 !important; }
     html.dark #modal-manage-budgets .text-rose-400,
     html.dark #modal-manage-budgets .card-surface .text-rose-400 { color: #fb7185 !important; }
+
+    /* All operations: liquid glass + same text rules as analytics */
+    #screen-transactions {
+      background: transparent !important;
+    }
+    #screen-transactions .card-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    }
+    body.cards-solid #screen-transactions .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html.dark #screen-transactions .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    body:not(.has-wallpaper) #screen-transactions .card-surface,
+    body:not(.has-wallpaper) #screen-transactions .card-surface .text-main,
+    body:not(.has-wallpaper) #screen-transactions .card-surface p,
+    body:not(.has-wallpaper) #screen-transactions .text-main {
+      color: var(--text) !important;
+    }
+    body:not(.has-wallpaper) #screen-transactions .text-muted,
+    body:not(.has-wallpaper) #screen-transactions .card-surface .text-muted {
+      color: var(--text-muted) !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface p,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .tx-filter:not(.bg-primary-600) {
+      color: #f8fafc !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .text-muted,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface,
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface .text-main,
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface p,
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.has-wallpaper #screen-transactions .text-main,
+    body.light-wallpaper.has-wallpaper #screen-transactions .tx-filter:not(.bg-primary-600) {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.has-wallpaper #screen-transactions .text-muted,
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface,
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface .text-main,
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface p,
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-glass #screen-transactions .text-main,
+    html:not(.dark) body.cards-glass #screen-transactions .tx-filter:not(.bg-primary-600) {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-glass #screen-transactions .text-muted,
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface,
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface .text-main,
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface p,
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-solid #screen-transactions .text-main,
+    html:not(.dark) body.cards-solid #screen-transactions .tx-filter:not(.bg-primary-600) {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-solid #screen-transactions .text-muted,
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    #screen-transactions .text-emerald-400,
+    #screen-transactions .card-surface .text-emerald-400 { color: #059669 !important; }
+    #screen-transactions .text-rose-400,
+    #screen-transactions .card-surface .text-rose-400 { color: #e11d48 !important; }
+    html.dark #screen-transactions .text-emerald-400,
+    html.dark #screen-transactions .card-surface .text-emerald-400 { color: #34d399 !important; }
+    html.dark #screen-transactions .text-rose-400,
+    html.dark #screen-transactions .card-surface .text-rose-400 { color: #fb7185 !important; }
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1283,7 +1368,7 @@
     </div>
 
     <!-- ==================== TRANSACTIONS SCREEN ==================== -->
-    <div id="screen-transactions" class="hidden flex flex-col min-h-screen">
+    <div id="screen-transactions" class="hidden flex flex-col min-h-screen" style="background:transparent;">
       <header id="tx-header" class="sticky top-0 z-30 px-4 pt-3 pb-2" style="background:transparent;border:none;">
         <div class="flex items-center gap-3">
           <button id="btn-back-home" class="p-2 -ml-2 rounded-xl transition" aria-label="Назад">
@@ -1297,9 +1382,9 @@
       <main class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 pb-28">
         <div class="flex gap-2 mb-4 flex-wrap">
           <button data-filter="all" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium bg-primary-600 text-white">Все</button>
-          <button data-filter="income" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-main">Доходы</button>
-          <button data-filter="expense" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-main">Расходы</button>
-          <button data-filter="transfer" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-main">Переводы</button>
+          <button data-filter="income" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium card-surface border text-main">Доходы</button>
+          <button data-filter="expense" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium card-surface border text-main">Расходы</button>
+          <button data-filter="transfer" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium card-surface border text-main">Переводы</button>
         </div>
         <div id="all-transactions-list" class="space-y-2"></div>
       </main>
@@ -1654,7 +1739,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.49.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.51.2</p>
         </div>
       </div>
     </div>
@@ -1778,9 +1863,9 @@
     <div id="modal-manage-budgets" class="fixed inset-0 z-[115] hidden">
       <div class="absolute inset-0 bg-black/15 fade-in" data-close="modal-manage-budgets"></div>
       <div id="mb-sheet" class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto rounded-t-3xl flex flex-col slide-up safe-bottom" style="background:transparent;height:92vh;max-height:92vh;">
-        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
-        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-6">
-          <div class="flex items-start justify-between gap-3 mb-3">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-2 shrink-0"></div>
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 pt-2">
+          <div class="flex items-start justify-between gap-3 mb-3 mt-1">
             <div class="card-surface border rounded-2xl px-4 py-2.5 inline-block min-w-0">
               <h3 class="text-lg font-bold m-0">Бюджеты</h3>
               <p class="text-[10px] text-muted mt-0.5 m-0">Меняйте порядок стрелками ↑ ↓</p>

@@ -1556,7 +1556,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319492-share');
+    var cache = await caches.open('fino-v319512-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2675,8 +2675,9 @@ function renderManageBudgets() {
         '<button type="button" data-move-budget="' + i + '" data-move-dir="1" class="w-7 h-7 rounded-lg card-surface border text-xs' + (i === state.budgets.length - 1 ? ' opacity-30 pointer-events-none' : '') + '">↓</button>' +
       '</div>' +
       '<span class="text-xl">' + (cat.emoji || '📦') + '</span>' +
-      '<div class="flex-1 min-w-0">' +
-        '<p class="font-medium text-sm text-main">' + (cat.name || '?') + ' <span class="text-[10px] font-normal ' + (b.kind === 'income' ? 'text-emerald-500' : 'text-rose-400') + '">' + (b.kind === 'income' ? 'доход' : 'расход') + '</span></p>' +
+      '<div class="flex-1 min-w-0 overflow-hidden">' +
+        '<p class="font-medium text-sm text-main truncate">' + (cat.name || '?') + '</p>' +
+        '<p class="text-[10px] font-normal leading-none mt-0.5 ' + (b.kind === 'income' ? 'text-emerald-500' : 'text-rose-400') + '">' + (b.kind === 'income' ? 'доход' : 'расход') + '</p>' +
         '<p class="text-[10px] text-muted">' + formatMoneyPlain(spent) + ' / ' + formatMoneyPlain(b.limit) + ' · ' + pct + '% · ' + (b.showOnHome ? 'на главной' : 'скрыт') +
         (b.autoCarry && b.period !== 'year' ? (' · перенос ' + ((Number(b.carryBalance)||0) >= 0 ? '+' : '') + formatMoneyPlain(Number(b.carryBalance)||0)) : '') +
         '</p>' +
@@ -4478,6 +4479,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btn-all-transactions')?.addEventListener('click', () => {
+    try { var h=document.getElementById('screen-home'); if(h) h.classList.add('hidden'); } catch(e2){}
     state.txFilter = 'all';
     document.querySelectorAll('.tx-filter').forEach(b => {
       b.className = 'tx-filter px-3 py-1.5 rounded-lg text-xs font-medium input-surface text-muted';
