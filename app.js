@@ -751,6 +751,14 @@ function closeModal(id) {
       if (home) home.classList.remove('hidden');
       if (tx) tx.classList.add('hidden');
       if (an) an.classList.add('hidden');
+      if (state._reopenBudgetsList) {
+        var mb = document.getElementById('modal-manage-budgets');
+        if (mb) {
+          mb.classList.remove('hidden');
+          mb.style.pointerEvents = 'auto';
+        }
+        state._reopenBudgetsList = false;
+      }
     } catch (e) {}
   }
   forceUnlockIfIdle();
@@ -1188,6 +1196,7 @@ function saveTransaction() {
 }
 
 function openAddAccount() {
+  // exposed
   document.getElementById('input-account-name').value = '';
   document.getElementById('input-account-balance').value = '';
   state.selectedIcon = '💵';
@@ -1536,7 +1545,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319442-share');
+    var cache = await caches.open('fino-v319462-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2003,7 +2012,7 @@ function renderManageCategories() {
          '</div>')
       : '';
     return (
-      '<div class="input-surface rounded-2xl px-3 py-3 flex items-center gap-2">' +
+      '<div class="card-surface border rounded-2xl px-3 py-3 flex items-center gap-2">' +
         moves +
         '<span class="text-xl">' + (c.emoji || '📦') + '</span>' +
         '<div class="flex-1 min-w-0">' +
@@ -3069,12 +3078,18 @@ function openBudgetAnalytics(budgetId) {
     }).join('');
   }
 
-  // Hide home so only wallpaper shows through glass
+  // Hide home and budgets list so only wallpaper shows through glass
   try {
     var home = document.getElementById('screen-home');
     var tx = document.getElementById('screen-transactions');
+    var mb = document.getElementById('modal-manage-budgets');
     if (home) home.classList.add('hidden');
     if (tx) tx.classList.add('hidden');
+    if (mb && !mb.classList.contains('hidden')) {
+      state._reopenBudgetsList = true;
+      mb.classList.add('hidden');
+      mb.style.pointerEvents = 'none';
+    }
   } catch (e) {}
   openModal('modal-budget-analytics');
   try { applyCardOpacity(); } catch (e) {}
@@ -4393,6 +4408,11 @@ document.addEventListener('DOMContentLoaded', () => {
     renderManageAccounts();
     openModal('modal-manage-accounts');
   });
+  document.getElementById('btn-add-account')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    try { openAddAccount(); } catch (err) { console.error(err); }
+  });
   document.getElementById('btn-add-account-from-manage')?.addEventListener('click', () => {
     closeModal('modal-manage-accounts');
     openAddAccount();
@@ -4525,6 +4545,7 @@ document.addEventListener('visibilitychange', function() {
 });
 
 window.openBudgetAnalytics = openBudgetAnalytics;
+window.openAddAccount = openAddAccount;
 window.openCreateDebt = openCreateDebt;
 window.openRepayDebt = openRepayDebt;
 window.selectCategory = selectCategory;
