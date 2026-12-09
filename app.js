@@ -766,6 +766,8 @@ function closeModal(id) {
           mb.classList.remove('hidden');
           mb.style.pointerEvents = 'auto';
         }
+        // keep home hidden while list is open
+        if (home) home.classList.add('hidden');
         state._reopenBudgetsList = false;
       }
     } catch (e) {}
@@ -1554,7 +1556,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319472-share');
+    var cache = await caches.open('fino-v319492-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2016,8 +2018,8 @@ function renderManageCategories() {
     const subs = (c.subcategories || []).map(s => s.name).join(', ');
     const moves = mode === 'manual'
       ? ('<div class="flex flex-col gap-0.5 shrink-0">' +
-         '<button type="button" data-move-cat="' + i + '" data-move-dir="-1" class="w-7 h-7 rounded-lg input-surface border text-xs' + (i === 0 ? ' opacity-30 pointer-events-none' : '') + '">↑</button>' +
-         '<button type="button" data-move-cat="' + i + '" data-move-dir="1" class="w-7 h-7 rounded-lg input-surface border text-xs' + (i === cats.length - 1 ? ' opacity-30 pointer-events-none' : '') + '">↓</button>' +
+         '<button type="button" data-move-cat="' + i + '" data-move-dir="-1" class="w-7 h-7 rounded-lg card-surface border text-xs' + (i === 0 ? ' opacity-30 pointer-events-none' : '') + '">↑</button>' +
+         '<button type="button" data-move-cat="' + i + '" data-move-dir="1" class="w-7 h-7 rounded-lg card-surface border text-xs' + (i === cats.length - 1 ? ' opacity-30 pointer-events-none' : '') + '">↓</button>' +
          '</div>')
       : '';
     return (
@@ -2028,7 +2030,7 @@ function renderManageCategories() {
           '<p class="font-medium text-sm text-main">' + (c.name || '') + '</p>' +
           (subs ? '<p class="text-[10px] text-muted truncate">' + subs + '</p>' : '') +
         '</div>' +
-        '<button type="button" data-edit-cat="' + c.id + '" data-edit-cat-type="' + tab + '" class="px-3 py-1.5 text-xs input-surface border rounded-lg shrink-0">Изменить</button>' +
+        '<button type="button" data-edit-cat="' + c.id + '" data-edit-cat-type="' + tab + '" class="px-3 py-1.5 text-xs card-surface border rounded-lg shrink-0">Изменить</button>' +
       '</div>'
     );
   }).join('');
@@ -2667,10 +2669,10 @@ function renderManageBudgets() {
     const spent = getBudgetSpent(b.categoryId, b.period === 'year' ? 'year' : 'month', b.kind === 'income' ? 'income' : 'expense');
     const pct = b.limit > 0 ? Math.min(100, Math.round(spent / b.limit * 100)) : 0;
     const color = (typeof budgetProgressColor === 'function' ? budgetProgressColor(pct) : '#22c55e');
-    return '<div class="input-surface rounded-2xl px-3 py-3 flex items-center gap-2">' +
+    return '<div class="card-surface border rounded-2xl px-3 py-3 flex items-center gap-2">' +
       '<div class="flex flex-col gap-0.5 shrink-0">' +
-        '<button type="button" data-move-budget="' + i + '" data-move-dir="-1" class="w-7 h-7 rounded-lg input-surface border text-xs' + (i === 0 ? ' opacity-30 pointer-events-none' : '') + '">↑</button>' +
-        '<button type="button" data-move-budget="' + i + '" data-move-dir="1" class="w-7 h-7 rounded-lg input-surface border text-xs' + (i === state.budgets.length - 1 ? ' opacity-30 pointer-events-none' : '') + '">↓</button>' +
+        '<button type="button" data-move-budget="' + i + '" data-move-dir="-1" class="w-7 h-7 rounded-lg card-surface border text-xs' + (i === 0 ? ' opacity-30 pointer-events-none' : '') + '">↑</button>' +
+        '<button type="button" data-move-budget="' + i + '" data-move-dir="1" class="w-7 h-7 rounded-lg card-surface border text-xs' + (i === state.budgets.length - 1 ? ' opacity-30 pointer-events-none' : '') + '">↓</button>' +
       '</div>' +
       '<span class="text-xl">' + (cat.emoji || '📦') + '</span>' +
       '<div class="flex-1 min-w-0">' +
@@ -2681,7 +2683,7 @@ function renderManageBudgets() {
       '</div>' +
       '<div class="flex flex-col gap-1.5 shrink-0">' +
         '<button type="button" data-budget-stats="' + b.id + '" class="px-3 py-1.5 text-xs rounded-lg shrink-0 font-medium text-primary-600 border border-primary-500/40 bg-primary-500/10">Статистика</button>' +
-        '<button type="button" data-edit-budget="' + b.id + '" class="px-3 py-1.5 text-xs input-surface border rounded-lg shrink-0">Изменить</button>' +
+        '<button type="button" data-edit-budget="' + b.id + '" class="px-3 py-1.5 text-xs card-surface border rounded-lg shrink-0">Изменить</button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -2827,6 +2829,7 @@ function saveBudget() {
   closeModal('modal-budget');
   renderManageBudgets();
   renderHomeBudgets();
+  try { var h=document.getElementById('screen-home'); if(h) h.classList.add('hidden'); } catch(e2){}
   openModal('modal-manage-budgets');
 }
 
@@ -4499,12 +4502,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-manage-budgets')?.addEventListener('click', () => {
     renderManageBudgets();
+    try { var h=document.getElementById('screen-home'); if(h) h.classList.add('hidden'); } catch(e2){}
     openModal('modal-manage-budgets');
   });
 
   document.querySelectorAll('.btn-all-budgets').forEach(function(btn) {
     btn.addEventListener('click', function() {
       renderManageBudgets();
+      try { var h=document.getElementById('screen-home'); if(h) h.classList.add('hidden'); } catch(e2){}
       openModal('modal-manage-budgets');
     });
   });
