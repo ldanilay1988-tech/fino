@@ -1518,7 +1518,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319382-share');
+    var cache = await caches.open('fino-v319392-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3058,6 +3058,7 @@ function openBudgetAnalytics(budgetId) {
         fitBudgetAnalyticsCards();
         const list = document.getElementById('ba-months-list');
         if (list) fitAllLines(list);
+        setTimeout(fitBudgetAnalyticsCards, 80);
       });
     });
   } catch (e) {}
@@ -3764,47 +3765,36 @@ function fitTextElement(el) {
 function fitBudgetAnalyticsCards() {
   const modal = document.getElementById('modal-budget-analytics');
   if (!modal || modal.classList.contains('hidden')) return;
-  const amountIds = ['ba-current', 'ba-avg', 'ba-ok'];
-  const labelSel = '#modal-budget-analytics .input-surface p.text-xs, #modal-budget-analytics #ba-current-pct, #modal-budget-analytics #ba-ok-pct';
-  const amounts = amountIds.map(function(id) { return document.getElementById(id); }).filter(Boolean);
-  amounts.forEach(function(el) {
+  function shrinkEl(el, minRatio, absMin) {
+    if (!el) return;
     el.style.whiteSpace = 'nowrap';
     el.style.overflow = 'hidden';
+    el.style.textOverflow = 'clip';
     el.style.minWidth = '0';
+    el.style.maxWidth = '100%';
     el.style.width = '100%';
+    el.style.display = 'block';
     el.style.fontSize = '';
-  });
-  // fit each amount independently so one long number does not crush others too early
-  amounts.forEach(function(el) {
-    const base = parseFloat(window.getComputedStyle(el).fontSize) || 14;
+    void el.offsetWidth;
+    const base = parseFloat(window.getComputedStyle(el).fontSize) || 12;
     let size = base;
-    const min = Math.max(9, base * 0.5);
+    const min = Math.max(absMin || 7, base * (minRatio || 0.4));
     el.style.fontSize = size + 'px';
     let guard = 0;
-    while (el.scrollWidth > el.clientWidth + 0.5 && size > min && guard < 40) {
+    while (el.scrollWidth > el.clientWidth + 1 && size > min && guard < 50) {
       size -= 0.5;
       el.style.fontSize = size + 'px';
       guard++;
     }
+  }
+  ['ba-current', 'ba-avg', 'ba-ok'].forEach(function(id) {
+    shrinkEl(document.getElementById(id), 0.4, 8);
   });
-  // labels / secondary text
   try {
-    modal.querySelectorAll('.input-surface p.text-xs, #ba-current-pct, #ba-ok-pct').forEach(function(el) {
-      el.style.whiteSpace = 'nowrap';
-      el.style.overflow = 'hidden';
-      el.style.minWidth = '0';
-      el.style.width = '100%';
-      el.style.fontSize = '';
-      const base = parseFloat(window.getComputedStyle(el).fontSize) || 12;
-      let size = base;
-      const min = Math.max(8, base * 0.55);
-      el.style.fontSize = size + 'px';
-      let guard = 0;
-      while (el.scrollWidth > el.clientWidth + 0.5 && size > min && guard < 30) {
-        size -= 0.5;
-        el.style.fontSize = size + 'px';
-        guard++;
-      }
+    modal.querySelectorAll('.card-surface p, #ba-current-pct, #ba-ok-pct, #ba-subtitle, #ba-carry').forEach(function(el) {
+      // skip amount elements already fitted
+      if (el.id === 'ba-current' || el.id === 'ba-avg' || el.id === 'ba-ok') return;
+      shrinkEl(el, 0.35, 6);
     });
   } catch (e) {}
 }

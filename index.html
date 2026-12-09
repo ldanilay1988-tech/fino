@@ -922,6 +922,88 @@
       margin: 0 !important;
       pointer-events: none;
     }
+
+    /* Budget analytics: liquid glass + wallpaper text rules (same as analytics) */
+    #modal-budget-analytics .card-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    }
+    body.cards-solid #modal-budget-analytics .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08) !important;
+    }
+    html.dark #modal-budget-analytics .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface,
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface .text-main,
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface p,
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface div,
+    body:not(.has-wallpaper) #modal-budget-analytics .text-main {
+      color: var(--text) !important;
+    }
+    body:not(.has-wallpaper) #modal-budget-analytics .text-muted,
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface .text-muted {
+      color: var(--text-muted) !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface p,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface div,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .text-main {
+      color: #f8fafc !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .text-muted,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface .text-main,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface p,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface div,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .text-main {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .text-muted,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    #modal-budget-analytics .text-emerald-400,
+    #modal-budget-analytics .text-emerald-500,
+    #modal-budget-analytics .card-surface .text-emerald-400,
+    #modal-budget-analytics .card-surface .text-emerald-500 {
+      color: #059669 !important;
+    }
+    #modal-budget-analytics .text-rose-400,
+    #modal-budget-analytics .text-rose-500,
+    #modal-budget-analytics .card-surface .text-rose-400,
+    #modal-budget-analytics .card-surface .text-rose-500 {
+      color: #e11d48 !important;
+    }
+    html.dark #modal-budget-analytics .text-emerald-400,
+    html.dark #modal-budget-analytics .text-emerald-500,
+    html.dark #modal-budget-analytics .card-surface .text-emerald-400,
+    html.dark #modal-budget-analytics .card-surface .text-emerald-500 {
+      color: #34d399 !important;
+    }
+    html.dark #modal-budget-analytics .text-rose-400,
+    html.dark #modal-budget-analytics .text-rose-500,
+    html.dark #modal-budget-analytics .card-surface .text-rose-400,
+    html.dark #modal-budget-analytics .card-surface .text-rose-500 {
+      color: #fb7185 !important;
+    }
+    #modal-budget-analytics button[data-close] {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1441,7 +1523,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.38.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.39.2</p>
         </div>
       </div>
     </div>
@@ -1754,8 +1836,8 @@
   
     <!-- BUDGET ANALYTICS -->
     <div id="modal-budget-analytics" class="fixed inset-0 z-[120] hidden">
-      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-budget-analytics"></div>
-      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[92vh] flex flex-col slide-up safe-bottom">
+      <div class="absolute inset-0 bg-black/15 fade-in" data-close="modal-budget-analytics"></div>
+      <div id="ba-sheet" class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto rounded-t-3xl max-h-[92vh] flex flex-col slide-up safe-bottom" style="background:transparent;">
         <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
         <div class="px-5 pt-2 pb-3 flex items-start justify-between gap-3 shrink-0">
           <div class="min-w-0 flex-1 card-surface border rounded-2xl px-4 py-3">
@@ -1763,21 +1845,21 @@
             <p id="ba-subtitle" class="text-xs text-muted mt-1 leading-snug">На месяц</p>
             <p id="ba-carry" class="text-xs text-muted mt-0.5 hidden"></p>
           </div>
-          <button type="button" data-close="modal-budget-analytics" class="p-2 rounded-xl input-surface shrink-0">✕</button>
+          <button type="button" data-close="modal-budget-analytics" class="p-2 rounded-xl card-surface border shrink-0">✕</button>
         </div>
         <div class="px-5 pb-3 grid grid-cols-3 gap-2 shrink-0">
           <div class="card-surface border rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
-            <p class="text-xs text-muted mb-0.5 fit-line w-full">Этот период</p>
+            <p class="text-[10px] text-muted mb-0.5 fit-line w-full">Этот период</p>
             <p id="ba-current" class="text-sm font-bold text-main tabular-nums fit-line leading-tight w-full">0 ₽</p>
             <p id="ba-current-pct" class="text-xs mt-0.5 text-muted fit-line w-full">0%</p>
           </div>
           <div class="card-surface border rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
-            <p class="text-xs text-muted mb-0.5 fit-line w-full">Среднее</p>
+            <p class="text-[10px] text-muted mb-0.5 fit-line w-full">Среднее</p>
             <p id="ba-avg" class="text-sm font-bold text-main tabular-nums fit-line leading-tight w-full">0 ₽</p>
-            <p class="text-xs mt-0.5 text-muted fit-line w-full">за период</p>
+            <p class="text-[10px] mt-0.5 text-muted fit-line w-full">за период</p>
           </div>
           <div class="card-surface border rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
-            <p class="text-xs text-muted mb-0.5 fit-line w-full">В лимите</p>
+            <p class="text-[10px] text-muted mb-0.5 fit-line w-full">В лимите</p>
             <p id="ba-ok" class="text-sm font-bold text-emerald-500 tabular-nums fit-line leading-tight w-full">0 из 0</p>
             <p id="ba-ok-pct" class="text-xs mt-0.5 text-muted fit-line w-full">0%</p>
           </div>
