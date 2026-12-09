@@ -742,6 +742,15 @@ function closeModal(id) {
     el.style.pointerEvents = 'none';
   }
   if (id === 'modal-transaction') state.editingTxId = null;
+  if (id === 'modal-manage-budgets') {
+    try {
+      var ba = document.getElementById('modal-budget-analytics');
+      if (!ba || ba.classList.contains('hidden')) {
+        var home = document.getElementById('screen-home');
+        if (home) home.classList.remove('hidden');
+      }
+    } catch (e) {}
+  }
   // Restore home after budget analytics
   if (id === 'modal-budget-analytics') {
     try {
@@ -1545,7 +1554,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319462-share');
+    var cache = await caches.open('fino-v319472-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -4001,7 +4010,7 @@ function handleSettingsClick(e) {
       applyAutoSaveTxToggle();
       return;
     }
-    if (id === 'btn-manage-budgets') { try { renderManageBudgets(); } catch(e){ console.error(e); } openModal('modal-manage-budgets'); return; }
+    if (id === 'btn-manage-budgets') { try { renderManageBudgets(); } catch(e){ console.error(e); } try { var h=document.getElementById('screen-home'); if(h) h.classList.add('hidden'); } catch(e2){} openModal('modal-manage-budgets'); return; }
     if (id === 'btn-export-json') { exportJSON(); return; }
     if (id === 'btn-share-telegram') { shareToTelegram(); return; }
     if (id === 'btn-import-json') { triggerImportFile(); return; }
