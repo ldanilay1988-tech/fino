@@ -1518,7 +1518,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319362-share');
+    var cache = await caches.open('fino-v319372-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2874,10 +2874,17 @@ function openBudgetAnalytics(budgetId) {
   if (nameEl) nameEl.textContent = cat.name || 'Бюджет';
   if (subEl) {
     var subTxt = ((b.kind === 'income' ? 'Доход' : 'Расход') + ' · ' + (period === 'year' ? 'на год' : 'на месяц')) + ' · ' + formatMoneyPlain(limit);
-    if (period === 'month' && b.autoCarry && Math.abs(effective - limit) > 0.001) {
-      subTxt += ' (с переносом: ' + formatMoneyPlain(effective) + ')';
-    }
     subEl.textContent = subTxt;
+    var carryEl = document.getElementById('ba-carry');
+    if (carryEl) {
+      if (period === 'month' && b.autoCarry && Math.abs(effective - limit) > 0.001) {
+        carryEl.textContent = 'с переносом: ' + formatMoneyPlain(effective);
+        carryEl.classList.remove('hidden');
+      } else {
+        carryEl.textContent = '';
+        carryEl.classList.add('hidden');
+      }
+    }
   }
 
   state._baBudgetId = budgetId;
