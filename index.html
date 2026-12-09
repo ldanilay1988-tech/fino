@@ -1004,6 +1004,59 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
+
+    /* Light theme: same glass/solid text switch as home accounts */
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface,
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface .text-main,
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface p,
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface div,
+    html:not(.dark) body.cards-glass #screen-analytics .text-main,
+    html:not(.dark) body.cards-glass #an-period-chips button.an-period:not(.bg-primary-600) {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-glass #screen-analytics .text-muted,
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface,
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface .text-main,
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface p,
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface div,
+    html:not(.dark) body.cards-solid #screen-analytics .text-main,
+    html:not(.dark) body.cards-solid #an-period-chips button.an-period:not(.bg-primary-600) {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-solid #screen-analytics .text-muted,
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    /* Budget analytics: same light-theme glass/solid switch */
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface .text-main,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface p,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface div,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .text-main {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-glass #modal-budget-analytics .text-muted,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface .text-main,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface p,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface div,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .text-main {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-solid #modal-budget-analytics .text-muted,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1523,7 +1576,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.43.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.44.2</p>
         </div>
       </div>
     </div>
