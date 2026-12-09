@@ -1281,6 +1281,54 @@
     html.dark #screen-transactions .card-surface .text-emerald-400 { color: #34d399 !important; }
     html.dark #screen-transactions .text-rose-400,
     html.dark #screen-transactions .card-surface .text-rose-400 { color: #fb7185 !important; }
+
+    /* Custom period date inputs: same text rules as analytics */
+    #screen-analytics #an-date-from,
+    #screen-analytics #an-date-to {
+      color: var(--text) !important;
+      -webkit-text-fill-color: var(--text);
+      color-scheme: light;
+    }
+    body.cards-solid #screen-analytics #an-date-from,
+    body.cards-solid #screen-analytics #an-date-to {
+      color: #0a0a0a !important;
+      -webkit-text-fill-color: #0a0a0a;
+      color-scheme: light;
+    }
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-analytics #an-date-from,
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-analytics #an-date-to {
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc;
+      color-scheme: dark;
+    }
+    body.cards-glass.light-wallpaper #screen-analytics #an-date-from,
+    body.cards-glass.light-wallpaper #screen-analytics #an-date-to {
+      color: #0a0a0a !important;
+      -webkit-text-fill-color: #0a0a0a;
+      color-scheme: light;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics #an-date-from,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics #an-date-to {
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc;
+      color-scheme: dark;
+    }
+    body.light-wallpaper.has-wallpaper #screen-analytics #an-date-from,
+    body.light-wallpaper.has-wallpaper #screen-analytics #an-date-to {
+      color: #0a0a0a !important;
+      -webkit-text-fill-color: #0a0a0a;
+      color-scheme: light;
+    }
+    html:not(.dark) body.cards-glass #screen-analytics #an-date-from,
+    html:not(.dark) body.cards-glass #screen-analytics #an-date-to {
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc;
+    }
+    html:not(.dark) body.cards-solid #screen-analytics #an-date-from,
+    html:not(.dark) body.cards-solid #screen-analytics #an-date-to {
+      color: #0a0a0a !important;
+      -webkit-text-fill-color: #0a0a0a;
+    }
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1800,7 +1848,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.53.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.54.2</p>
         </div>
       </div>
     </div>
@@ -1954,11 +2002,11 @@
             <div class="grid grid-cols-2 gap-2 mb-2">
               <div>
                 <label class="text-[10px] text-muted">С</label>
-                <input type="date" id="an-date-from" class="w-full input-surface rounded-lg px-2 py-2 text-sm text-main">
+                <input type="date" id="an-date-from" class="w-full card-surface border rounded-lg px-2 py-2 text-sm text-main">
               </div>
               <div>
                 <label class="text-[10px] text-muted">По</label>
-                <input type="date" id="an-date-to" class="w-full input-surface rounded-lg px-2 py-2 text-sm text-main">
+                <input type="date" id="an-date-to" class="w-full card-surface border rounded-lg px-2 py-2 text-sm text-main">
               </div>
             </div>
             <button type="button" id="btn-apply-custom-period" class="w-full py-2 rounded-lg bg-primary-600 text-white text-sm font-medium">Применить</button>
