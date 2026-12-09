@@ -1556,7 +1556,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319522-share');
+    var cache = await caches.open('fino-v319532-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2683,7 +2683,7 @@ function renderManageBudgets() {
         '</p>' +
       '</div>' +
       '<div class="flex flex-col gap-1.5 shrink-0">' +
-        '<button type="button" data-budget-stats="' + b.id + '" class="px-3 py-1.5 text-xs rounded-lg shrink-0 font-medium text-primary-600 border border-primary-500/40 bg-primary-500/10">Статистика</button>' +
+        '<button type="button" data-budget-stats="' + b.id + '" class="px-3 py-1.5 text-xs card-surface border rounded-lg shrink-0 font-medium text-main">Статистика</button>' +
         '<button type="button" data-edit-budget="' + b.id + '" class="px-3 py-1.5 text-xs card-surface border rounded-lg shrink-0">Изменить</button>' +
       '</div>' +
     '</div>';
