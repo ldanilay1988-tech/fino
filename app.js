@@ -1215,6 +1215,10 @@ function saveTransaction() {
   }
   hardUnlockBody();
   try {
+    document.documentElement.classList.remove('sheet-open');
+    document.body.classList.remove('sheet-open');
+  } catch (e) {}
+  try {
     renderAll();
     const txScreen = document.getElementById('screen-transactions');
     if (txScreen && !txScreen.classList.contains('hidden')) renderAllTransactions();
@@ -1574,7 +1578,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319592-share');
+    var cache = await caches.open('fino-v319602-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3933,6 +3937,10 @@ function fitAllLines(root) {
 
 function renderAll() {
   try { recalculateBalances(); } catch (e) {}
+  try {
+    document.documentElement.classList.remove('sheet-open');
+    document.body.classList.remove('sheet-open');
+  } catch (e) {}
   try { applyGreeting(); } catch (e) {}
   renderSummaries();
   renderHomeBudgets();
