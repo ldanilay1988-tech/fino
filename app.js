@@ -1658,7 +1658,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319692-share');
+    var cache = await caches.open('fino-v319702-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3608,12 +3608,18 @@ function openYearTotalsStats() {
   if (list) list.scrollTop = 0;
 }
 
-function openCategoryYearStats(catId, kind) {
+function openCategoryYearStats(catId, kind, compare) {
   try { closeModal('modal-an-cat-pick'); } catch (e) {}
   kind = kind === 'income' ? 'income' : 'expense';
   var cat = getCategory(catId) || { name: 'Категория', emoji: '📦' };
   var year = new Date().getFullYear();
+  var prevYear = year - 1;
   var nowM = new Date().getMonth();
+  state._cysCatId = catId;
+  state._cysKind = kind;
+  var cmpCb = document.getElementById('cys-compare');
+  if (cmpCb && compare === undefined) compare = cmpCb.checked;
+  else if (cmpCb) cmpCb.checked = !!compare;
   var emojiEl = document.getElementById('cys-emoji');
   var nameEl = document.getElementById('cys-name');
   var subEl = document.getElementById('cys-sub');
@@ -3652,12 +3658,21 @@ function openCategoryYearStats(catId, kind) {
       var pct = Math.round(r.spent / maxForBar * 100);
       var name = (typeof MONTH_NAMES_RU !== 'undefined' ? MONTH_NAMES_RU[r.m] : ('М ' + (r.m + 1))) + ' ' + year;
       var opacity = r.isFuture && r.spent === 0 ? 'opacity-50' : '';
+      var prevSpent = 0;
+      if (compare) {
+        try { prevSpent = getSpentForMonth(catId, prevYear, r.m, kind) || 0; } catch (e) { prevSpent = 0; }
+      }
+      var prevLine = compare ? ('<div class="flex items-center justify-between gap-2 mt-1">' +
+        '<span class="text-[11px] text-muted">' + (typeof MONTH_NAMES_RU !== 'undefined' ? MONTH_NAMES_RU[r.m] : '') + ' ' + prevYear + '</span>' +
+        '<span class="text-[11px] tabular-nums text-muted">' + formatMoneyPlain(prevSpent) + '</span>' +
+      '</div>') : '';
       return '<div class="input-surface rounded-xl px-3 py-2.5 ' + opacity + '">' +
         '<div class="flex items-center justify-between gap-2 mb-1.5">' +
           '<span class="text-sm font-semibold text-main">' + name + '</span>' +
           '<span class="text-sm font-bold tabular-nums text-main">' + formatMoneyPlain(r.spent) + '</span>' +
         '</div>' +
-        '<div class="h-1.5 rounded-full bg-black/5 overflow-hidden">' +
+        prevLine +
+        '<div class="h-1.5 rounded-full bg-black/5 overflow-hidden mt-1">' +
           '<div class="h-full rounded-full" style="width:' + pct + '%;background:' + accent + ';"></div>' +
         '</div>' +
       '</div>';
@@ -4513,6 +4528,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // data-close handled by document click delegation
 
   document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+
+  var cysCmp = document.getElementById('cys-compare');
+  if (cysCmp) cysCmp.addEventListener('change', function() {
+    if (state._cysCatId) openCategoryYearStats(state._cysCatId, state._cysKind, this.checked);
+  });
+
 
   // Calculator
   var amt = document.getElementById('input-amount');
