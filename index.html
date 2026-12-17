@@ -1344,6 +1344,23 @@
     /* Total balance widget — text follows same rules as accounts (text-main) */
     #card-total-balance { min-height: 52px; }
     #total-balance-amount { font-variant-numeric: tabular-nums; }
+
+    /* Calculator buttons */
+    .calc-btn {
+      height: 52px;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      background: var(--input-bg, rgba(255,255,255,0.08));
+      color: var(--text);
+      border: none;
+      transition: transform 0.08s, background 0.08s;
+    }
+    .calc-btn:active { transform: scale(0.96); }
+    .calc-fn { background: rgba(56,189,248,0.18); color: #38bdf8; }
+    .calc-eq { background: #38bdf8; color: #fff; font-size: 1.1rem; height: 48px; }
+    html.dark .calc-btn { background: rgba(255,255,255,0.1); }
+    html.dark .calc-fn { background: rgba(56,189,248,0.22); }
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1568,7 +1585,7 @@
           <div class="mb-4">
             <label class="block text-xs text-muted mb-1.5">Сумма</label>
             <div class="relative">
-              <input id="input-amount" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3.5 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-primary-500" />
+              <input id="input-amount" type="text" readonly inputmode="none" autocomplete="off" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3.5 text-2xl font-bold focus:outline-none cursor-pointer" />
               <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-medium">₽</span>
             </div>
           </div>
@@ -1916,7 +1933,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.64.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.65.2</p>
         </div>
       </div>
     </div>
@@ -2453,5 +2470,35 @@
     </div>
 
 <script src="app.js?v=3195"></script>
+
+    <!-- Calculator keypad -->
+    <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">
+      <div class="max-w-lg mx-auto border-t rounded-t-2xl safe-bottom" style="background:var(--card);box-shadow:0 -4px 24px rgba(0,0,0,0.15);">
+        <div class="px-4 pt-2.5 pb-1 flex items-center justify-between">
+          <span id="calc-expression" class="text-xs text-muted truncate flex-1 font-medium"></span>
+          <button type="button" id="calc-done" class="text-sm font-bold px-3 py-1 rounded-lg" style="color:var(--primary,#38bdf8);">Готово</button>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 px-2 pb-3 pt-1">
+          <button type="button" data-calc="7" class="calc-btn">7</button>
+          <button type="button" data-calc="8" class="calc-btn">8</button>
+          <button type="button" data-calc="9" class="calc-btn">9</button>
+          <button type="button" data-calc="back" class="calc-btn calc-fn">⌫</button>
+          <button type="button" data-calc="4" class="calc-btn">4</button>
+          <button type="button" data-calc="5" class="calc-btn">5</button>
+          <button type="button" data-calc="6" class="calc-btn">6</button>
+          <button type="button" data-calc="/" class="calc-btn calc-fn">÷</button>
+          <button type="button" data-calc="1" class="calc-btn">1</button>
+          <button type="button" data-calc="2" class="calc-btn">2</button>
+          <button type="button" data-calc="3" class="calc-btn">3</button>
+          <button type="button" data-calc="*" class="calc-btn calc-fn">×</button>
+          <button type="button" data-calc="0" class="calc-btn">0</button>
+          <button type="button" data-calc="," class="calc-btn">,</button>
+          <button type="button" data-calc="-" class="calc-btn calc-fn">−</button>
+          <button type="button" data-calc="+" class="calc-btn calc-fn">+</button>
+          <button type="button" data-calc="=" class="calc-btn calc-eq" style="grid-column:span 4;">=</button>
+        </div>
+      </div>
+    </div>
+
 </body>
 </html>

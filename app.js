@@ -1,4 +1,65 @@
 
+// ==================== Calculator keypad ====================
+var calcExpr = '';
+
+function openCalcKeypad() {
+  var kp = document.getElementById('calc-keypad');
+  if (!kp) return;
+  var inp = document.getElementById('input-amount');
+  calcExpr = inp ? (inp.value || '') : '';
+  updateCalcDisplay();
+  kp.classList.remove('hidden');
+}
+
+function closeCalcKeypad() {
+  var kp = document.getElementById('calc-keypad');
+  if (kp) kp.classList.add('hidden');
+}
+
+function updateCalcDisplay() {
+  var inp = document.getElementById('input-amount');
+  var expr = document.getElementById('calc-expression');
+  if (inp) inp.value = calcExpr || '';
+  if (expr) expr.textContent = calcExpr || '';
+}
+
+function calcEval() {
+  try {
+    var s = calcExpr.replace(/,/g, '.').replace(/[^0-9.+\-*/]/g, '');
+    if (!s) return;
+    var result = Function('"use strict"; return (' + s + ')')();
+    if (typeof result === 'number' && isFinite(result)) {
+      calcExpr = String(Math.round(result * 100) / 100).replace('.', ',');
+      updateCalcDisplay();
+    }
+  } catch (e) {}
+}
+
+function calcPress(key) {
+  if (key === 'back') {
+    calcExpr = calcExpr.slice(0, -1);
+  } else if (key === '=') {
+    calcEval();
+    return;
+  } else if (key === ',') {
+    // only one comma in current number
+    var parts = calcExpr.split(/[+\-*/]/);
+    var last = parts[parts.length - 1] || '';
+    if (last.indexOf(',') >= 0) return;
+    if (!last) calcExpr += '0';
+    calcExpr += ',';
+  } else if ('+-*/'.indexOf(key) >= 0) {
+    if (!calcExpr) return;
+    var lastCh = calcExpr.slice(-1);
+    if ('+-*/'.indexOf(lastCh) >= 0) calcExpr = calcExpr.slice(0, -1);
+    calcExpr += key;
+  } else {
+    calcExpr += key;
+  }
+  updateCalcDisplay();
+}
+
+
 const CAT_ICONS = [
   // Еда и напитки
   '🍔','🍕','🥗','🍣','🍜','🍞','🥩','🧁','☕','🍺','🍷','🧃','🥛','🛒',
@@ -763,7 +824,7 @@ function closeModal(id) {
     el.classList.add('hidden');
     el.style.pointerEvents = 'none';
   }
-  if (id === 'modal-transaction') state.editingTxId = null;
+  if (id === 'modal-transaction') { state.editingTxId = null; try { closeCalcKeypad(); } catch (e) {} }
   if (id === 'modal-manage-budgets') {
     try {
       var ba = document.getElementById('modal-budget-analytics');
@@ -1583,7 +1644,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319642-share');
+    var cache = await caches.open('fino-v319652-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -4417,6 +4478,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // data-close handled by document click delegation
 
   document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+
+  // Calculator
+  var amt = document.getElementById('input-amount');
+  if (amt) amt.addEventListener('click', function(e) { e.preventDefault(); openCalcKeypad(); });
+  document.getElementById('calc-done')?.addEventListener('click', closeCalcKeypad);
+  document.querySelectorAll('[data-calc]').forEach(function(btn) {
+    btn.addEventListener('click', function() { calcPress(this.getAttribute('data-calc')); });
+  });
+
 
   // Visibility toggles
   ['budgetsExpense','budgetsIncome','accounts','debts','operations'].forEach(function(key) {
