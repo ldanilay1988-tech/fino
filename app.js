@@ -824,7 +824,21 @@ function closeModal(id) {
     el.classList.add('hidden');
     el.style.pointerEvents = 'none';
   }
-  if (id === 'modal-transaction') { state.editingTxId = null; try { closeCalcKeypad(); } catch (e) {} try { hardUnlockBody(); } catch (e) {} }
+  if (id === 'modal-transaction') {
+    state.editingTxId = null;
+    try { closeCalcKeypad(); } catch (e) {}
+    // Force unlock — don't wait for other layers
+    try {
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('sheet-open');
+      document.body.classList.remove('sheet-open');
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.pointerEvents = '';
+    } catch (e) {}
+  }
   if (id === 'modal-manage-budgets') {
     try {
       var ba = document.getElementById('modal-budget-analytics');
@@ -1644,7 +1658,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319662-share');
+    var cache = await caches.open('fino-v319672-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -4199,6 +4213,8 @@ document.addEventListener('click', function(e) {
       } else if (target === 'sheet-account' || target === 'modal-wallpaper' || target === 'modal-transaction') {
         closeModal(target);
         try { closeCalcKeypad(); } catch (e) {}
+        document.documentElement.classList.remove('sheet-open');
+        document.body.classList.remove('sheet-open');
         hardUnlockBody();
       } else {
         closeModal(target);
