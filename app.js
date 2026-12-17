@@ -1578,7 +1578,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319602-share');
+    var cache = await caches.open('fino-v319612-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
