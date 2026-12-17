@@ -1,28 +1,4 @@
 
-// ==================== Click sound ====================
-var _clickAudio = null;
-function playClickSound() {
-  if (!state.clickSound) return;
-  try {
-    if (!_clickAudio) {
-      // Short quiet click via data URI (wav)
-      _clickAudio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAABAQ==');
-      _clickAudio.volume = 0.25;
-    }
-    _clickAudio.currentTime = 0;
-    _clickAudio.play().catch(function(){});
-  } catch (e) {}
-}
-
-function applySoundToggle() {
-  var btn = document.getElementById('toggle-sound');
-  var knob = document.getElementById('toggle-sound-knob');
-  if (!btn || !knob) return;
-  var on = !!state.clickSound;
-  btn.style.background = on ? '#38bdf8' : '#94a3b8';
-  knob.style.left = on ? 'calc(100% - 1.625rem)' : '0.125rem';
-}
-
 
 // ==================== Haptic ====================
 function haptic(ms) {
@@ -204,7 +180,6 @@ let state = {
   wallpaperBlur: 0,
   cardOpacity: 0.55,
   haptic: false,
-  clickSound: false,
   summarySecondary: 'year',
   summaryOrder: 'month_first',
   showTotalBalance: true,
@@ -254,9 +229,7 @@ function loadData() {
       if (data.wallpaperBlur !== undefined) state.wallpaperBlur = data.wallpaperBlur;
       if (data.cardOpacity !== undefined) state.cardOpacity = data.cardOpacity;
       if (data.haptic !== undefined) state.haptic = !!data.haptic;
-      if (data.clickSound !== undefined) state.clickSound = !!data.clickSound;
       try { var hRaw = localStorage.getItem('fino-haptic'); if (hRaw === '1') state.haptic = true; else if (hRaw === '0') state.haptic = false; } catch (e) {}
-      try { var sRaw = localStorage.getItem('fino-click-sound'); if (sRaw === '1') state.clickSound = true; else if (sRaw === '0') state.clickSound = false; } catch (e) {}
       try {
         var opRaw = localStorage.getItem('fino-card-opacity');
         if (opRaw !== null && opRaw !== '') {
@@ -311,8 +284,6 @@ function saveData() {
       wallpaperBlur: state.wallpaperBlur,
       cardOpacity: state.cardOpacity,
       haptic: !!state.haptic,
-    clickSound: !!state.clickSound,
-      clickSound: !!state.clickSound,
       summarySecondary: state.summarySecondary || 'year',
       summaryOrder: state.summaryOrder || 'month_first',
       showTotalBalance: state.showTotalBalance !== false,
@@ -1454,7 +1425,6 @@ function buildBackupObject() {
     wallpaperBlur: state.wallpaperBlur || 0,
     cardOpacity: state.cardOpacity,
     haptic: !!state.haptic,
-    clickSound: !!state.clickSound,
     userName: state.userName || 'друг',
     greeting: state.greeting || 'Фино',
   };
@@ -1536,8 +1506,8 @@ function applyBackupData(data) {
   try { applyCardOpacity(); } catch (e) {}
     try { applySummaryLayout(); } catch (e) {}
   try { applyWallpaper(); syncOpacitySliderLock(); } catch (e) {}
+  try { var r = document.getElementById('opacity-range'); if (r && state.cardOpacity !== undefined) r.value = String(Math.round(state.cardOpacity * 100)); } catch (e) {}
   try { applyHapticToggle(); } catch (e) {}
-  try { applySoundToggle(); } catch (e) {}
   try { applyGreeting(); } catch (e) {}
   try { rollBudgetPeriods(); } catch (e) {}
   renderAll();
@@ -1732,7 +1702,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319792-share');
+    var cache = await caches.open('fino-v319802-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -4222,7 +4192,6 @@ function applyAutoSaveTxToggle() {
 
 function openSettings() {
   try { applyHapticToggle(); } catch (e) {}
-  try { applySoundToggle(); } catch (e) {}
   try {
     var r = document.getElementById('opacity-range');
     if (r) r.value = String(Math.round((Number(state.cardOpacity) || 0.55) * 100));
@@ -4310,7 +4279,7 @@ document.addEventListener('input', function(e) {
 });
 
 document.addEventListener('click', function(e) {
-  if (!e.target.closest('#toggle-haptic, #toggle-sound') && e.target.closest('button, [role="button"], .calc-btn')) { haptic(12); playClickSound(); }
+  if (!e.target.closest('#toggle-haptic') && e.target.closest('button, [role="button"], .calc-btn')) haptic(12);
   // data-close (backdrop or X or cancel)
   const closeEl = e.target.closest('[data-close]');
   if (closeEl && closeEl.getAttribute('data-close')) {
@@ -4608,14 +4577,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-settings')?.addEventListener('click', openSettings);
 
 
-  var soundBtn = document.getElementById('toggle-sound');
-  if (soundBtn) soundBtn.addEventListener('click', function() {
-    state.clickSound = !state.clickSound;
-    applySoundToggle();
-    try { saveData(); } catch (e) {}
-    try { localStorage.setItem('fino-click-sound', state.clickSound ? '1' : '0'); } catch (e) {}
-    if (state.clickSound) playClickSound();
-  });
 
   var hapticBtn = document.getElementById('toggle-haptic');
   if (hapticBtn) hapticBtn.addEventListener('click', function() {
@@ -4624,7 +4585,6 @@ document.addEventListener('DOMContentLoaded', () => {
     try { saveData(); } catch (e) {}
     if (state.haptic) haptic(20);
     try { localStorage.setItem('fino-haptic', state.haptic ? '1' : '0'); } catch (e) {}
-    try { localStorage.setItem('fino-click-sound', state.clickSound ? '1' : '0'); } catch (e) {}
   });
 
 
