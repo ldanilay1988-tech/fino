@@ -101,6 +101,7 @@ let state = {
   cardOpacity: 0.55,
   summarySecondary: 'year',
   summaryOrder: 'month_first',
+  showTotalBalance: true,
   userName: 'друг',
   greeting: 'Фино',
   summaryExpanded: false,
@@ -154,6 +155,7 @@ function loadData() {
       } catch (e) {}
       if (data.summarySecondary === 'prev_month' || data.summarySecondary === 'year') state.summarySecondary = data.summarySecondary;
       if (data.summaryOrder === 'secondary_first' || data.summaryOrder === 'month_first') state.summaryOrder = data.summaryOrder;
+      if (data.showTotalBalance !== undefined) state.showTotalBalance = !!data.showTotalBalance;
       if (data.userName !== undefined) state.userName = String(data.userName).slice(0, 20);
       if (data.greeting && !data.userName) {
         // migrate old greeting "Привет, Name" or plain name
@@ -197,6 +199,7 @@ function saveData() {
       cardOpacity: state.cardOpacity,
       summarySecondary: state.summarySecondary || 'year',
       summaryOrder: state.summaryOrder || 'month_first',
+      showTotalBalance: state.showTotalBalance !== false,
       userName: state.userName,
       greeting: state.greeting,
       summaryExpanded: state.summaryExpanded,
@@ -351,6 +354,15 @@ function applySummaryLayout() {
 }
 
 function renderSummaries() {
+  try {
+    var total = (state.accounts || []).reduce(function(s, a) { return s + (Number(a.balance) || 0); }, 0);
+    var el = document.getElementById('total-balance-amount');
+    var card = document.getElementById('card-total-balance');
+    if (el) el.textContent = formatMoneyPlain(total);
+    if (card) card.classList.toggle('hidden', state.showTotalBalance === false);
+    var tog = document.getElementById('toggle-total-balance');
+    if (tog) tog.checked = state.showTotalBalance !== false;
+  } catch (e) {}
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -1556,7 +1568,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319542-share');
+    var cache = await caches.open('fino-v319552-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -4335,6 +4347,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // data-close handled by document click delegation
 
   document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+  document.getElementById('toggle-total-balance')?.addEventListener('change', function(e) {
+    state.showTotalBalance = !!e.target.checked;
+    try { saveData(); } catch (e2) {}
+    try { renderSummaries(); } catch (e3) {}
+  });
   const nameInp = document.getElementById('input-user-name');
   if (nameInp) {
     nameInp.addEventListener('input', function() {
