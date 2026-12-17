@@ -1658,7 +1658,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319702-share');
+    var cache = await caches.open('fino-v319712-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3663,8 +3663,8 @@ function openCategoryYearStats(catId, kind, compare) {
         try { prevSpent = getSpentForMonth(catId, prevYear, r.m, kind) || 0; } catch (e) { prevSpent = 0; }
       }
       var prevLine = compare ? ('<div class="flex items-center justify-between gap-2 mt-1">' +
-        '<span class="text-[11px] text-muted">' + (typeof MONTH_NAMES_RU !== 'undefined' ? MONTH_NAMES_RU[r.m] : '') + ' ' + prevYear + '</span>' +
-        '<span class="text-[11px] tabular-nums text-muted">' + formatMoneyPlain(prevSpent) + '</span>' +
+        '<span class="text-sm font-semibold text-muted">' + (typeof MONTH_NAMES_RU !== 'undefined' ? MONTH_NAMES_RU[r.m] : '') + ' ' + prevYear + '</span>' +
+        '<span class="text-sm font-bold tabular-nums text-muted">' + formatMoneyPlain(prevSpent) + '</span>' +
       '</div>') : '';
       return '<div class="input-surface rounded-xl px-3 py-2.5 ' + opacity + '">' +
         '<div class="flex items-center justify-between gap-2 mb-1.5">' +
