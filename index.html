@@ -1357,6 +1357,22 @@
     html:not(.dark) body.cards-solid #card-total-balance span {
       color: #0a0a0a !important;
     }
+
+    /* Lock background when any modal is open */
+    body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none;
+    }
+    body.modal-open [id^="modal-"],
+    body.modal-open [id^="sheet-"] {
+      touch-action: auto;
+    }
+    body.modal-open [id^="modal-"] .overflow-y-auto,
+    body.modal-open [id^="sheet-"] .overflow-y-auto {
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+    }
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1885,7 +1901,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.55.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.56.2</p>
         </div>
       </div>
     </div>
@@ -2335,7 +2351,7 @@
           <h3 id="subcat-picker-title" class="text-lg font-bold">Подкатегория</h3>
           <button type="button" data-close="modal-subcategory" class="p-2 rounded-xl input-surface">✕</button>
         </div>
-        <div id="subcat-picker-list" class="flex-1 min-h-0 overflow-y-auto px-5 pb-6 space-y-2"></div>
+        <div id="subcat-picker-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 space-y-2"></div>
       </div>
     </div>
 
