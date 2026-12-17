@@ -1,3 +1,18 @@
+
+// Soft guard: if a finger moves on a modal/sheet backdrop, don't scroll the page.
+// Does not lock body — safe for iOS.
+if (!window._backdropGuard) {
+  window._backdropGuard = true;
+  document.addEventListener('touchmove', function(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    // Only block if the touch is on the dark backdrop itself
+    if (t.hasAttribute && t.hasAttribute('data-close') && t.classList.contains('bg-black/60')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+}
+
 const CAT_ICONS = [
   // Еда и напитки
   '🍔','🍕','🥗','🍣','🍜','🍞','🥩','🧁','☕','🍺','🍷','🧃','🥛','🛒',
@@ -892,7 +907,7 @@ function openAccountSheet(accountId) {
   });
 
   sheet.innerHTML =
-    '<div class="absolute inset-0 bg-black/60" data-close="sheet-account"></div>' +
+    '<div class="absolute inset-0 bg-black/60" data-close="sheet-account" style="touch-action:none;"></div>' +
     '<div class="absolute bottom-0 left-0 right-0 max-w-lg mx-auto modal-surface rounded-t-3xl border-t safe-bottom" style="background:var(--card);color:var(--text)">' +
       '<div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3 mb-2"></div>' +
       '<div class="px-5 pt-2 pb-6">' +
@@ -1567,7 +1582,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319552-share');
+    var cache = await caches.open('fino-v319582-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
