@@ -722,25 +722,39 @@ function lockBodyScroll() {
   var y = window.scrollY || document.documentElement.scrollTop || 0;
   document.body.dataset.scrollLocked = '1';
   document.body.dataset.scrollY = String(y);
-  document.body.style.position = 'fixed';
-  document.body.style.top = '-' + y + 'px';
-  document.body.style.left = '0';
-  document.body.style.right = '0';
-  document.body.style.width = '100%';
-  document.body.style.overflow = 'hidden';
+  document.documentElement.classList.add('modal-open');
+  document.body.style.setProperty('position', 'fixed', 'important');
+  document.body.style.setProperty('top', '-' + y + 'px', 'important');
+  document.body.style.setProperty('left', '0', 'important');
+  document.body.style.setProperty('right', '0', 'important');
+  document.body.style.setProperty('width', '100%', 'important');
+  document.body.style.setProperty('overflow', 'hidden', 'important');
+  document.documentElement.style.setProperty('overflow', 'hidden', 'important');
 }
 
 function unlockBodyScroll() {
   if (document.body.dataset.scrollLocked !== '1') return;
   var y = parseInt(document.body.dataset.scrollY || '0', 10) || 0;
   document.body.dataset.scrollLocked = '';
+  document.documentElement.classList.remove('modal-open');
   document.body.style.position = '';
   document.body.style.top = '';
   document.body.style.left = '';
   document.body.style.right = '';
   document.body.style.width = '';
   document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
   window.scrollTo(0, y);
+}
+
+if (!window._modalScrollGuard) {
+  window._modalScrollGuard = true;
+  document.addEventListener('touchmove', function(e) {
+    if (!document.body.classList.contains('modal-open')) return;
+    var t = e.target;
+    var scroller = t && t.closest && t.closest('.overflow-y-auto');
+    if (!scroller) e.preventDefault();
+  }, { passive: false });
 }
 
 function openModal(id) {
@@ -1590,7 +1604,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319562-share');
+    var cache = await caches.open('fino-v319572-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();

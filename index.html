@@ -1358,20 +1358,30 @@
       color: #0a0a0a !important;
     }
 
-    /* Lock background when any modal is open */
-    body.modal-open {
+
+
+    /* Force scroll lock when modal is open — overrides html,body overflow-y:scroll !important */
+    html.modal-open,
+    body.modal-open,
+    html:has(body.modal-open) {
       overflow: hidden !important;
+      overflow-y: hidden !important;
       overscroll-behavior: none !important;
-      touch-action: none;
+      height: 100% !important;
+      position: fixed !important;
+      width: 100% !important;
+      touch-action: none !important;
     }
     body.modal-open [id^="modal-"],
     body.modal-open [id^="sheet-"] {
-      touch-action: auto;
+      touch-action: auto !important;
+      position: fixed !important;
     }
     body.modal-open [id^="modal-"] .overflow-y-auto,
     body.modal-open [id^="sheet-"] .overflow-y-auto {
-      touch-action: pan-y;
-      overscroll-behavior: contain;
+      touch-action: pan-y !important;
+      overscroll-behavior: contain !important;
+      -webkit-overflow-scrolling: touch;
     }
 </style>
 </head>
@@ -1901,7 +1911,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.56.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.57.2</p>
         </div>
       </div>
     </div>
