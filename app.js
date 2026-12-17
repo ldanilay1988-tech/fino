@@ -1,18 +1,4 @@
 
-// Soft guard: if a finger moves on a modal/sheet backdrop, don't scroll the page.
-// Does not lock body — safe for iOS.
-if (!window._backdropGuard) {
-  window._backdropGuard = true;
-  document.addEventListener('touchmove', function(e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    // Only block if the touch is on the dark backdrop itself
-    if (t.hasAttribute && t.hasAttribute('data-close') && t.classList.contains('bg-black/60')) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-}
-
 const CAT_ICONS = [
   // Еда и напитки
   '🍔','🍕','🥗','🍣','🍜','🍞','🥩','🧁','☕','🍺','🍷','🧃','🥛','🛒',
@@ -734,6 +720,7 @@ function isUiLayerOpen(el) {
 
 function openModal(id) {
   try { document.body.classList.add('modal-open'); } catch (e) {}
+  try { document.documentElement.classList.add('sheet-open'); document.body.classList.add('sheet-open'); } catch (e) {}
 
   const el = document.getElementById(id);
   if (!el) return;
@@ -748,7 +735,11 @@ function openModal(id) {
 function hardUnlockBody() {
   try {
     const anyOpen = document.querySelector('[id^="modal-"]:not(.hidden), [id^="sheet-"]:not(.hidden)');
-    if (!anyOpen) document.body.classList.remove('modal-open');
+    if (!anyOpen) {
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('sheet-open');
+      document.body.classList.remove('sheet-open');
+    }
   } catch (e) {}
   document.body.style.overflow = '';
   document.documentElement.style.overflow = '';
@@ -923,7 +914,8 @@ function openAccountSheet(accountId) {
   sheet.classList.remove('hidden');
   sheet.style.pointerEvents = 'auto';
   sheet.style.display = '';
-  document.body.style.overflow = '';
+  document.documentElement.classList.add('sheet-open');
+  document.body.classList.add('sheet-open');
 }
 
 
@@ -1582,7 +1574,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319582-share');
+    var cache = await caches.open('fino-v319592-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3940,6 +3932,7 @@ function fitAllLines(root) {
 
 
 function renderAll() {
+  try { recalculateBalances(); } catch (e) {}
   try { applyGreeting(); } catch (e) {}
   renderSummaries();
   renderHomeBudgets();
