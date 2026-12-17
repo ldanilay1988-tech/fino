@@ -824,7 +824,7 @@ function closeModal(id) {
     el.classList.add('hidden');
     el.style.pointerEvents = 'none';
   }
-  if (id === 'modal-transaction') { state.editingTxId = null; try { closeCalcKeypad(); } catch (e) {} }
+  if (id === 'modal-transaction') { state.editingTxId = null; try { closeCalcKeypad(); } catch (e) {} try { hardUnlockBody(); } catch (e) {} }
   if (id === 'modal-manage-budgets') {
     try {
       var ba = document.getElementById('modal-budget-analytics');
@@ -1644,7 +1644,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319652-share');
+    var cache = await caches.open('fino-v319662-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3063,7 +3063,7 @@ function openBudgetAnalytics(budgetId) {
       yearsList.innerHTML = years.map(function(y) {
         const on = y === year;
         return '<button type="button" data-ba-year="' + y + '" class="shrink-0 px-3.5 py-1.5 rounded-full text-sm font-semibold transition ' +
-          (on ? 'bg-primary-600 text-white' : 'input-surface text-muted') + '">' + y + '</button>';
+          (on ? 'bg-primary-600 text-white' : 'card-surface text-main') + '">' + y + '</button>';
       }).join('');
     } else {
       yearsWrap.classList.add('hidden');
@@ -4196,8 +4196,9 @@ document.addEventListener('click', function(e) {
       const target = closeEl.getAttribute('data-close');
       if (target === 'modal-settings') {
         closeAllModals();
-      } else if (target === 'sheet-account' || target === 'modal-wallpaper') {
+      } else if (target === 'sheet-account' || target === 'modal-wallpaper' || target === 'modal-transaction') {
         closeModal(target);
+        try { closeCalcKeypad(); } catch (e) {}
         hardUnlockBody();
       } else {
         closeModal(target);

@@ -1361,6 +1361,37 @@
     .calc-eq { background: #38bdf8; color: #fff; font-size: 1.1rem; height: 48px; }
     html.dark .calc-btn { background: rgba(255,255,255,0.1); }
     html.dark .calc-fn { background: rgba(56,189,248,0.22); }
+
+    /* Budget stats year chips: same glass and text as months */
+    #ba-years-list button.card-surface {
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+    }
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #ba-years-list button.card-surface,
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #ba-years-list button.card-surface span {
+      color: #f8fafc !important;
+    }
+    body.cards-glass.light-wallpaper #ba-years-list button.card-surface,
+    body.cards-glass.light-wallpaper #ba-years-list button.card-surface span {
+      color: #0a0a0a !important;
+    }
+    body.cards-solid #ba-years-list button.card-surface,
+    body.cards-solid #ba-years-list button.card-surface span {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-glass #ba-years-list button.card-surface {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-solid #ba-years-list button.card-surface {
+      color: #0a0a0a !important;
+    }
+    /* "По месяцам" label follows same */
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface p.text-main {
+      color: #f8fafc !important;
+    }
+    body.cards-glass.light-wallpaper #modal-budget-analytics .card-surface p.text-main {
+      color: #0a0a0a !important;
+    }
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1933,7 +1964,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.65.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.66.2</p>
         </div>
       </div>
     </div>
