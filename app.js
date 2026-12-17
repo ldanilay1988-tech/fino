@@ -890,6 +890,14 @@ function closeModal(id) {
       if (home) home.classList.remove('hidden');
       if (tx) tx.classList.add('hidden');
       if (an) an.classList.add('hidden');
+      // Force unlock for Android
+      document.body.classList.remove('modal-open');
+      document.documentElement.classList.remove('sheet-open');
+      document.body.classList.remove('sheet-open');
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.body.style.pointerEvents = '';
+      void document.body.offsetHeight;
       if (state._reopenBudgetsList) {
         var mb = document.getElementById('modal-manage-budgets');
         if (mb) {
@@ -906,6 +914,7 @@ function closeModal(id) {
   // belt-and-suspenders for known full-screen flows
   if (id === 'modal-transaction' || id === 'modal-wallpaper' || id === 'sheet-account' || id === 'modal-settings' || id === 'modal-budget-analytics') {
     setTimeout(forceUnlockIfIdle, 0);
+    setTimeout(function() { try { hardUnlockBody(); } catch (e) {} }, 60);
   }
 }
 
@@ -1702,7 +1711,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319802-share');
+    var cache = await caches.open('fino-v319812-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
