@@ -13,7 +13,7 @@ function openCalcKeypad() {
 
 function closeCalcKeypad() {
   var kp = document.getElementById('calc-keypad');
-  if (kp) kp.classList.add('hidden');
+  if (kp) { kp.classList.add('hidden'); kp.style.pointerEvents = 'none'; }
 }
 
 function updateCalcDisplay() {
@@ -827,7 +827,7 @@ function closeModal(id) {
   if (id === 'modal-transaction') {
     state.editingTxId = null;
     try { closeCalcKeypad(); } catch (e) {}
-    // Force unlock — don't wait for other layers
+    // Force unlock for Android PWA
     try {
       document.body.classList.remove('modal-open');
       document.documentElement.classList.remove('sheet-open');
@@ -837,7 +837,18 @@ function closeModal(id) {
       document.body.style.position = '';
       document.body.style.top = '';
       document.body.style.pointerEvents = '';
+      document.documentElement.style.pointerEvents = '';
+      // Force reflow so Android releases scroll lock
+      void document.body.offsetHeight;
     } catch (e) {}
+    setTimeout(function() {
+      try {
+        document.documentElement.classList.remove('sheet-open');
+        document.body.classList.remove('sheet-open');
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+      } catch (e) {}
+    }, 50);
   }
   if (id === 'modal-manage-budgets') {
     try {
@@ -1074,7 +1085,7 @@ function startAction(type) {
   if (!isTransfer) renderCategoriesGrid();
 
   openModal('modal-transaction');
-  focusAmountInput();
+  try { openCalcKeypad(); } catch (e) {}
 }
 
 
@@ -1658,7 +1669,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319722-share');
+    var cache = await caches.open('fino-v319732-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
