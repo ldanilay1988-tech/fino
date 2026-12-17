@@ -9,6 +9,7 @@ function openCalcKeypad() {
   calcExpr = inp ? (inp.value || '') : '';
   updateCalcDisplay();
   kp.classList.remove('hidden');
+  kp.style.pointerEvents = 'auto';
 }
 
 function closeCalcKeypad() {
@@ -1669,7 +1670,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319732-share');
+    var cache = await caches.open('fino-v319742-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
