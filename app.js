@@ -127,8 +127,7 @@ function loadData() {
         state.budgets = data.budgets.map(function(b) {
           if (!b.kind) b.kind = 'expense';
           if (!b.period) b.period = 'month';
-          // Включаем перенос остатка для всех месячных бюджетов
-          if (b.period === 'month') b.autoCarry = true;
+          // autoCarry сохраняется как есть — не включаем принудительно
           return b;
         });
       }
@@ -1578,7 +1577,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319622-share');
+    var cache = await caches.open('fino-v319632-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2777,7 +2776,7 @@ function openCreateBudget() {
   document.getElementById('budget-limit').value = '';
   document.getElementById('budget-show-home').checked = true;
   const autoCarry = document.getElementById('budget-auto-carry');
-  if (autoCarry) autoCarry.checked = true;
+  if (autoCarry) autoCarry.checked = false;
   document.getElementById('btn-delete-budget').classList.add('hidden');
   const info = document.getElementById('budget-carry-info');
   if (info) { info.classList.add('hidden'); info.textContent = ''; }
