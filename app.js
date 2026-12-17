@@ -103,6 +103,8 @@ let state = {
   summarySecondary: 'year',
   summaryOrder: 'month_first',
   showTotalBalance: true,
+  hiddenBlocks: [],
+  hideBalances: false,
   userName: 'друг',
   greeting: 'Фино',
   summaryExpanded: false,
@@ -156,6 +158,8 @@ function loadData() {
       if (data.summarySecondary === 'prev_month' || data.summarySecondary === 'year') state.summarySecondary = data.summarySecondary;
       if (data.summaryOrder === 'secondary_first' || data.summaryOrder === 'month_first') state.summaryOrder = data.summaryOrder;
       if (data.showTotalBalance !== undefined) state.showTotalBalance = !!data.showTotalBalance;
+      if (Array.isArray(data.hiddenBlocks)) state.hiddenBlocks = data.hiddenBlocks;
+      if (data.hideBalances !== undefined) state.hideBalances = !!data.hideBalances;
       if (data.userName !== undefined) state.userName = String(data.userName).slice(0, 20);
       if (data.greeting && !data.userName) {
         // migrate old greeting "Привет, Name" or plain name
@@ -200,6 +204,8 @@ function saveData() {
       summarySecondary: state.summarySecondary || 'year',
       summaryOrder: state.summaryOrder || 'month_first',
       showTotalBalance: state.showTotalBalance !== false,
+      hiddenBlocks: state.hiddenBlocks || [],
+      hideBalances: !!state.hideBalances,
       userName: state.userName,
       greeting: state.greeting,
       summaryExpanded: state.summaryExpanded,
@@ -358,7 +364,7 @@ function renderSummaries() {
     var total = (state.accounts || []).reduce(function(s, a) { return s + (Number(a.balance) || 0); }, 0);
     var el = document.getElementById('total-balance-amount');
     var card = document.getElementById('card-total-balance');
-    if (el) el.textContent = formatMoneyPlain(total);
+    if (el) { el.dataset.real = formatMoneyPlain(total); el.textContent = state.hideBalances ? '••••' : el.dataset.real; }
     if (card) card.classList.toggle('hidden', state.showTotalBalance === false);
     var tog = document.getElementById('toggle-total-balance');
     if (tog) tog.checked = state.showTotalBalance !== false;
@@ -1577,7 +1583,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319632-share');
+    var cache = await caches.open('fino-v319642-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -3774,15 +3780,36 @@ function applyBlockOrder() {
     };
     const order = normalizeBlockOrder(state.blockOrder);
     order.forEach(key => {
-      if (blocks[key] && blocks[key].parentElement === main) {
-        main.appendChild(blocks[key]);
-      } else if (blocks[key]) {
-        main.appendChild(blocks[key]);
-      }
+      if (blocks[key]) main.appendChild(blocks[key]);
     });
+    // Visibility
+    var hidden = state.hiddenBlocks || [];
+    Object.keys(blocks).forEach(function(key) {
+      if (blocks[key]) blocks[key].classList.toggle('hidden', hidden.indexOf(key) >= 0);
+    });
+    // Sync checkboxes
+    ['budgetsExpense','budgetsIncome','accounts','debts','operations'].forEach(function(key) {
+      var cb = document.getElementById('vis-' + key);
+      if (cb) cb.checked = hidden.indexOf(key) < 0;
+    });
+    var hb = document.getElementById('toggle-hide-balances');
+    if (hb) hb.checked = !!state.hideBalances;
+    // Hide balances
+    applyHideBalances();
   } catch (e) {
     console.warn('applyBlockOrder', e);
   }
+}
+
+function applyHideBalances() {
+  var hide = !!state.hideBalances;
+  var totalEl = document.getElementById('total-balance-amount');
+  if (totalEl) totalEl.textContent = hide ? '••••' : (totalEl.dataset.real || totalEl.textContent);
+  document.querySelectorAll('#accounts-list .tabular-nums, #accounts-list [class*="font-semibold"]').forEach(function(el) {
+    if (!el.dataset.real && el.textContent && /[0-9]/.test(el.textContent)) el.dataset.real = el.textContent;
+    if (hide && el.dataset.real) el.textContent = '••••';
+    else if (!hide && el.dataset.real) el.textContent = el.dataset.real;
+  });
 }
 
 
@@ -4390,6 +4417,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // data-close handled by document click delegation
 
   document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+
+  // Visibility toggles
+  ['budgetsExpense','budgetsIncome','accounts','debts','operations'].forEach(function(key) {
+    var cb = document.getElementById('vis-' + key);
+    if (cb) cb.addEventListener('change', function() {
+      if (!state.hiddenBlocks) state.hiddenBlocks = [];
+      var idx = state.hiddenBlocks.indexOf(key);
+      if (this.checked && idx >= 0) state.hiddenBlocks.splice(idx, 1);
+      else if (!this.checked && idx < 0) state.hiddenBlocks.push(key);
+      try { saveData(); } catch (e) {}
+      try { applyBlockOrder(); } catch (e) {}
+    });
+  });
+  var hb = document.getElementById('toggle-hide-balances');
+  if (hb) hb.addEventListener('change', function() {
+    state.hideBalances = !!this.checked;
+    try { saveData(); } catch (e) {}
+    try { renderSummaries(); renderAccounts(); applyHideBalances(); } catch (e) {}
+  });
+
   document.getElementById('toggle-total-balance')?.addEventListener('change', function(e) {
     state.showTotalBalance = !!e.target.checked;
     try { saveData(); } catch (e2) {}

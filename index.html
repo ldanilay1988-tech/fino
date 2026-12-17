@@ -1753,6 +1753,50 @@
           </div>
 
 
+          <!-- Visibility -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Отображение</p>
+          <div class="space-y-2 mb-5">
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="visibility">
+                <div>
+                  <p class="font-medium">Блоки на главной</p>
+                  <p class="text-[10px] text-muted">Что показывать и скрыть балансы</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-visibility" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-[10px] text-muted my-2">Показывать блоки:</p>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Бюджеты · Расходы</span>
+                  <input type="checkbox" id="vis-budgetsExpense" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Бюджеты · Доходы</span>
+                  <input type="checkbox" id="vis-budgetsIncome" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Мои счета</span>
+                  <input type="checkbox" id="vis-accounts" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Долги</span>
+                  <input type="checkbox" id="vis-debts" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Операции</span>
+                  <input type="checkbox" id="vis-operations" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <div class="border-t border-black/5 mt-2 pt-2">
+                  <label class="flex items-center justify-between py-2">
+                    <span class="text-xs text-main">Скрыть балансы</span>
+                    <input type="checkbox" id="toggle-hide-balances" class="w-5 h-5 accent-sky-500">
+                  </label>
+                  <p class="text-[10px] text-muted">Счета и общий баланс</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Order accordion -->
           <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Порядок</p>
           <div class="space-y-2 mb-5" id="order-accordion">
@@ -1872,7 +1916,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.63.2</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.64.2</p>
         </div>
       </div>
     </div>
