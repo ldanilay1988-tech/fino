@@ -717,67 +717,30 @@ function isUiLayerOpen(el) {
   return !el.classList.contains('hidden');
 }
 
-function lockBodyScroll() {
-  if (document.body.dataset.scrollLocked === '1') return;
-  var y = window.scrollY || document.documentElement.scrollTop || 0;
-  document.body.dataset.scrollLocked = '1';
-  document.body.dataset.scrollY = String(y);
-  document.documentElement.classList.add('modal-open');
-  document.body.style.setProperty('position', 'fixed', 'important');
-  document.body.style.setProperty('top', '-' + y + 'px', 'important');
-  document.body.style.setProperty('left', '0', 'important');
-  document.body.style.setProperty('right', '0', 'important');
-  document.body.style.setProperty('width', '100%', 'important');
-  document.body.style.setProperty('overflow', 'hidden', 'important');
-  document.documentElement.style.setProperty('overflow', 'hidden', 'important');
-}
-
-function unlockBodyScroll() {
-  if (document.body.dataset.scrollLocked !== '1') return;
-  var y = parseInt(document.body.dataset.scrollY || '0', 10) || 0;
-  document.body.dataset.scrollLocked = '';
-  document.documentElement.classList.remove('modal-open');
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.left = '';
-  document.body.style.right = '';
-  document.body.style.width = '';
-  document.body.style.overflow = '';
-  document.documentElement.style.overflow = '';
-  window.scrollTo(0, y);
-}
-
-if (!window._modalScrollGuard) {
-  window._modalScrollGuard = true;
-  document.addEventListener('touchmove', function(e) {
-    if (!document.body.classList.contains('modal-open')) return;
-    var t = e.target;
-    var scroller = t && t.closest && t.closest('.overflow-y-auto');
-    if (!scroller) e.preventDefault();
-  }, { passive: false });
-}
-
 function openModal(id) {
   try { document.body.classList.add('modal-open'); } catch (e) {}
-  try { lockBodyScroll(); } catch (e) {}
 
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.remove('hidden');
   el.style.display = '';
   el.style.pointerEvents = 'auto';
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
   document.body.style.pointerEvents = '';
 }
 
 function hardUnlockBody() {
-  var anyOpen = false;
   try {
-    anyOpen = !!document.querySelector('[id^="modal-"]:not(.hidden), [id^="sheet-"]:not(.hidden)');
+    const anyOpen = document.querySelector('[id^="modal-"]:not(.hidden), [id^="sheet-"]:not(.hidden)');
     if (!anyOpen) document.body.classList.remove('modal-open');
   } catch (e) {}
-  if (!anyOpen) {
-    try { unlockBodyScroll(); } catch (e) {}
-  }
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.width = '';
+  document.body.style.height = '';
   document.body.style.pointerEvents = '';
   document.documentElement.style.pointerEvents = '';
 }
@@ -1604,7 +1567,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319572-share');
+    var cache = await caches.open('fino-v319552-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
