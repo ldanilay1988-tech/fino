@@ -1,4 +1,20 @@
 
+// ==================== Haptic ====================
+function haptic(ms) {
+  if (!state.haptic) return;
+  try { if (navigator.vibrate) navigator.vibrate(ms || 15); } catch (e) {}
+}
+
+function applyHapticToggle() {
+  var btn = document.getElementById('toggle-haptic');
+  var knob = document.getElementById('toggle-haptic-knob');
+  if (!btn || !knob) return;
+  var on = !!state.haptic;
+  btn.style.background = on ? '#38bdf8' : '#94a3b8';
+  knob.style.left = on ? 'calc(100% - 1.625rem)' : '0.125rem';
+}
+
+
 // ==================== Calculator keypad ====================
 var calcExpr = '';
 
@@ -162,6 +178,7 @@ let state = {
   wallpaper: null, // dataURL
   wallpaperBlur: 0,
   cardOpacity: 0.55,
+  haptic: false,
   summarySecondary: 'year',
   summaryOrder: 'month_first',
   showTotalBalance: true,
@@ -210,6 +227,7 @@ function loadData() {
       else state.wallpaper = localStorage.getItem(STORAGE_KEY + '_wp') || null;
       if (data.wallpaperBlur !== undefined) state.wallpaperBlur = data.wallpaperBlur;
       if (data.cardOpacity !== undefined) state.cardOpacity = data.cardOpacity;
+      if (data.haptic !== undefined) state.haptic = !!data.haptic;
       try {
         var opRaw = localStorage.getItem('fino-card-opacity');
         if (opRaw !== null && opRaw !== '') {
@@ -263,6 +281,7 @@ function saveData() {
       budgetCols: state.budgetCols,
       wallpaperBlur: state.wallpaperBlur,
       cardOpacity: state.cardOpacity,
+    haptic: !!state.haptic,
       summarySecondary: state.summarySecondary || 'year',
       summaryOrder: state.summaryOrder || 'month_first',
       showTotalBalance: state.showTotalBalance !== false,
@@ -1087,6 +1106,13 @@ function startAction(type) {
 
   openModal('modal-transaction');
   try { openCalcKeypad(); } catch (e) {}
+  // Reset scroll to top so amount field is visible
+  try {
+    var modal = document.getElementById('modal-transaction');
+    var scroller = modal ? modal.querySelector('.overflow-y-auto') : null;
+    if (scroller) scroller.scrollTop = 0;
+    if (modal) modal.scrollTop = 0;
+  } catch (e) {}
 }
 
 
@@ -1235,6 +1261,7 @@ function openEditTransaction(id) {
   if (labelFrom) labelFrom.textContent = isTransfer ? 'Со счёта' : 'Счёт';
   if (!isTransfer) renderCategoriesGrid();
   openModal('modal-transaction');
+  try { var m = document.getElementById('modal-transaction'); var s = m && m.querySelector('.overflow-y-auto'); if (s) s.scrollTop = 0; } catch (e2) {}
   } catch (e) {
     console.error(e);
     state.editingTxId = null;
@@ -1395,6 +1422,7 @@ function buildBackupObject() {
     wallpaper: state.wallpaper || null,
     wallpaperBlur: state.wallpaperBlur || 0,
     cardOpacity: state.cardOpacity,
+    haptic: !!state.haptic,
     userName: state.userName || 'друг',
     greeting: state.greeting || 'Фино',
   };
@@ -1476,6 +1504,7 @@ function applyBackupData(data) {
   try { applyCardOpacity(); } catch (e) {}
     try { applySummaryLayout(); } catch (e) {}
   try { applyWallpaper(); syncOpacitySliderLock(); } catch (e) {}
+  try { applyHapticToggle(); } catch (e) {}
   try { applyGreeting(); } catch (e) {}
   try { rollBudgetPeriods(); } catch (e) {}
   renderAll();
@@ -1670,7 +1699,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319752-share');
+    var cache = await caches.open('fino-v319772-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -4246,6 +4275,7 @@ document.addEventListener('input', function(e) {
 });
 
 document.addEventListener('click', function(e) {
+  if (e.target.closest('button, [role="button"], .calc-btn')) haptic(12);
   // data-close (backdrop or X or cancel)
   const closeEl = e.target.closest('[data-close]');
   if (closeEl && closeEl.getAttribute('data-close')) {
@@ -4541,6 +4571,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // data-close handled by document click delegation
 
   document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+
+  var hapticBtn = document.getElementById('toggle-haptic');
+  if (hapticBtn) hapticBtn.addEventListener('click', function() {
+    state.haptic = !state.haptic;
+    applyHapticToggle();
+    try { saveData(); } catch (e) {}
+    if (state.haptic) haptic(20);
+  });
+
 
   var cysCmp = document.getElementById('cys-compare');
   if (cysCmp) cysCmp.addEventListener('change', function() {
