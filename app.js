@@ -1578,7 +1578,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319612-share');
+    var cache = await caches.open('fino-v319622-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2538,6 +2538,24 @@ function computeCarryIntoMonth(b, year, monthIndex) {
   return carry;
 }
 
+
+function getBudgetLimitForYear(b, year) {
+  if (!b) return 0;
+  year = String(year || new Date().getFullYear());
+  if (b.yearLimits && b.yearLimits[year] != null) return Number(b.yearLimits[year]) || 0;
+  // Fallback: current limit for current year, or stored limit for past
+  return Number(b.limit) || 0;
+}
+
+function setBudgetLimitForYear(b, year, limit) {
+  if (!b) return;
+  year = String(year || new Date().getFullYear());
+  if (!b.yearLimits) b.yearLimits = {};
+  b.yearLimits[year] = Number(limit) || 0;
+  // Current year also updates the main limit field
+  if (year === String(new Date().getFullYear())) b.limit = Number(limit) || 0;
+}
+
 function getBudgetEffectiveLimit(b) {
   var base = Number(b.limit) || 0;
   if (b.period === 'year' || !b.autoCarry) return base;
@@ -2821,7 +2839,14 @@ function saveBudget() {
     if (b) {
       b.categoryId = categoryId;
       b.kind = kind;
+      // Snapshot: if no year history yet, lock current limit to previous year
+      if (!b.yearLimits || Object.keys(b.yearLimits).length === 0) {
+        var prevY = String(new Date().getFullYear() - 1);
+        if (!b.yearLimits) b.yearLimits = {};
+        b.yearLimits[prevY] = Number(b.limit) || 0;
+      }
       b.limit = limit;
+      setBudgetLimitForYear(b, new Date().getFullYear(), limit);
       b.showOnHome = showOnHome;
       b.period = period;
       b.autoCarry = period === 'month' ? autoCarry : false;
@@ -2835,11 +2860,15 @@ function saveBudget() {
       }
     }
   } else {
+    var yNow = String(new Date().getFullYear());
+    var yLimits = {};
+    yLimits[yNow] = limit;
     state.budgets.push({
       id: uuid(),
       categoryId,
       kind,
       limit,
+      yearLimits: yLimits,
       showOnHome,
       period,
       autoCarry: period === 'month' ? autoCarry : false,
@@ -2926,8 +2955,8 @@ function openBudgetAnalytics(budgetId) {
   if (state._baBudgetId !== budgetId) state._baYear = null;
   const cat = getCategory(b.categoryId) || { name: 'Бюджет', emoji: '📦' };
   const period = b.period === 'year' ? 'year' : 'month';
-  const limit = Number(b.limit) || 0;
-  const effective = getBudgetEffectiveLimit(b);
+  const limit = getBudgetLimitForYear(b, state._baYear || new Date().getFullYear());
+  const effective = limit + (b.autoCarry ? (Number(b.carryBalance) || 0) : 0);
 
   const emojiEl = document.getElementById('ba-emoji');
   const nameEl = document.getElementById('ba-name');
