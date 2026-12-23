@@ -1715,7 +1715,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v32012-share');
+    var cache = await caches.open('fino-v32032-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -1933,6 +1933,8 @@ function applyColorScheme() {
   const hasWp = !!(state.wallpaper);
   const isDark = state.theme === 'dark';
   document.body.classList.remove('has-colorscheme');
+  const layer = document.getElementById('wallpaper-layer');
+  const img = document.getElementById('wallpaper-img');
   if (hasWp || !state.colorScheme) {
     document.body.style.background = '';
     document.documentElement.style.background = '';
@@ -1942,8 +1944,16 @@ function applyColorScheme() {
   if (!scheme) return;
   document.body.classList.add('has-colorscheme');
   const bg = isDark ? scheme.dark : scheme.light;
-  document.body.style.background = bg;
-  document.documentElement.style.background = bg;
+  // Apply gradient on the fixed wallpaper layer so it covers all screens
+  if (layer && img) {
+    layer.classList.remove('hidden');
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:' + bg + ';pointer-events:none;';
+    document.body.style.backgroundColor = 'transparent';
+    document.documentElement.style.backgroundColor = 'transparent';
+  } else {
+    document.body.style.background = bg;
+    document.documentElement.style.background = bg;
+  }
   try { syncHomeHeaderColors(); } catch (e) {}
 }
 
@@ -1967,7 +1977,21 @@ function setColorScheme(id) {
   saveData();
   applyColorScheme();
   renderColorSchemes();
+  syncColorSchemeToggle();
 }
+
+function syncColorSchemeToggle() {
+  const btn = document.getElementById('toggle-colorscheme');
+  const grid = document.getElementById('color-schemes-grid');
+  const on = !!(state.colorScheme);
+  if (btn) {
+    btn.className = 'w-12 h-7 rounded-full relative transition-colors ' + (on ? 'bg-primary-600' : 'bg-slate-600');
+    const dot = btn.querySelector('span');
+    if (dot) dot.style.transform = on ? 'translateX(20px)' : 'translateX(0)';
+  }
+  if (grid) grid.classList.toggle('hidden', !on);
+}
+window.syncColorSchemeToggle = syncColorSchemeToggle;
 
 
 function syncOpacitySliderLock() {
@@ -4309,7 +4333,7 @@ function openSettings() {
     try { renderActionOrderList(); } catch (e) {}
     try { applyAutoSaveTxToggle(); } catch (e) {}
     try { syncWallpaperToggle(); } catch (e) {}
-    try { renderColorSchemes(); } catch (e) {}
+    try { renderColorSchemes(); syncColorSchemeToggle(); } catch (e) {}
     openModal('modal-settings');
   } catch (e) {
     console.error(e);
@@ -4846,12 +4870,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   window.syncWallpaperToggle = syncWallpaperToggle;
 
-  // Color scheme clicks
+  // Color scheme toggle
+  document.getElementById('toggle-colorscheme')?.addEventListener('click', function() {
+    if (state.colorScheme) {
+      setColorScheme(null);
+    } else {
+      // Turn on with first scheme
+      setColorScheme(COLOR_SCHEMES[0].id);
+    }
+  });
+  // Color scheme selection
   document.getElementById('color-schemes-grid')?.addEventListener('click', function(e) {
     const btn = e.target.closest('[data-color-scheme]');
     if (!btn) return;
-    const id = btn.dataset.colorScheme;
-    setColorScheme(state.colorScheme === id ? null : id);
+    setColorScheme(btn.dataset.colorScheme);
   });
 
   document.getElementById('btn-manage-accounts')?.addEventListener('click', () => {
@@ -4998,7 +5030,7 @@ document.addEventListener('visibilitychange', function() {
 });
 
 try { if (window.syncWallpaperToggle) window.syncWallpaperToggle(); } catch (e) {}
-try { applyColorScheme(); renderColorSchemes(); } catch (e) {}
+try { applyColorScheme(); renderColorSchemes(); syncColorSchemeToggle(); } catch (e) {}
 
 window.openBudgetAnalytics = openBudgetAnalytics;
 window.openAddAccount = openAddAccount;

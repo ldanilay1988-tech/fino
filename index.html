@@ -159,6 +159,44 @@
       color: #475569 !important;
     }
 
+    
+    /* Color scheme applies to all screens like wallpaper */
+    body.has-colorscheme #screen-transactions h1,
+    body.has-colorscheme #screen-transactions h2,
+    body.has-colorscheme #screen-analytics h1,
+    body.has-colorscheme #screen-analytics h2 {
+      text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    }
+    html.dark body.has-colorscheme #screen-transactions h1,
+    html.dark body.has-colorscheme #screen-analytics h1 {
+      color: #fff !important;
+    }
+    html:not(.dark) body.has-colorscheme #screen-transactions h1,
+    html:not(.dark) body.has-colorscheme #screen-analytics h1 {
+      color: #0f172a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.6);
+    }
+    body.has-colorscheme.cards-glass .card-surface .text-main {
+      color: #ffffff !important;
+    }
+    html:not(.dark) body.has-colorscheme.cards-glass .card-surface .text-main {
+      color: #0f172a !important;
+    }
+    body.has-colorscheme.cards-glass .card-surface .text-muted {
+      color: rgba(248,250,252,0.82) !important;
+    }
+    html:not(.dark) body.has-colorscheme.cards-glass .card-surface .text-muted {
+      color: #475569 !important;
+    }
+
+    
+    body.has-colorscheme #screen-home,
+    body.has-colorscheme #screen-transactions,
+    body.has-colorscheme #screen-analytics,
+    body.has-colorscheme #app {
+      background: transparent !important;
+    }
+
     .progress-bar { height: 6px; border-radius: 99px; background: var(--card-border); overflow: hidden; }
     .progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
     .hidden { display: none !important; pointer-events: none !important; }
@@ -1796,11 +1834,13 @@
               <span class="text-xs text-muted">Готовые фоны →</span>
             </button>
             <div id="color-schemes-section" class="input-surface rounded-xl px-4 py-3">
-              <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center justify-between mb-3">
                 <span class="font-medium">Цветовая схема</span>
-                <span class="text-[10px] text-muted">Без фона</span>
+                <button id="toggle-colorscheme" type="button" class="w-12 h-7 rounded-full bg-slate-600 relative transition-colors">
+                  <span class="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white transition-transform"></span>
+                </button>
               </div>
-              <div id="color-schemes-grid" class="grid grid-cols-3 gap-2"></div>
+              <div id="color-schemes-grid" class="grid grid-cols-3 gap-2 hidden"></div>
             </div>
           </div>
 
@@ -2012,7 +2052,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.20.1</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.20.3</p>
         </div>
       </div>
     </div>
