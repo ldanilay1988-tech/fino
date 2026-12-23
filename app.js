@@ -260,6 +260,7 @@ function loadData() {
     console.error(e);
     state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
   }
+  document.body.classList.remove('has-colorscheme');
   applyTheme();
   applyFontScale();
   applyBudgetCols();
@@ -1712,7 +1713,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v32042-share');
+    var cache = await caches.open('fino-v32052-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -2010,12 +2011,12 @@ function applyWallpaper() {
     layer.classList.add('hidden');
     document.body.classList.remove('has-wallpaper');
     document.body.classList.remove('light-wallpaper');
-    img.style.cssText = 'position:absolute;inset:0;background-image:none;';
-    // Restore theme background or color scheme
+    document.body.classList.remove('has-colorscheme');
+    img.style.cssText = 'position:absolute;inset:0;background:none;background-image:none;';
+    // Restore theme background
     const isDark = state.theme === 'dark';
     document.body.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
-      document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
-    }
+    document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
     // Update bottom fill
     const fill = document.getElementById('ios-bottom-fill');
     if (fill) fill.style.background = isDark ? '#0f172a' : '#f1f5f9';
