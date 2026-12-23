@@ -1711,7 +1711,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319912-share');
+    var cache = await caches.open('fino-v319922-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -1853,6 +1853,11 @@ function applyTheme() {
   const isDark = state.theme === 'dark';
   document.documentElement.classList.toggle('dark', isDark);
   document.body.classList.toggle('dark', isDark);
+  // Set body background based on theme when no wallpaper
+  const hasWp = document.body.classList.contains('has-wallpaper');
+  if (!hasWp) {
+    document.body.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+  }
   syncHomeHeaderColors();
 
   const darkBtn = document.getElementById('theme-dark');
