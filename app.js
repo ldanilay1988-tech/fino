@@ -1514,7 +1514,7 @@ function applyBackupData(data) {
   try { applyBudgetCols(); } catch (e) {}
   try { applyCardOpacity(); } catch (e) {}
     try { applySummaryLayout(); } catch (e) {}
-  try { applyWallpaper(); syncOpacitySliderLock(); } catch (e) {}
+  try { applyWallpaper(); syncOpacitySliderLock(); syncWallpaperToggle(); } catch (e) {}
   try { var r = document.getElementById('opacity-range'); if (r && state.cardOpacity !== undefined) r.value = String(Math.round(state.cardOpacity * 100)); } catch (e) {}
   try { applyHapticToggle(); } catch (e) {}
   try { applyGreeting(); } catch (e) {}
@@ -1711,7 +1711,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319932-share');
+    var cache = await caches.open('fino-v319942-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -4722,18 +4722,38 @@ document.addEventListener('DOMContentLoaded', () => {
     applyWallpaper();
   });
   document.getElementById('blur-range')?.addEventListener('change', () => saveData());
-  document.getElementById('btn-remove-wallpaper')?.addEventListener('click', () => {
-    state.wallpaper = null;
-    state.wallpaperBlur = 0;
-    state.cardOpacity = 1;
-    try { localStorage.setItem('fino-card-opacity', '1'); } catch (e) {}
-    try { localStorage.removeItem(STORAGE_KEY + '_wp'); } catch (e) {}
-    applyCardOpacity();
+  document.getElementById('toggle-wallpaper')?.addEventListener('click', () => {
+    const hasWp = !!(state.wallpaper);
+    if (hasWp) {
+      // Turn off
+      state.wallpaper = null;
+      state.wallpaperBlur = 0;
+      state.cardOpacity = 1;
+      try { localStorage.setItem('fino-card-opacity', '1'); } catch (e) {}
+      try { localStorage.removeItem(STORAGE_KEY + '_wp'); } catch (e) {}
+    } else {
+      // Turn on - select first preset
+      if (BG_PRESETS.length) state.wallpaper = BG_PRESETS[0].id;
+    }
     saveData();
     applyWallpaper();
     syncOpacitySliderLock();
-    closeModal('modal-wallpaper');
+    syncWallpaperToggle();
+    renderBgPresets();
   });
+  
+  function syncWallpaperToggle() {
+    const btn = document.getElementById('toggle-wallpaper');
+    const grid = document.getElementById('bg-presets-grid');
+    const hasWp = !!(state.wallpaper);
+    if (btn) {
+      btn.className = 'w-12 h-7 rounded-full relative transition-colors ' + (hasWp ? 'bg-primary-600' : 'bg-slate-600');
+      const dot = btn.querySelector('span');
+      if (dot) dot.style.transform = hasWp ? 'translateX(20px)' : 'translateX(0)';
+    }
+    if (grid) grid.classList.toggle('hidden', !hasWp);
+  }
+  window.syncWallpaperToggle = syncWallpaperToggle;
 
   document.getElementById('btn-manage-accounts')?.addEventListener('click', () => {
     renderManageAccounts();
