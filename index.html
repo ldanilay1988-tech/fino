@@ -1388,13 +1388,11 @@
     #input-amount:focus { outline: none; }
 
     #calc-keypad { touch-action: manipulation; }
-    #calc-keypad 
-
-    
-    
-    
-    
-    catch(e){console.error(e)} return false;">
+    #calc-keypad .calc-btn { touch-action: manipulation; }
+  </style>
+</head>
+<body>
+    <button type="button" onclick="try{shareToTelegram()}catch(e){console.error(e)} return false;">
               <div class="text-left">
                 <span class="font-medium block">Отправить в Telegram</span>
                 <span class="text-xs text-muted">Файл JSON → на другом телефоне: из файла</span>
