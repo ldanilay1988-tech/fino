@@ -179,6 +179,7 @@ let state = {
   wallpaper: null, // dataURL
   wallpaperBlur: 0,
   cardOpacity: 0.55,
+  colorScheme: null, // id of color scheme when no wallpaper
   haptic: false,
   summarySecondary: 'year',
   summaryOrder: 'month_first',
@@ -229,6 +230,7 @@ function loadData() {
       state.wallpaper = wpKey || null;
       if (data.wallpaperBlur !== undefined) state.wallpaperBlur = data.wallpaperBlur;
       if (data.cardOpacity !== undefined) state.cardOpacity = data.cardOpacity;
+      if (data.colorScheme !== undefined) state.colorScheme = data.colorScheme;
       if (data.haptic !== undefined) state.haptic = !!data.haptic;
       try { var hRaw = localStorage.getItem('fino-haptic'); if (hRaw === '1') state.haptic = true; else if (hRaw === '0') state.haptic = false; } catch (e) {}
       try {
@@ -284,6 +286,7 @@ function saveData() {
       budgetCols: state.budgetCols,
       wallpaperBlur: state.wallpaperBlur,
       cardOpacity: state.cardOpacity,
+      colorScheme: state.colorScheme,
       haptic: !!state.haptic,
       summarySecondary: state.summarySecondary || 'year',
       summaryOrder: state.summaryOrder || 'month_first',
@@ -1712,7 +1715,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319972-share');
+    var cache = await caches.open('fino-v319982-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -1857,8 +1860,12 @@ function applyTheme() {
   // Set body background based on theme when no wallpaper
   const hasWp = document.body.classList.contains('has-wallpaper');
   if (!hasWp) {
-    document.body.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
-    document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+    if (state.colorScheme) {
+      applyColorScheme();
+    } else {
+      document.body.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+      document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+    }
   } else {
     document.body.style.backgroundColor = '';
     document.documentElement.style.backgroundColor = '';
@@ -2013,10 +2020,14 @@ function applyWallpaper() {
     document.body.classList.remove('has-wallpaper');
     document.body.classList.remove('light-wallpaper');
     img.style.cssText = 'position:absolute;inset:0;background-image:none;';
-    // Restore theme background
+    // Restore theme background or color scheme
     const isDark = state.theme === 'dark';
-    document.body.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
-    document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+    if (state.colorScheme) {
+      applyColorScheme();
+    } else {
+      document.body.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+      document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+    }
     // Update bottom fill
     const fill = document.getElementById('ios-bottom-fill');
     if (fill) fill.style.background = isDark ? '#0f172a' : '#f1f5f9';
@@ -4597,6 +4608,8 @@ document.addEventListener('DOMContentLoaded', () => {
   loadData();
   try { state.blockOrder = normalizeBlockOrder(state.blockOrder); } catch (e) {}
   try { rollBudgetPeriods(); renderAll(); } catch (e) { console.error('renderAll', e); }
+  try { if (window.syncWallpaperToggle) window.syncWallpaperToggle(); } catch (e) {}
+  try { applyColorScheme(); renderColorSchemes(); } catch (e) {}
   // sheet actions built on open
 
   // Ensure all modals start non-interactive when hidden
@@ -4765,8 +4778,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (dot) dot.style.transform = hasWp ? 'translateX(20px)' : 'translateX(0)';
     }
     if (grid) grid.classList.toggle('hidden', !hasWp);
+    // Show/hide color schemes based on wallpaper
+    const csSection = document.getElementById('color-schemes-section');
+    if (csSection) csSection.classList.toggle('hidden', hasWp);
+    if (!hasWp) renderColorSchemes();
   }
   window.syncWallpaperToggle = syncWallpaperToggle;
+
+  // Color scheme clicks
+  document.getElementById('color-schemes-grid')?.addEventListener('click', function(e) {
+    const btn = e.target.closest('[data-color-scheme]');
+    if (!btn) return;
+    const id = btn.dataset.colorScheme;
+    setColorScheme(state.colorScheme === id ? null : id);
+  });
 
   document.getElementById('btn-manage-accounts')?.addEventListener('click', () => {
     renderManageAccounts();
