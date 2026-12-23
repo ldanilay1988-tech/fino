@@ -1711,7 +1711,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319922-share');
+    var cache = await caches.open('fino-v319932-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -1857,6 +1857,10 @@ function applyTheme() {
   const hasWp = document.body.classList.contains('has-wallpaper');
   if (!hasWp) {
     document.body.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+    document.documentElement.style.backgroundColor = isDark ? '#0f172a' : '#f1f5f9';
+  } else {
+    document.body.style.backgroundColor = '';
+    document.documentElement.style.backgroundColor = '';
   }
   syncHomeHeaderColors();
 
@@ -4723,6 +4727,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.wallpaperBlur = 0;
     state.cardOpacity = 1;
     try { localStorage.setItem('fino-card-opacity', '1'); } catch (e) {}
+    try { localStorage.removeItem(STORAGE_KEY + '_wp'); } catch (e) {}
     applyCardOpacity();
     saveData();
     applyWallpaper();
