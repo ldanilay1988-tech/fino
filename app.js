@@ -1715,7 +1715,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319982-share');
+    var cache = await caches.open('fino-v319992-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -1818,6 +1818,7 @@ function isLightWallpaper() {
 
 function syncHomeHeaderColors() {
   const hasWp = document.body.classList.contains('has-wallpaper');
+  const hasCs = document.body.classList.contains('has-colorscheme');
   const isDark = document.documentElement.classList.contains('dark') || state.theme === 'dark';
   const lightWp = hasWp && isLightWallpaper();
   document.body.classList.toggle('light-wallpaper', !!lightWp);
@@ -1831,6 +1832,16 @@ function syncHomeHeaderColors() {
     color = '#ffffff';
     subColor = 'rgba(255,255,255,0.85)';
     shadow = '0 1px 4px rgba(0,0,0,0.4)';
+  } else if (hasCs && !isDark) {
+    // Light color scheme - dark text
+    color = '#0f172a';
+    subColor = '#475569';
+    shadow = '0 1px 2px rgba(255,255,255,0.5)';
+  } else if (hasCs && isDark) {
+    // Dark color scheme - light text
+    color = '#ffffff';
+    subColor = 'rgba(255,255,255,0.85)';
+    shadow = '0 1px 3px rgba(0,0,0,0.4)';
   } else if (isDark) {
     color = '#f8fafc';
     subColor = '#94a3b8';
@@ -4608,8 +4619,6 @@ document.addEventListener('DOMContentLoaded', () => {
   loadData();
   try { state.blockOrder = normalizeBlockOrder(state.blockOrder); } catch (e) {}
   try { rollBudgetPeriods(); renderAll(); } catch (e) { console.error('renderAll', e); }
-  try { if (window.syncWallpaperToggle) window.syncWallpaperToggle(); } catch (e) {}
-  try { applyColorScheme(); renderColorSchemes(); } catch (e) {}
   // sheet actions built on open
 
   // Ensure all modals start non-interactive when hidden
@@ -4935,6 +4944,9 @@ window.addEventListener('orientationchange', function() { setTimeout(fixIosViewp
 document.addEventListener('visibilitychange', function() {
   if (document.visibilityState === 'visible') setTimeout(fixIosViewportGap, 50);
 });
+
+try { if (window.syncWallpaperToggle) window.syncWallpaperToggle(); } catch (e) {}
+try { applyColorScheme(); renderColorSchemes(); } catch (e) {}
 
 window.openBudgetAnalytics = openBudgetAnalytics;
 window.openAddAccount = openAddAccount;

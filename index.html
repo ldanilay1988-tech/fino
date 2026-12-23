@@ -105,7 +105,7 @@
       -webkit-backdrop-filter: none !important;
       box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
     }
-    body.has-wallpaper .card-surface {
+    body.has-wallpaper .card-surface, body.has-colorscheme .card-surface {
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
     }
     .text-main { color: var(--text) !important; }
@@ -125,23 +125,40 @@
       background: var(--card) !important;
       border-color: var(--card-border) !important;
     }
-    body.has-wallpaper .header-surface {
+    body.has-wallpaper .header-surface, body.has-colorscheme .header-surface {
       background: transparent !important;
     }
-    html:not(.dark) body.has-wallpaper .header-surface {
+    html:not(.dark) body.has-wallpaper .header-surface, body.has-colorscheme .header-surface {
       background: rgba(255,255,255,0.4) !important;
     }
-    body.has-wallpaper .header-surface h1,
-    body.has-wallpaper .header-surface p {
+    body.has-wallpaper .header-surface h1, body.has-colorscheme .header-surface h1,
+    body.has-wallpaper .header-surface p, body.has-colorscheme .header-surface p {
       color: #fff !important;
       text-shadow: 0 1px 3px rgba(0,0,0,0.45);
     }
-    html:not(.dark) body.has-wallpaper .header-surface h1,
-    html:not(.dark) body.has-wallpaper .header-surface p {
+    html:not(.dark) body.has-wallpaper .header-surface h1, html:not(.dark) body.has-colorscheme .header-surface h1, body.has-colorscheme .header-surface h1,
+    html:not(.dark) body.has-wallpaper .header-surface p, body.has-colorscheme .header-surface p {
       color: #0f172a !important;
       text-shadow: 0 1px 2px rgba(255,255,255,0.7);
     }
   
+    
+    /* Light color scheme - dark text */
+    html:not(.dark) body.has-colorscheme #screen-home h2,
+    html:not(.dark) body.has-colorscheme #screen-home > header h1 {
+      color: #0f172a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.6);
+    }
+    html:not(.dark) body.has-colorscheme #screen-home > header svg {
+      color: #0f172a !important;
+    }
+    html:not(.dark) body.has-colorscheme.cards-glass .card-surface .text-main {
+      color: #0f172a !important;
+    }
+    html:not(.dark) body.has-colorscheme.cards-glass .card-surface .text-muted {
+      color: #475569 !important;
+    }
+
     .progress-bar { height: 6px; border-radius: 99px; background: var(--card-border); overflow: hidden; }
     .progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
     .hidden { display: none !important; pointer-events: none !important; }
@@ -155,35 +172,35 @@
     #home-budgets-list > * { min-width: 0; }
 
     /* Readable labels over wallpaper */
-    body.has-wallpaper #screen-home h2 {
+    body.has-wallpaper #screen-home h2, body.has-colorscheme #screen-home h2 {
       color: #fff !important;
       text-shadow: 0 1px 4px rgba(0,0,0,0.45);
     }
-    body.has-wallpaper #screen-home #btn-all-budgets,
-    body.has-wallpaper #screen-home a,
-    body.has-wallpaper #screen-home button.text-primary-400,
-    body.has-wallpaper #screen-home .text-primary-400 {
+    body.has-wallpaper #screen-home #btn-all-budgets, body.has-colorscheme #screen-home #btn-all-budgets,
+    body.has-wallpaper #screen-home a, body.has-colorscheme #screen-home a,
+    body.has-wallpaper #screen-home button.text-primary-400, body.has-colorscheme #screen-home button.text-primary-400,
+    body.has-wallpaper #screen-home .text-primary-400, body.has-colorscheme #screen-home .text-primary-400 {
       color: #e0f2fe !important;
       text-shadow: 0 1px 3px rgba(0,0,0,0.4);
     }
-    body.has-wallpaper #screen-home > header h1 {
+    body.has-wallpaper #screen-home > header h1, body.has-colorscheme #screen-home > header h1 {
       color: #fff !important;
       text-shadow: 0 1px 4px rgba(0,0,0,0.4);
     }
-    body.has-wallpaper #screen-home > header svg {
+    body.has-wallpaper #screen-home > header svg, body.has-colorscheme #screen-home > header svg {
       color: #fff !important;
       filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
     }
 
 
     /* Card text: glass (transparent) vs solid (opaque) */
-    body.has-wallpaper.cards-glass .card-surface {
+    body.has-wallpaper.cards-glass .card-surface, body.has-colorscheme.cards-glass .card-surface {
       color: #f8fafc;
     }
-    body.has-wallpaper.cards-glass .card-surface .text-main {
+    body.has-wallpaper.cards-glass .card-surface .text-main, body.has-colorscheme.cards-glass .card-surface .text-main {
       color: #ffffff !important;
     }
-    body.has-wallpaper.cards-glass .card-surface .text-muted {
+    body.has-wallpaper.cards-glass .card-surface .text-muted, body.has-colorscheme.cards-glass .card-surface .text-muted {
       color: rgba(248, 250, 252, 0.82) !important;
     }
     body.has-wallpaper.cards-glass #card-month .text-muted,
@@ -1995,7 +2012,7 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.98</p>
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.99</p>
         </div>
       </div>
     </div>
