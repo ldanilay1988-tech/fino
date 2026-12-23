@@ -1,4 +1,4 @@
-const CACHE = 'fino-v31994';
+const CACHE = 'fino-v31995';
 const ASSETS = ['./', './index.html', './app.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

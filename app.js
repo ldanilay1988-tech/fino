@@ -224,8 +224,9 @@ function loadData() {
       if (data.theme) state.theme = data.theme;
       if (data.fontScale) state.fontScale = data.fontScale === 'xs' ? 'sm' : data.fontScale;
       if (data.budgetCols) state.budgetCols = data.budgetCols;
-      if (data.wallpaper !== undefined) state.wallpaper = data.wallpaper;
-      else state.wallpaper = localStorage.getItem(STORAGE_KEY + '_wp') || null;
+      // Wallpaper stored separately — only load if key exists
+      var wpKey = localStorage.getItem(STORAGE_KEY + '_wp');
+      state.wallpaper = wpKey || null;
       if (data.wallpaperBlur !== undefined) state.wallpaperBlur = data.wallpaperBlur;
       if (data.cardOpacity !== undefined) state.cardOpacity = data.cardOpacity;
       if (data.haptic !== undefined) state.haptic = !!data.haptic;
@@ -1711,7 +1712,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319942-share');
+    var cache = await caches.open('fino-v319952-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
