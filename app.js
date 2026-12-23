@@ -1711,7 +1711,7 @@ async function loadSharedFileIfAny() {
   try {
     var params = new URLSearchParams(location.search);
     if (params.get('shared') !== '1') return;
-    var cache = await caches.open('fino-v319902-share');
+    var cache = await caches.open('fino-v319912-share');
     var res = await cache.match('shared-file');
     if (!res) return;
     var blob = await res.blob();
@@ -1996,11 +1996,13 @@ function applyWallpaper() {
   } else {
     layer.classList.add('hidden');
     document.body.classList.remove('has-wallpaper');
+    document.body.classList.remove('light-wallpaper');
     document.body.style.backgroundColor = '';
     img.style.cssText = 'position:absolute;inset:0;';
   }
   try { renderBgPresets(); } catch (e) {}
   try { syncHomeHeaderColors(); } catch (e) {}
+  try { applyTheme(); } catch (e) {}
 }
 
 function renderBgPresets() {
@@ -2416,6 +2418,7 @@ function saveDebt() {
 
   saveData();
   closeModal('modal-debt');
+  try { hardUnlockBody(); } catch (e) {}
   renderHomeDebts();
   renderAccounts();
   renderSummaries();
