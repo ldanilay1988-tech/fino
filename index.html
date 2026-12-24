@@ -1,712 +1,2568 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Мой мир</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Мой мир">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef0f8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07080d">
-<meta name="claude:search" content="Конструктор путеводителей для путешествий на русском. Поездки показаны карточками по алфавиту, внутри места с фото, координатами и отметками о посещении, настройки темы и вида, резервная копия. Карточка зеленеет, когда посещено заданный в настройках процент мест. Стеклянный дизайн в стиле iOS.">
-<style>
-:root{--bg:#eef0f8;--glass:rgba(255,255,255,.62);--edge:rgba(255,255,255,.9);--ink:#10131c;--mute:#5d6274;--blue:#0066e0;--green:rgba(48,190,90,.38);--a:#9fd0ff;--b:#ffc2dc;--c:#ffe3a3;color-scheme:light;box-sizing:border-box}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07080d;--glass:rgba(40,44,60,.62);--edge:rgba(255,255,255,.16);--ink:#f4f5fa;--mute:#a7acbf;--blue:#6fb4ff;--green:rgba(48,209,88,.34);--a:#143a6b;--b:#551f45;--c:#4a3812;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#07080d;--glass:rgba(40,44,60,.62);--edge:rgba(255,255,255,.16);--ink:#f4f5fa;--mute:#a7acbf;--blue:#6fb4ff;--green:rgba(48,209,88,.34);--a:#143a6b;--b:#551f45;--c:#4a3812;color-scheme:dark}
-*{box-sizing:border-box}
-html{min-height:100%;background:var(--bg);overscroll-behavior-y:auto;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:var(--bg);position:relative;overflow-x:hidden;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}
-main{transform:translateZ(0)}
-main{max-width:720px;margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
-h1{font-size:34px;letter-spacing:-.02em;margin:4px 0}
-.mute{color:var(--mute);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:20px}
-.grid.s{grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:10px}.grid.l{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.glass{background:var(--glass);border:1px solid var(--edge);border-radius:26px;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 var(--edge),0 10px 30px rgba(20,30,70,.12)}
-.glass.done{background:var(--green);border-color:#30be5a}
-button,input,textarea,a.btn{font:inherit;color:inherit}
-button,a.btn{background:var(--glass);border:1px solid var(--edge);border-radius:99px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
-.blue{background:var(--accent,#0066e0);color:#fff;border-color:var(--accent,#0066e0);font-weight:600}
-.card{aspect-ratio:4/5;border-radius:26px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:6px;overflow:hidden}
-.cover{flex:1;min-height:0;width:100%;border-radius:18px;object-fit:cover;display:grid;place-items:center;font-size:42px;font-weight:700;background:linear-gradient(140deg,var(--a),var(--b))}
-.card b{font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.fab{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;padding:14px 24px;box-shadow:0 8px 24px rgba(0,80,200,.35)}
-input:not([type=checkbox]):not([type=file]),textarea{width:100%;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;margin-top:8px}
-.title{font-size:24px!important;font-weight:700}
-.place{padding:14px;margin-top:14px}
-.place>img{width:100%;max-height:260px;object-fit:cover;border-radius:18px;margin-top:8px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.check{display:flex;gap:10px;align-items:center;font-weight:600}
-.check input{width:24px;height:24px;accent-color:#30be5a}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.grid.list{grid-template-columns:1fr}
-.list .card{aspect-ratio:auto;flex-direction:row;align-items:center;gap:14px}
-.list .cover{flex:none;width:64px;height:64px;font-size:26px}
-.info{display:flex;flex-direction:column;min-width:0}
-.s .card{border-radius:18px;padding:6px}.s .cover{border-radius:13px;font-size:28px}.s .card b{font-size:14px}.s .card .mute{font-size:11px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.gear{width:46px;height:46px;padding:0;display:grid;place-items:center;flex:none}
-.hero{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:26px;margin-top:12px}
-:root[data-scheme="sea"]{--accent:#00736b;--a:rgba(0,190,200,.42);--b:rgba(0,120,255,.32);--c:rgba(60,220,160,.3)}
-:root[data-scheme="sunset"]{--accent:#b83a0a;--a:rgba(255,120,40,.42);--b:rgba(255,60,130,.32);--c:rgba(255,200,40,.3)}
-:root[data-scheme="forest"]{--accent:#2e7031;--a:rgba(60,170,80,.42);--b:rgba(170,200,40,.32);--c:rgba(0,150,130,.3)}
-:root[data-scheme="lavender"]{--accent:#6d3fc4;--a:rgba(150,100,255,.42);--b:rgba(230,110,220,.32);--c:rgba(100,150,255,.3)}
-:root[data-scheme="mint"]{--accent:#0a7a55;--a:rgba(80,230,180,.42);--b:rgba(140,240,220,.32);--c:rgba(190,240,120,.3)}
-:root[data-scheme="rose"]{--accent:#b8285f;--a:rgba(255,110,160,.42);--b:rgba(255,170,190,.32);--c:rgba(240,140,220,.3)}
-:root[data-scheme="gold"]{--accent:#8a5a00;--a:rgba(255,200,40,.42);--b:rgba(255,160,40,.32);--c:rgba(240,220,120,.3)}
-:root[data-scheme="graphite"]{--accent:#4a5263;--a:rgba(130,140,160,.42);--b:rgba(170,175,190,.32);--c:rgba(100,110,135,.3)}
-:root[data-scheme="cherry"]{--accent:#a3122f;--a:rgba(220,30,70,.42);--b:rgba(150,20,90,.32);--c:rgba(255,110,90,.3)}
-main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-input:not([type=checkbox]):not([type=file]),textarea{font-size:var(--field,16px)}
-img{max-width:100%}
-body{overflow-wrap:anywhere}
-.card.glass.done{background:var(--glass);border:3px solid #30be5a;padding:8px}
-.s .card.glass.done{padding:4px}
-.pic{position:relative;flex:1;min-height:0;width:100%}
-.pic .cover{position:absolute;inset:0;height:100%}
-.list .pic{flex:none;width:64px;height:64px}
-.ring{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;padding:4px;display:grid;background:conic-gradient(#30be5a var(--p),rgba(255,255,255,.4) 0);box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.ring i{display:grid;place-items:center;border-radius:50%;background:rgba(10,14,24,.82);color:#fff;font:700 11px/1 system-ui,sans-serif}
-.done .ring i{background:#14702f}
-.s .ring,.list .ring{width:30px;height:30px;padding:3px;right:3px;top:3px}
-.s .ring i,.list .ring i{font-size:8px}
-.card{position:relative}
-.card .ring,.s .card .ring,.list .card .ring{top:50%;right:6px;transform:translateY(-50%)}
-.info{width:100%}
-.card .info b{display:block;max-width:100%;line-height:1.2}
-.list .card{padding-right:52px}
-.list .card.done{padding-right:50px}
-.list .info{flex:1;width:auto}
-.ring i{white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}
-.list .ring{width:44px;height:44px;padding:4px}
-.list .ring i{font-size:11px}
-.s .ring{width:36px;height:36px;padding:3px}
-.s .ring i{font-size:9px}
-.list .card,.list .card.done{padding-right:60px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 8px;margin-top:16px;text-align:center}
-.stats div{display:flex;flex-direction:column;min-width:0}
-.stats b{font-size:34px;line-height:1.1;color:var(--accent,#0066e0)}
-.stats span{font-size:13px;color:var(--mute)}
-:root[data-theme="dark"] .stats b{color:var(--ink)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .stats b{color:var(--ink)}}
-:root{--s1:.6;--s2:.12;--s3:.34;--hi:rgba(255,255,255,.95);--lo:rgba(255,255,255,.55);--glow:rgba(255,255,255,.55)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:.17;--s2:.04;--s3:.1;--hi:rgba(255,255,255,.45);--lo:rgba(255,255,255,.16);--glow:rgba(255,255,255,.08)}}
-:root[data-theme="dark"]{--s1:.17;--s2:.04;--s3:.1;--hi:rgba(255,255,255,.45);--lo:rgba(255,255,255,.16);--glow:rgba(255,255,255,.08)}
-body::before{content:"";position:fixed;left:-30%;right:-30%;top:calc(-30% - env(safe-area-inset-top,0px));bottom:-30%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 25% 30%,var(--a) 0 9%,transparent 19%),radial-gradient(circle at 75% 45%,var(--b) 0 11%,transparent 22%),radial-gradient(circle at 35% 68%,var(--c) 0 10%,transparent 21%),radial-gradient(circle at 70% 80%,var(--a) 0 8%,transparent 18%);animation:drift 14s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(6%,-4%) scale(1.08)}}
-@media(prefers-reduced-motion:reduce){body::before{animation:none}}
-.glass,.card.glass.done,button,a.btn{background:linear-gradient(135deg,rgba(255,255,255,var(--s1)),rgba(255,255,255,var(--s2)) 45%,rgba(255,255,255,var(--s3)));-webkit-backdrop-filter:blur(14px) saturate(220%) brightness(1.05);backdrop-filter:blur(14px) saturate(220%) brightness(1.05);box-shadow:inset 1.5px 2px 1px -1px var(--hi),inset -1.5px -2px 1px -1px var(--lo),inset 0 0 22px var(--glow),0 14px 34px rgba(20,30,80,.2)}
-.blue{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%),var(--accent,#0066e0);border-color:rgba(255,255,255,.55)}
-@supports(background:color-mix(in srgb,red 50%,transparent)){.blue{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%),color-mix(in srgb,var(--accent,#0066e0) 82%,transparent)}}
-button:active{transform:scale(.97)}
-.fab:active{transform:translateX(-50%) scale(.97)}
-.grid:not(.list) .card .ring{top:auto;right:14px;bottom:10px;transform:none;width:auto;height:auto;padding:0;background:none;box-shadow:none}
-.grid:not(.list) .ring i{background:none;color:var(--ink);font-size:17px}
-.grid:not(.list) .done .ring i{color:#1f9a48}
-.grid.s .card .ring{right:8px;bottom:6px}
-.grid.s .ring i{font-size:12px}
-.grid:not(.list) .card .mute{padding-right:46px}
-.grid.s .card .mute{padding-right:34px}
-.card .info .mute{display:block;white-space:nowrap;overflow:hidden}
-.grid:not(.list) .card .mute{padding-right:0;margin-right:46px}
-.grid.s .card .mute{margin-right:34px}
-.grid:not(.list) .card .ring i{font-size:15px}
-.grid.s .card .ring i{font-size:11px}
-.day-title{font-size:22px;margin:24px 0 0}
-.place>.row:first-child{margin:0 0 10px}
-.place select{font:inherit;font-size:16px;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:99px;padding:8px 12px;margin-left:auto}
-button:disabled{opacity:.35;cursor:default}
-/* body::after удалён, чтобы не было расслоения цветов при оттягивании */
-:root[data-scheme="off"]{--accent:#4a5263;--a:transparent;--b:transparent;--c:transparent}
-:root[data-scheme="midnight"][data-theme]{--bg:#0a1030;--accent:#3d5bd9;--a:rgba(70,100,255,.45);--b:rgba(150,70,220,.34);--c:rgba(0,150,220,.28)}
-:root[data-scheme="coal"][data-theme]{--bg:#000;--accent:#565d6b;--a:rgba(120,125,140,.28);--b:rgba(90,95,110,.24);--c:rgba(70,75,90,.24)}
-:root[data-scheme="emerald"][data-theme]{--bg:#04150f;--accent:#0f7a55;--a:rgba(0,190,130,.36);--b:rgba(0,120,140,.34);--c:rgba(120,190,60,.2)}
-:root[data-scheme="sand"][data-theme]{--bg:#f7f1e6;--accent:#8a6233;--a:rgba(225,190,130,.5);--b:rgba(230,160,120,.3);--c:rgba(200,190,150,.4)}
-:root[data-scheme="ice"][data-theme]{--bg:#f3f8fc;--accent:#2a6f97;--a:rgba(150,215,240,.45);--b:rgba(190,205,255,.4);--c:rgba(200,240,240,.45)}
-.card{overflow:hidden}
-.place textarea.name{min-height:0;resize:none;overflow:hidden;font-size:20px;font-weight:700;line-height:1.3}
-/* установленное приложение на iPhone: фон идёт под строку с часами без полосы/рамки */
-html.ios-app,html.ios-app body{background:var(--bg)}
-html.ios-app body::before{top:calc(-30% - env(safe-area-inset-top,0px))}
-.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.toggle-row>span{display:flex;flex-direction:column;gap:2px}
-.switch{position:relative;display:inline-block;width:52px;height:30px;flex:none;cursor:pointer}
-.switch input{opacity:0;width:0;height:0;position:absolute}
-.slider{position:absolute;inset:0;background:rgba(120,125,140,.35);border-radius:99px;transition:.2s;border:1px solid var(--edge)}
-.slider::before{content:"";position:absolute;height:24px;width:24px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.switch input:checked+.slider{background:var(--accent,#0066e0)}
-.switch input:checked+.slider::before{transform:translateX(22px)}
-.route-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.route-title{font-size:22px;margin:24px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.route-actions{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;width:100%;margin-top:6px}
-.route-actions button{white-space:nowrap;flex:1 1 auto;min-width:0;text-align:center;font-size:clamp(13px,3.6vw,16px);padding:8px 10px}
-.route-meta{font-size:13px;color:var(--mute);font-weight:400}
-.route-new{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.route-new input{flex:1;min-width:180px;margin-top:0}
-.place textarea.note-field{min-height:0;height:40px;resize:none;overflow:hidden;line-height:1.35}
-.app-version{margin-top:18px;text-align:center;font-size:12px;color:var(--mute)}
-@media print{button,.row{display:none!important}.check{display:flex}}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Фино" />
+  <meta name="application-name" content="Фино" />
+  <meta name="description" content="Фино — учёт финансов со счетами, доходами, расходами и переводами" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png" />
+  <title>Фино — Учёт финансов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1' },
+            surface: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html { --font-scale: 1; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: calc(16px * var(--font-scale, 1));
+    }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .slide-up { animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* ===== Theme variables ===== */
+    :root, .dark {
+      --bg: #020617;
+      --card: #0f172a;
+      --card-border: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --input-bg: #1e293b;
+      --header-bg: rgba(2, 6, 23, 0.72);
+    }
+    html:not(.dark) {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --input-bg: #f8fafc;
+      --header-bg: rgba(255, 255, 255, 0.72);
+    }
+    html, body {
+      overflow-x: hidden !important;
+      overflow-y: scroll !important;
+      height: auto !important;
+      max-height: none !important;
+      min-height: 100%;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: auto;
+    }
+    body { background: var(--bg); color: var(--text); }
+    .card-surface {
+      /* Liquid glass — lighter for scroll performance */
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    /* Solid cards: no blur (major scroll win) */
+    body.cards-solid .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    }
+    html.dark .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    html.dark body.cards-solid .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    }
+    body.has-wallpaper .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    }
+    .text-main { color: var(--text) !important; }
+    .text-muted { color: var(--text-muted) !important; }
+    .input-surface {
+      background: var(--input-bg) !important;
+      border-color: var(--card-border) !important;
+      color: var(--text) !important;
+    }
+    .header-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 92%), transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid color-mix(in srgb, var(--card-border) 50%, transparent);
+    }
+    .modal-surface {
+      background: var(--card) !important;
+      border-color: var(--card-border) !important;
+    }
+    body.has-wallpaper .header-surface {
+      background: transparent !important;
+    }
+    html:not(.dark) body.has-wallpaper .header-surface {
+      background: rgba(255,255,255,0.4) !important;
+    }
+    body.has-wallpaper .header-surface h1,
+    body.has-wallpaper .header-surface p {
+      color: #fff !important;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+    }
+    html:not(.dark) body.has-wallpaper .header-surface h1,
+    html:not(.dark) body.has-wallpaper .header-surface p {
+      color: #0f172a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.7);
+    }
+  
+    .progress-bar { height: 6px; border-radius: 99px; background: var(--card-border); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+    .hidden { display: none !important; pointer-events: none !important; }
+    .fit-line {
+      overflow: hidden;
+      white-space: nowrap;
+      min-width: 0;
+      max-width: 100%;
+      text-overflow: clip;
+    }
+    #home-budgets-list > * { min-width: 0; }
+
+    /* Readable labels over wallpaper */
+    body.has-wallpaper #screen-home h2 {
+      color: #fff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    }
+    body.has-wallpaper #screen-home #btn-all-budgets,
+    body.has-wallpaper #screen-home a,
+    body.has-wallpaper #screen-home button.text-primary-400,
+    body.has-wallpaper #screen-home .text-primary-400 {
+      color: #e0f2fe !important;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    body.has-wallpaper #screen-home > header h1 {
+      color: #fff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    body.has-wallpaper #screen-home > header svg {
+      color: #fff !important;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
+    }
+
+
+    /* Card text: glass (transparent) vs solid (opaque) */
+    body.has-wallpaper.cards-glass .card-surface {
+      color: #f8fafc;
+    }
+    body.has-wallpaper.cards-glass .card-surface .text-main {
+      color: #ffffff !important;
+    }
+    body.has-wallpaper.cards-glass .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.82) !important;
+    }
+    body.has-wallpaper.cards-glass #card-month .text-muted,
+    body.has-wallpaper.cards-glass #card-year .text-muted,
+    body.has-wallpaper.cards-glass #card-month span.font-semibold,
+    body.has-wallpaper.cards-glass #card-year span.font-semibold {
+      color: rgba(248, 250, 252, 0.88) !important;
+    }
+    body.has-wallpaper.cards-glass .card-surface p,
+    body.has-wallpaper.cards-glass .card-surface span.font-medium,
+    body.has-wallpaper.cards-glass .card-surface span.font-semibold {
+      color: #f8fafc;
+    }
+    body.has-wallpaper.cards-solid .card-surface {
+      color: #0a0a0a !important;
+    }
+    body.has-wallpaper.cards-solid .card-surface .text-main,
+    body.has-wallpaper.cards-solid .card-surface .text-muted,
+    body.has-wallpaper.cards-solid .card-surface p,
+    body.has-wallpaper.cards-solid .card-surface span,
+    body.has-wallpaper.cards-solid .card-surface div {
+      color: #0a0a0a !important;
+    }
+    body.has-wallpaper.cards-solid #card-month span,
+    body.has-wallpaper.cards-solid #card-year span,
+    body.has-wallpaper.cards-solid #card-month .text-muted,
+    body.has-wallpaper.cards-solid #card-year .text-muted {
+      color: #0a0a0a !important;
+    }
+    body.has-wallpaper.cards-solid #card-month p.text-muted,
+    body.has-wallpaper.cards-solid #card-year p.text-muted {
+      color: #0a0a0a !important;
+    }
+    /* amounts keep semantic colors */
+    body.has-wallpaper .card-surface .text-rose-400,
+    body.has-wallpaper .card-surface .text-rose-500 {
+      color: #f43f5e !important;
+    }
+    body.has-wallpaper .card-surface .text-emerald-500,
+    body.has-wallpaper .card-surface .text-emerald-400 {
+      color: #10b981 !important;
+    }
+    body.has-wallpaper #screen-home > header {
+      background: transparent !important;
+    }
+
+
+    /* Solid cards: black text everywhere (also without wallpaper) */
+    body.cards-solid .card-surface,
+    body.cards-solid .card-surface .text-main,
+    body.cards-solid .card-surface .text-muted,
+    body.cards-solid .card-surface p,
+    body.cards-solid .card-surface span:not(.text-emerald-500):not(.text-rose-500):not(.text-emerald-400):not(.text-rose-400) {
+      color: #0a0a0a !important;
+    }
+    body.cards-solid .card-surface .text-emerald-500,
+    body.cards-solid .card-surface .text-emerald-400 { color: #059669 !important; }
+    body.cards-solid .card-surface .text-rose-500,
+    body.cards-solid .card-surface .text-rose-400 { color: #e11d48 !important; }
+
+
+    /* Summary amounts: always keep green/red */
+    body.cards-solid #month-income,
+    body.cards-solid #year-income,
+    body.cards-solid #month-diff,
+    body.cards-solid #year-diff,
+    body.has-wallpaper.cards-solid #month-income,
+    body.has-wallpaper.cards-solid #year-income,
+    body.has-wallpaper.cards-solid #month-diff,
+    body.has-wallpaper.cards-solid #year-diff {
+      color: #059669 !important;
+    }
+    body.cards-solid #month-expense,
+    body.cards-solid #year-expense,
+    body.has-wallpaper.cards-solid #month-expense,
+    body.has-wallpaper.cards-solid #year-expense {
+      color: #e11d48 !important;
+    }
+    body.cards-glass #month-income,
+    body.cards-glass #year-income,
+    body.cards-glass #month-diff,
+    body.cards-glass #year-diff {
+      color: #34d399 !important;
+    }
+    body.cards-glass #month-expense,
+    body.cards-glass #year-expense {
+      color: #fb7185 !important;
+    }
+    /* Negative account balances */
+    body.cards-solid .card-surface .text-rose-400,
+    body.cards-solid .card-surface .text-rose-500,
+    body.has-wallpaper.cards-solid .card-surface .text-rose-400,
+    body.has-wallpaper.cards-solid .card-surface .text-rose-500 {
+      color: #e11d48 !important;
+    }
+    body.cards-solid .card-surface .text-emerald-400,
+    body.cards-solid .card-surface .text-emerald-500,
+    body.has-wallpaper.cards-solid .card-surface .text-emerald-400,
+    body.has-wallpaper.cards-solid .card-surface .text-emerald-500 {
+      color: #059669 !important;
+    }
+
+    #accounts-list > *,
+    #home-budgets-list > *,
+    #home-transactions-list > * {
+      min-width: 0;
+    }
+
+    /* FORCE summary amount colors (highest priority) */
+    #month-income, #year-income, #month-diff, #year-diff {
+      color: #059669 !important;
+    }
+    #month-expense, #year-expense {
+      color: #e11d48 !important;
+    }
+    body.cards-glass #month-income, body.cards-glass #year-income,
+    body.cards-glass #month-diff, body.cards-glass #year-diff,
+    body.has-wallpaper.cards-glass #month-income, body.has-wallpaper.cards-glass #year-income,
+    body.has-wallpaper.cards-glass #month-diff, body.has-wallpaper.cards-glass #year-diff {
+      color: #34d399 !important;
+    }
+    body.cards-glass #month-expense, body.cards-glass #year-expense,
+    body.has-wallpaper.cards-glass #month-expense, body.has-wallpaper.cards-glass #year-expense {
+      color: #fb7185 !important;
+    }
+
+  
+    /* Dark theme + solid cards: light text (not black) */
+    html.dark body.cards-solid .card-surface,
+    html.dark body.cards-solid .card-surface .text-main,
+    html.dark body.cards-solid .card-surface .text-muted,
+    html.dark body.cards-solid .card-surface p,
+    html.dark body.cards-solid .card-surface span:not(.text-emerald-500):not(.text-rose-500):not(.text-emerald-400):not(.text-rose-400),
+    html.dark body.cards-solid .card-surface div {
+      color: #f1f5f9 !important;
+    }
+    html.dark body.has-wallpaper.cards-solid .card-surface,
+    html.dark body.has-wallpaper.cards-solid .card-surface .text-main,
+    html.dark body.has-wallpaper.cards-solid .card-surface .text-muted,
+    html.dark body.has-wallpaper.cards-solid .card-surface p,
+    html.dark body.has-wallpaper.cards-solid .card-surface span:not(.text-emerald-500):not(.text-rose-500):not(.text-emerald-400):not(.text-rose-400),
+    html.dark body.has-wallpaper.cards-solid .card-surface div {
+      color: #f1f5f9 !important;
+    }
+    html.dark body.cards-solid #card-month span,
+    html.dark body.cards-solid #card-year span,
+    html.dark body.cards-solid #card-month .text-muted,
+    html.dark body.cards-solid #card-year .text-muted,
+    html.dark body.cards-solid #card-month p.text-muted,
+    html.dark body.cards-solid #card-year p.text-muted {
+      color: #cbd5e1 !important;
+    }
+    /* amounts still green/red in dark solid */
+    html.dark #month-income, html.dark #year-income,
+    html.dark #month-diff, html.dark #year-diff {
+      color: #34d399 !important;
+    }
+    html.dark #month-expense, html.dark #year-expense {
+      color: #fb7185 !important;
+    }
+    html.dark body.cards-solid .card-surface .text-rose-400,
+    html.dark body.cards-solid .card-surface .text-rose-500 {
+      color: #fb7185 !important;
+    }
+    html.dark body.cards-solid .card-surface .text-emerald-400,
+    html.dark body.cards-solid .card-surface .text-emerald-500 {
+      color: #34d399 !important;
+    }
+
+  
+    /* No wallpaper: readable header */
+    body:not(.has-wallpaper) #screen-home > header h1 {
+      color: #0f172a !important;
+      text-shadow: none !important;
+    }
+    body:not(.has-wallpaper) #screen-home > header svg {
+      color: #0f172a !important;
+      filter: none !important;
+    }
+    html.dark body:not(.has-wallpaper) #screen-home > header h1 {
+      color: #f8fafc !important;
+    }
+    html.dark body:not(.has-wallpaper) #screen-home > header svg {
+      color: #f8fafc !important;
+    }
+
+  
+    /* Analytics: wallpaper visible, but cards always readable (ignore home glass text rules) */
+    #screen-analytics {
+      color: var(--text);
+      background: transparent !important;
+    }
+    body:not(.has-wallpaper) #screen-analytics {
+      background: var(--bg) !important;
+    }
+    #an-header {
+      background: transparent !important;
+      border: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      min-height: 0 !important;
+      padding-top: 0.35rem !important;
+      padding-bottom: 0.25rem !important;
+    }
+    #an-header h1 {
+      font-size: 1rem !important;
+      line-height: 1.2 !important;
+    }
+    #an-header button {
+      padding: 0.25rem !important;
+    }
+    body.has-wallpaper #an-header h1,
+    body.has-wallpaper #an-header button {
+      color: #ffffff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    body.light-wallpaper.has-wallpaper #an-header h1,
+    body.light-wallpaper.has-wallpaper #an-header button {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.35) !important;
+    }
+    body:not(.has-wallpaper) #an-header h1,
+    body:not(.has-wallpaper) #an-header button {
+      color: var(--text) !important;
+      text-shadow: none !important;
+    }
+    /* Analytics cards: same liquid glass + opacity as home */
+    #screen-analytics .card-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    }
+    body.cards-solid #screen-analytics .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08) !important;
+    }
+    html.dark #screen-analytics .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    /* Analytics text: depends on wallpaper brightness + theme
+       - dark wallpaper → white text (any theme)
+       - light wallpaper → black text (any theme)
+       - no wallpaper → follow theme */
+    /* No wallpaper: follow theme */
+    body:not(.has-wallpaper) #screen-analytics .card-surface,
+    body:not(.has-wallpaper) #screen-analytics .card-surface .text-main,
+    body:not(.has-wallpaper) #screen-analytics .card-surface p,
+    body:not(.has-wallpaper) #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body:not(.has-wallpaper) #screen-analytics .card-surface div,
+    body:not(.has-wallpaper) #screen-analytics .text-main {
+      color: var(--text) !important;
+    }
+    body:not(.has-wallpaper) #screen-analytics .text-muted,
+    body:not(.has-wallpaper) #screen-analytics .card-surface .text-muted {
+      color: var(--text-muted) !important;
+    }
+    /* Dark wallpaper (not light): always white text */
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface p,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface div,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #an-period-chips button.an-period:not(.bg-primary-600) {
+      color: #f8fafc !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .text-muted,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    /* Light wallpaper: always black text */
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface,
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface .text-main,
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface p,
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface div,
+    body.light-wallpaper.has-wallpaper #screen-analytics .text-main,
+    body.light-wallpaper.has-wallpaper #an-period-chips button.an-period:not(.bg-primary-600) {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.has-wallpaper #screen-analytics .text-muted,
+    body.light-wallpaper.has-wallpaper #screen-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    /* Period chips also glass */
+    #an-period-chips button.an-period:not(.bg-primary-600),
+    #an-period-chips .chip {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255,255,255,0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+    }
+    #an-period-chips button.active,
+    #an-period-chips button[aria-pressed="true"] {
+      background: #0284c7 !important;
+      color: #fff !important;
+    }
+    /* Amount colors */
+    #screen-analytics .text-emerald-400,
+    #screen-analytics .text-emerald-500,
+    #screen-analytics .card-surface .text-emerald-400,
+    #screen-analytics .card-surface .text-emerald-500,
+    body.has-wallpaper #screen-analytics .card-surface .text-emerald-500 {
+      color: #059669 !important;
+    }
+    #screen-analytics .text-rose-400,
+    #screen-analytics .text-rose-500,
+    #screen-analytics .card-surface .text-rose-400,
+    #screen-analytics .card-surface .text-rose-500,
+    body.has-wallpaper #screen-analytics .card-surface .text-rose-500 {
+      color: #e11d48 !important;
+    }
+    html.dark #screen-analytics .text-emerald-400,
+    html.dark #screen-analytics .text-emerald-500,
+    html.dark #screen-analytics .card-surface .text-emerald-400,
+    html.dark #screen-analytics .card-surface .text-emerald-500 {
+      color: #34d399 !important;
+    }
+    html.dark #screen-analytics .text-rose-400,
+    html.dark #screen-analytics .text-rose-500,
+    html.dark #screen-analytics .card-surface .text-rose-400,
+    html.dark #screen-analytics .card-surface .text-rose-500 {
+      color: #fb7185 !important;
+    }
+    #screen-analytics h1,
+    #screen-analytics h2,
+    #screen-analytics h3 {
+      color: var(--text);
+    }
+    body:not(.has-wallpaper) #screen-analytics h1,
+    body:not(.has-wallpaper) #screen-analytics h2,
+    body:not(.has-wallpaper) #screen-analytics h3 {
+      color: var(--text) !important;
+    }
+
+  
+    /* Transactions header — no bar, adaptive title color */
+    #screen-transactions > header,
+    #tx-header {
+      background: transparent !important;
+      border: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+    body.has-wallpaper #tx-header h1,
+    body.has-wallpaper #tx-header svg {
+      color: #ffffff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+    }
+    body:not(.has-wallpaper) #tx-header h1,
+    body:not(.has-wallpaper) #tx-header svg {
+      color: #0f172a !important;
+      text-shadow: none !important;
+      filter: none !important;
+    }
+    html.dark body:not(.has-wallpaper) #tx-header h1,
+    html.dark body:not(.has-wallpaper) #tx-header svg {
+      color: #f8fafc !important;
+    }
+
+  
+    /* Bright wallpaper: dark section titles / chrome (NOT summary amounts) */
+    body.light-wallpaper.has-wallpaper #screen-home h2 {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.35);
+    }
+    body.light-wallpaper.has-wallpaper #screen-home #btn-all-budgets,
+    body.light-wallpaper.has-wallpaper #screen-home a,
+    body.light-wallpaper.has-wallpaper #screen-home button.text-primary-400,
+    body.light-wallpaper.has-wallpaper #screen-home .text-primary-400 {
+      color: #0369a1 !important;
+      text-shadow: none;
+    }
+    body.light-wallpaper.has-wallpaper #screen-home > header h1,
+    body.light-wallpaper.has-wallpaper #screen-home > header svg {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.35) !important;
+      filter: none !important;
+    }
+    body.light-wallpaper.has-wallpaper #tx-header h1,
+    body.light-wallpaper.has-wallpaper #tx-header svg {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.35) !important;
+      filter: none !important;
+    }
+    /* Glass cards on bright wallpaper: dark text (except amounts) */
+    body.light-wallpaper.cards-glass .card-surface {
+      color: #0a0a0a;
+    }
+    body.light-wallpaper.cards-glass .card-surface .text-main,
+    body.light-wallpaper.cards-glass .card-surface .text-muted,
+    body.light-wallpaper.cards-glass .card-surface p {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.cards-glass .card-surface span.font-medium:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.cards-glass .card-surface span.font-semibold:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400) {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.cards-glass #card-month .text-muted,
+    body.light-wallpaper.cards-glass #card-year .text-muted {
+      color: #334155 !important;
+    }
+    /* Amounts always keep semantic colors on light wallpapers */
+    body.light-wallpaper .card-surface .text-emerald-500,
+    body.light-wallpaper .card-surface .text-emerald-400 {
+      color: #059669 !important;
+    }
+    body.light-wallpaper .card-surface .text-rose-500,
+    body.light-wallpaper .card-surface .text-rose-400 {
+      color: #e11d48 !important;
+    }
+    body.light-wallpaper #month-income,
+    body.light-wallpaper #year-income,
+    body.light-wallpaper #month-diff,
+    body.light-wallpaper #year-diff {
+      color: #059669 !important;
+    }
+    body.light-wallpaper #month-expense,
+    body.light-wallpaper #year-expense {
+      color: #e11d48 !important;
+    }
+
+  
+    /* Greeting typography — fixed to smallest settings size (sm), ignores global scale */
+    #home-greeting {
+      font-family: 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.03em;
+      font-size: 27.7px !important; /* 1.65rem at sm scale 1.05 */
+      line-height: 1.15 !important;
+    }
+    #home-subtitle {
+      font-size: 12.6px !important; /* text-xs at sm scale */
+      line-height: 1.3 !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #home-greeting,
+    body.has-wallpaper:not(.light-wallpaper) #home-subtitle,
+    body.has-wallpaper:not(.light-wallpaper) #btn-settings {
+      color: #ffffff !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+    body.light-wallpaper.has-wallpaper #home-greeting,
+    body.light-wallpaper.has-wallpaper #home-subtitle {
+      color: #0a0a0a !important;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.4);
+    }
+    body.light-wallpaper.has-wallpaper #btn-settings {
+      color: #0a0a0a !important;
+      border-color: rgba(0,0,0,0.15) !important;
+      background: rgba(255,255,255,0.45) !important;
+    }
+    body:not(.has-wallpaper) #home-greeting {
+      color: #0f172a !important;
+      text-shadow: none !important;
+    }
+    body:not(.has-wallpaper) #home-subtitle {
+      color: #64748b !important;
+      text-shadow: none !important;
+    }
+    body:not(.has-wallpaper) #btn-settings {
+      color: #0f172a !important;
+      border-color: rgba(15,23,42,0.12) !important;
+      background: rgba(15,23,42,0.06) !important;
+    }
+    html.dark body:not(.has-wallpaper) #home-greeting {
+      color: #f8fafc !important;
+    }
+    html.dark body:not(.has-wallpaper) #home-subtitle {
+      color: #94a3b8 !important;
+    }
+    html.dark body:not(.has-wallpaper) #btn-settings {
+      color: #f8fafc !important;
+      border-color: rgba(255,255,255,0.2) !important;
+      background: rgba(255,255,255,0.1) !important;
+    }
+    /* Bright themes: summary cards min 60% opacity */
+    body.light-wallpaper #card-month.card-surface,
+    body.light-wallpaper #card-year.card-surface {
+      background: color-mix(in srgb, var(--card) max(60%, var(--card-opacity-pct, 60%)), transparent) !important;
+      backdrop-filter: blur(12px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    }
+
+  
+    /* PWA / responsive shell — full width on phones; column only on large screens */
+    html, body {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 100%;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-sizing: border-box;
+    }
+    #app {
+      width: 100% !important;
+      max-width: 100% !important; /* phone / fino-single: edge to edge */
+      margin-left: auto;
+      margin-right: auto;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      box-sizing: border-box;
+    }
+    /* Desktop / tablet: centered app column (px so font-scale does not shrink width) */
+    @media (min-width: 768px) {
+      body {
+        background: var(--bg);
+      }
+      #app {
+        max-width: 512px !important;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.12);
+        min-height: 100dvh;
+      }
+    }
+
+    /* Analytics screen: same fit as main app (iOS PWA safe areas + desktop column) */
+    #screen-analytics {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      box-sizing: border-box;
+      background: transparent;
+    }
+    #screen-analytics > div {
+      width: 100%;
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      height: 100%;
+      max-height: 100%;
+    }
+    @media (min-width: 768px) {
+      #screen-analytics > div {
+        max-width: 512px !important;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.12);
+      }
+    }
+
+    /* Modals: full width on phone */
+    [id^="modal-"] > .absolute.bottom-0,
+    [id^="sheet-"] > .absolute.bottom-0 {
+      width: 100% !important;
+      max-width: 100% !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    @media (min-width: 768px) {
+      [id^="modal-"] > .absolute.bottom-0,
+      [id^="sheet-"] > .absolute.bottom-0 {
+        max-width: 512px !important;
+      }
+    }
+
+  
+    /* No horizontal pan in settings / modals */
+    #modal-settings,
+    #modal-settings > .absolute.bottom-0,
+    [id^="modal-"],
+    [id^="modal-"] > .absolute.bottom-0 {
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+    }
+    #modal-settings .p-5,
+    #modal-settings input,
+    #modal-settings select,
+    #modal-settings button,
+    #modal-settings .input-surface {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #input-user-name {
+      width: 100%;
+      min-width: 0;
+    }
+    body.modal-open {
+      overflow-x: hidden !important;
+    }
+
+  
+    /* Light themes: "Этот месяц / Этот год" titles black */
+    html:not(.dark) #card-month span.font-semibold.fit-line,
+    html:not(.dark) #card-year span.font-semibold.fit-line,
+    body.light-wallpaper #card-month span.font-semibold.fit-line,
+    body.light-wallpaper #card-year span.font-semibold.fit-line,
+    html:not(.dark) #card-month .text-muted.font-semibold,
+    html:not(.dark) #card-year .text-muted.font-semibold,
+    body.light-wallpaper #card-month .text-muted.font-semibold,
+    body.light-wallpaper #card-year .text-muted.font-semibold {
+      color: #0f172a !important;
+    }
+
+  
+    /* FINAL: summary titles Этот месяц / Этот год */
+    #card-month .summary-card-title,
+    #card-year .summary-card-title {
+      color: #0f172a !important;
+    }
+    html.dark #card-month .summary-card-title,
+    html.dark #card-year .summary-card-title {
+      color: #f8fafc !important;
+    }
+    body.light-wallpaper #card-month .summary-card-title,
+    body.light-wallpaper #card-year .summary-card-title,
+    html.dark body.light-wallpaper #card-month .summary-card-title,
+    html.dark body.light-wallpaper #card-year .summary-card-title,
+    body.cards-solid #card-month .summary-card-title,
+    body.cards-solid #card-year .summary-card-title,
+    html.dark body.cards-solid #card-month .summary-card-title,
+    html.dark body.cards-solid #card-year .summary-card-title {
+      color: #0f172a !important;
+    }
+    /* solid cards are light-colored → always black titles even in dark theme */
+    body.has-wallpaper.cards-glass:not(.light-wallpaper) #card-month .summary-card-title,
+    body.has-wallpaper.cards-glass:not(.light-wallpaper) #card-year .summary-card-title {
+      color: #f8fafc !important;
+    }
+    #card-month > div:first-child svg,
+    #card-year > div:first-child svg {
+      color: inherit !important;
+      stroke: currentColor !important;
+    }
+    #card-month > div:first-child,
+    #card-year > div:first-child {
+      color: inherit;
+    }
+    body.cards-solid #card-month > div:first-child,
+    body.cards-solid #card-year > div:first-child,
+    body.light-wallpaper #card-month > div:first-child,
+    body.light-wallpaper #card-year > div:first-child {
+      color: #0f172a !important;
+    }
+    body.has-wallpaper.cards-glass:not(.light-wallpaper) #card-month > div:first-child,
+    body.has-wallpaper.cards-glass:not(.light-wallpaper) #card-year > div:first-child,
+    html.dark body:not(.cards-solid):not(.light-wallpaper) #card-month > div:first-child,
+    html.dark body:not(.cards-solid):not(.light-wallpaper) #card-year > div:first-child {
+      color: #f8fafc !important;
+    }
+
+  
+    #input-amount {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      font-size: 24px; /* >= 16px prevents iOS zoom on focus */
+    }
+
+
+    /* Viewport + wallpaper stacking (Android Chrome + iOS PWA) */
+    html {
+      min-height: 100%;
+      min-height: -webkit-fill-available;
+      background: var(--bg, #020617);
+    }
+    body {
+      min-height: 100%;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      background: var(--bg, #020617);
+    }
+    /* When wallpaper is on: do NOT paint opaque body over the layer (Android issue) */
+    body.has-wallpaper {
+      background: transparent !important;
+    }
+    html:has(body.has-wallpaper) {
+      background: #0f172a; /* fallback while image loads */
+    }
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 100%;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    }
+    #wallpaper-layer {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 100dvh !important;
+      min-height: -webkit-fill-available !important;
+      z-index: 0 !important; /* above html/body bg, below #app */
+      pointer-events: none !important;
+      overflow: hidden !important;
+    }
+    #wallpaper-img, #wallpaper-overlay, #wallpaper-pattern {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    #ios-bottom-fill {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: max(34px, env(safe-area-inset-bottom, 0px));
+      background: var(--bg, #020617);
+      z-index: 0;
+      pointer-events: none;
+    }
+    body.has-wallpaper #ios-bottom-fill {
+      display: none;
+    }
+
+
+    /* Smooth collapse/expand of year summary (both directions) */
+    #yt-summary {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.38s ease,
+                  padding 0.42s ease,
+                  margin 0.42s ease;
+      overflow: hidden;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+      padding-bottom: 0.5rem;
+    }
+    #yt-summary > .yt-summary-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+    #yt-summary.yt-collapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin: 0 !important;
+      pointer-events: none;
+    }
+
+    /* Budget analytics: liquid glass + wallpaper text rules (same as analytics) */
+    #modal-budget-analytics .card-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    }
+    body.cards-solid #modal-budget-analytics .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08) !important;
+    }
+    html.dark #modal-budget-analytics .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface,
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface .text-main,
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface p,
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface div,
+    body:not(.has-wallpaper) #modal-budget-analytics .text-main {
+      color: var(--text) !important;
+    }
+    body:not(.has-wallpaper) #modal-budget-analytics .text-muted,
+    body:not(.has-wallpaper) #modal-budget-analytics .card-surface .text-muted {
+      color: var(--text-muted) !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface p,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface div,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .text-main {
+      color: #f8fafc !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .text-muted,
+    body.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface .text-main,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface p,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface div,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .text-main {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .text-muted,
+    body.light-wallpaper.has-wallpaper #modal-budget-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    #modal-budget-analytics .text-emerald-400,
+    #modal-budget-analytics .text-emerald-500,
+    #modal-budget-analytics .card-surface .text-emerald-400,
+    #modal-budget-analytics .card-surface .text-emerald-500 {
+      color: #059669 !important;
+    }
+    #modal-budget-analytics .text-rose-400,
+    #modal-budget-analytics .text-rose-500,
+    #modal-budget-analytics .card-surface .text-rose-400,
+    #modal-budget-analytics .card-surface .text-rose-500 {
+      color: #e11d48 !important;
+    }
+    html.dark #modal-budget-analytics .text-emerald-400,
+    html.dark #modal-budget-analytics .text-emerald-500,
+    html.dark #modal-budget-analytics .card-surface .text-emerald-400,
+    html.dark #modal-budget-analytics .card-surface .text-emerald-500 {
+      color: #34d399 !important;
+    }
+    html.dark #modal-budget-analytics .text-rose-400,
+    html.dark #modal-budget-analytics .text-rose-500,
+    html.dark #modal-budget-analytics .card-surface .text-rose-400,
+    html.dark #modal-budget-analytics .card-surface .text-rose-500 {
+      color: #fb7185 !important;
+    }
+    #modal-budget-analytics button[data-close] {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Light theme: same glass/solid text switch as home accounts */
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface,
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface .text-main,
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface p,
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface div,
+    html:not(.dark) body.cards-glass #screen-analytics .text-main,
+    html:not(.dark) body.cards-glass #an-period-chips button.an-period:not(.bg-primary-600) {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-glass #screen-analytics .text-muted,
+    html:not(.dark) body.cards-glass #screen-analytics .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface,
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface .text-main,
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface p,
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface div,
+    html:not(.dark) body.cards-solid #screen-analytics .text-main,
+    html:not(.dark) body.cards-solid #an-period-chips button.an-period:not(.bg-primary-600) {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-solid #screen-analytics .text-muted,
+    html:not(.dark) body.cards-solid #screen-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    /* Budget analytics: same light-theme glass/solid switch */
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface .text-main,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface p,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface div,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .text-main {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-glass #modal-budget-analytics .text-muted,
+    html:not(.dark) body.cards-glass #modal-budget-analytics .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface .text-main,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface p,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface div,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .text-main {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-solid #modal-budget-analytics .text-muted,
+    html:not(.dark) body.cards-solid #modal-budget-analytics .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+
+    /* Manage budgets: liquid glass + same text rules as budget analytics */
+    #modal-manage-budgets .card-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    }
+    body.cards-solid #modal-manage-budgets .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html.dark #modal-manage-budgets .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    body:not(.has-wallpaper) #modal-manage-budgets .card-surface,
+    body:not(.has-wallpaper) #modal-manage-budgets .card-surface .text-main,
+    body:not(.has-wallpaper) #modal-manage-budgets .card-surface p,
+    body:not(.has-wallpaper) #modal-manage-budgets .text-main {
+      color: var(--text) !important;
+    }
+    body:not(.has-wallpaper) #modal-manage-budgets .text-muted,
+    body:not(.has-wallpaper) #modal-manage-budgets .card-surface .text-muted {
+      color: var(--text-muted) !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #modal-manage-budgets .card-surface,
+    body.has-wallpaper:not(.light-wallpaper) #modal-manage-budgets .card-surface .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #modal-manage-budgets .card-surface p,
+    body.has-wallpaper:not(.light-wallpaper) #modal-manage-budgets .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.has-wallpaper:not(.light-wallpaper) #modal-manage-budgets .text-main {
+      color: #f8fafc !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #modal-manage-budgets .text-muted,
+    body.has-wallpaper:not(.light-wallpaper) #modal-manage-budgets .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    body.light-wallpaper.has-wallpaper #modal-manage-budgets .card-surface,
+    body.light-wallpaper.has-wallpaper #modal-manage-budgets .card-surface .text-main,
+    body.light-wallpaper.has-wallpaper #modal-manage-budgets .card-surface p,
+    body.light-wallpaper.has-wallpaper #modal-manage-budgets .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.has-wallpaper #modal-manage-budgets .text-main {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.has-wallpaper #modal-manage-budgets .text-muted,
+    body.light-wallpaper.has-wallpaper #modal-manage-budgets .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    html:not(.dark) body.cards-glass #modal-manage-budgets .card-surface,
+    html:not(.dark) body.cards-glass #modal-manage-budgets .card-surface .text-main,
+    html:not(.dark) body.cards-glass #modal-manage-budgets .card-surface p,
+    html:not(.dark) body.cards-glass #modal-manage-budgets .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-glass #modal-manage-budgets .text-main {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-glass #modal-manage-budgets .text-muted,
+    html:not(.dark) body.cards-glass #modal-manage-budgets .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    html:not(.dark) body.cards-solid #modal-manage-budgets .card-surface,
+    html:not(.dark) body.cards-solid #modal-manage-budgets .card-surface .text-main,
+    html:not(.dark) body.cards-solid #modal-manage-budgets .card-surface p,
+    html:not(.dark) body.cards-solid #modal-manage-budgets .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-solid #modal-manage-budgets .text-main {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-solid #modal-manage-budgets .text-muted,
+    html:not(.dark) body.cards-solid #modal-manage-budgets .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    #modal-manage-budgets .text-emerald-500,
+    #modal-manage-budgets .card-surface .text-emerald-500 { color: #059669 !important; }
+    #modal-manage-budgets .text-rose-400,
+    #modal-manage-budgets .card-surface .text-rose-400 { color: #e11d48 !important; }
+    html.dark #modal-manage-budgets .text-emerald-500,
+    html.dark #modal-manage-budgets .card-surface .text-emerald-500 { color: #34d399 !important; }
+    html.dark #modal-manage-budgets .text-rose-400,
+    html.dark #modal-manage-budgets .card-surface .text-rose-400 { color: #fb7185 !important; }
+
+    /* All operations: liquid glass + same text rules as analytics */
+    #screen-transactions {
+      background: transparent !important;
+    }
+    #screen-transactions .card-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    }
+    body.cards-solid #screen-transactions .card-surface {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html.dark #screen-transactions .card-surface {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    body:not(.has-wallpaper) #screen-transactions .card-surface,
+    body:not(.has-wallpaper) #screen-transactions .card-surface .text-main,
+    body:not(.has-wallpaper) #screen-transactions .card-surface p,
+    body:not(.has-wallpaper) #screen-transactions .text-main {
+      color: var(--text) !important;
+    }
+    body:not(.has-wallpaper) #screen-transactions .text-muted,
+    body:not(.has-wallpaper) #screen-transactions .card-surface .text-muted {
+      color: var(--text-muted) !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface p,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .text-main,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .tx-filter:not(.bg-primary-600) {
+      color: #f8fafc !important;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .text-muted,
+    body.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface,
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface .text-main,
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface p,
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.light-wallpaper.has-wallpaper #screen-transactions .text-main,
+    body.light-wallpaper.has-wallpaper #screen-transactions .tx-filter:not(.bg-primary-600) {
+      color: #0a0a0a !important;
+    }
+    body.light-wallpaper.has-wallpaper #screen-transactions .text-muted,
+    body.light-wallpaper.has-wallpaper #screen-transactions .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface,
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface .text-main,
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface p,
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-glass #screen-transactions .text-main,
+    html:not(.dark) body.cards-glass #screen-transactions .tx-filter:not(.bg-primary-600) {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-glass #screen-transactions .text-muted,
+    html:not(.dark) body.cards-glass #screen-transactions .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface,
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface .text-main,
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface p,
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    html:not(.dark) body.cards-solid #screen-transactions .text-main,
+    html:not(.dark) body.cards-solid #screen-transactions .tx-filter:not(.bg-primary-600) {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-solid #screen-transactions .text-muted,
+    html:not(.dark) body.cards-solid #screen-transactions .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    #screen-transactions .text-emerald-400,
+    #screen-transactions .card-surface .text-emerald-400 { color: #059669 !important; }
+    #screen-transactions .text-rose-400,
+    #screen-transactions .card-surface .text-rose-400 { color: #e11d48 !important; }
+    html.dark #screen-transactions .text-emerald-400,
+    html.dark #screen-transactions .card-surface .text-emerald-400 { color: #34d399 !important; }
+    html.dark #screen-transactions .text-rose-400,
+    html.dark #screen-transactions .card-surface .text-rose-400 { color: #fb7185 !important; }
+
+    /* Transactions: force glass and readable text in all cases */
+    #screen-transactions .tx-filter:not(.bg-primary-600),
+    #screen-transactions .card-surface {
+      background: color-mix(in srgb, var(--card) var(--card-opacity-pct, 55%), transparent) !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%)) !important;
+    }
+    /* glass stays even when mostly solid, so liquid glass is visible */
+    body.cards-solid #screen-transactions .tx-filter:not(.bg-primary-600),
+    body.cards-solid #screen-transactions .card-surface {
+      backdrop-filter: blur(8px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
+    }
+    /* cards-solid: always black text so it stays readable on solid cards */
+    body.cards-solid #screen-transactions .tx-filter:not(.bg-primary-600),
+    body.cards-solid #screen-transactions .card-surface,
+    body.cards-solid #screen-transactions .card-surface .text-main,
+    body.cards-solid #screen-transactions .card-surface p,
+    body.cards-solid #screen-transactions .card-surface span:not(.text-emerald-500):not(.text-emerald-400):not(.text-rose-500):not(.text-rose-400),
+    body.cards-solid #screen-transactions .text-main {
+      color: #0a0a0a !important;
+    }
+    body.cards-solid #screen-transactions .text-muted,
+    body.cards-solid #screen-transactions .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.65) !important;
+    }
+    /* cards-glass + dark wallpaper: white text */
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-transactions .tx-filter:not(.bg-primary-600),
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface,
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface .text-main,
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface p,
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-transactions .text-main {
+      color: #f8fafc !important;
+    }
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-transactions .text-muted,
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-transactions .card-surface .text-muted {
+      color: rgba(248, 250, 252, 0.75) !important;
+    }
+    /* cards-glass + light wallpaper: black text */
+    body.cards-glass.light-wallpaper #screen-transactions .tx-filter:not(.bg-primary-600),
+    body.cards-glass.light-wallpaper #screen-transactions .card-surface,
+    body.cards-glass.light-wallpaper #screen-transactions .card-surface .text-main,
+    body.cards-glass.light-wallpaper #screen-transactions .card-surface p,
+    body.cards-glass.light-wallpaper #screen-transactions .text-main {
+      color: #0a0a0a !important;
+    }
+    body.cards-glass.light-wallpaper #screen-transactions .text-muted,
+    body.cards-glass.light-wallpaper #screen-transactions .card-surface .text-muted {
+      color: rgba(15, 23, 42, 0.7) !important;
+    }
+    /* keep amounts colored */
+    #screen-transactions .text-emerald-400,
+    #screen-transactions .card-surface .text-emerald-400 { color: #059669 !important; }
+    #screen-transactions .text-rose-400,
+    #screen-transactions .card-surface .text-rose-400 { color: #e11d48 !important; }
+    html.dark #screen-transactions .text-emerald-400,
+    html.dark #screen-transactions .card-surface .text-emerald-400 { color: #34d399 !important; }
+    html.dark #screen-transactions .text-rose-400,
+    html.dark #screen-transactions .card-surface .text-rose-400 { color: #fb7185 !important; }
+
+    /* Custom period date inputs: same text rules as analytics */
+    #screen-analytics #an-date-from,
+    #screen-analytics #an-date-to {
+      color: var(--text) !important;
+      -webkit-text-fill-color: var(--text);
+      color-scheme: light;
+    }
+    body.cards-solid #screen-analytics #an-date-from,
+    body.cards-solid #screen-analytics #an-date-to {
+      color: #0a0a0a !important;
+      -webkit-text-fill-color: #0a0a0a;
+      color-scheme: light;
+    }
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-analytics #an-date-from,
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #screen-analytics #an-date-to {
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc;
+      color-scheme: dark;
+    }
+    body.cards-glass.light-wallpaper #screen-analytics #an-date-from,
+    body.cards-glass.light-wallpaper #screen-analytics #an-date-to {
+      color: #0a0a0a !important;
+      -webkit-text-fill-color: #0a0a0a;
+      color-scheme: light;
+    }
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics #an-date-from,
+    body.has-wallpaper:not(.light-wallpaper) #screen-analytics #an-date-to {
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc;
+      color-scheme: dark;
+    }
+    body.light-wallpaper.has-wallpaper #screen-analytics #an-date-from,
+    body.light-wallpaper.has-wallpaper #screen-analytics #an-date-to {
+      color: #0a0a0a !important;
+      -webkit-text-fill-color: #0a0a0a;
+      color-scheme: light;
+    }
+    html:not(.dark) body.cards-glass #screen-analytics #an-date-from,
+    html:not(.dark) body.cards-glass #screen-analytics #an-date-to {
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc;
+    }
+    html:not(.dark) body.cards-solid #screen-analytics #an-date-from,
+    html:not(.dark) body.cards-solid #screen-analytics #an-date-to {
+      color: #0a0a0a !important;
+      -webkit-text-fill-color: #0a0a0a;
+    }
+
+
+
+
+
+    /* Soft scroll lock — only when a sheet or modal is open. No position:fixed. */
+    html.sheet-open,
+    body.sheet-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+
+    /* Total balance widget — text follows same rules as accounts (text-main) */
+    #card-total-balance { min-height: 52px; }
+    #total-balance-amount { font-variant-numeric: tabular-nums; }
+
+    /* Calculator buttons */
+    .calc-btn {
+      height: 52px;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      background: var(--input-bg, rgba(255,255,255,0.08));
+      color: var(--text);
+      border: none;
+      transition: transform 0.08s, background 0.08s;
+    }
+    .calc-btn:active { transform: scale(0.96); }
+    .calc-fn { background: rgba(56,189,248,0.18); color: #38bdf8; }
+    .calc-eq { background: #38bdf8; color: #fff; font-size: 1.1rem; height: 48px; }
+    html.dark .calc-btn { background: rgba(255,255,255,0.1); }
+    html.dark .calc-fn { background: rgba(56,189,248,0.22); }
+
+    /* Budget stats year chips: same glass and text as months */
+    #ba-years-list button.card-surface {
+      backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(var(--glass-sat, 140%));
+    }
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #ba-years-list button.card-surface,
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #ba-years-list button.card-surface span {
+      color: #f8fafc !important;
+    }
+    body.cards-glass.light-wallpaper #ba-years-list button.card-surface,
+    body.cards-glass.light-wallpaper #ba-years-list button.card-surface span {
+      color: #0a0a0a !important;
+    }
+    body.cards-solid #ba-years-list button.card-surface,
+    body.cards-solid #ba-years-list button.card-surface span {
+      color: #0a0a0a !important;
+    }
+    html:not(.dark) body.cards-glass #ba-years-list button.card-surface {
+      color: #f8fafc !important;
+    }
+    html:not(.dark) body.cards-solid #ba-years-list button.card-surface {
+      color: #0a0a0a !important;
+    }
+    /* "По месяцам" label follows same */
+    body.cards-glass.has-wallpaper:not(.light-wallpaper) #modal-budget-analytics .card-surface p.text-main {
+      color: #f8fafc !important;
+    }
+    body.cards-glass.light-wallpaper #modal-budget-analytics .card-surface p.text-main {
+      color: #0a0a0a !important;
+    }
+
+    #input-amount { caret-color: transparent; }
+    #input-amount:focus { outline: none; }
+
+    #calc-keypad { touch-action: manipulation; }
+    #calc-keypad .calc-btn { touch-action: manipulation; }
+
+    .calc-btn { border-radius: 14px; font-size: 1.15rem; font-weight: 600; }
+    .calc-fn { font-size: 1.25rem; }
+    .calc-done { background: #0ea5e9 !important; color: #fff !important; font-size: 0.95rem; border-radius: 16px; height: 100% !important; }
+    .calc-eq { background: #0ea5e9 !important; color: #fff !important; font-size: 1.3rem; border-radius: 16px; }
+    html.dark .calc-done, html.dark .calc-eq { background: #0284c7 !important; }
 </style>
 </head>
-<body>
-<main>
-<div id="view"></div>
-<p class="mute" id="status" role="status">Загрузка…</p>
-</main>
-<script>
-const $=id=>document.getElementById(id),KEY='guides',APP_VERSION='v1.0.9';
-let guides=[],current=null,db=null,uid=null,assets=null,ready=false;
-const timers={},queues={};
-const newId=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const say=t=>$('status').textContent=t;
-function h(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e}
-function btn(text,onclick,cls=''){return h('button',{type:'button',textContent:text,onclick,className:cls})}
-function danger(text,action){
-  const b=btn(text,()=>{
-    if(b.dataset.sure)return action();
-    b.dataset.sure=1;b.textContent='Точно удалить?';
-    setTimeout(()=>{delete b.dataset.sure;b.textContent=text},3000);
-  });
-  return b;
-}
-function field(obj,key,ph,tag='input'){
-  const e=h(tag,{value:obj[key]||'',placeholder:ph});
-  e.setAttribute('aria-label',ph);
-  e.oninput=()=>{obj[key]=e.value;save()};
-  return e;
-}
-/* старые путеводители с днями переносятся в список мест */
-function upgrade(g){
-  if(!g.places)g.places=(g.days||[]).flatMap((d,i)=>(d.places||[]).map(p=>({...p,note:['День '+(i+1),d.title,p.time,p.note].filter(Boolean).join(' · ')})));
-  delete g.days;return g;
-}
-function write(id){
-  const g=guides.find(x=>x.id===id),copy=g&&JSON.parse(JSON.stringify(g));
-  queues[id]=(queues[id]||Promise.resolve()).then(()=>{
-    const ref=db.doc('data/users/'+uid+'/'+id);
-    return copy?ref.set(copy):ref.delete();
-  }).then(()=>say('Сохранено')).catch(()=>say('Не удалось сохранить. Измените что-нибудь, чтобы повторить.'));
-}
-function save(g=current){
-  if(!ready||!g)return;
-  if(!db){try{localStorage.setItem(KEY,JSON.stringify(guides));say('Сохранено на этом устройстве')}catch(e){say('Не удалось сохранить')}return}
-  say('Сохраняю…');clearTimeout(timers[g.id]);timers[g.id]=setTimeout(()=>write(g.id),600);
-}
-const urls={};
-const src=id=>urls[id]||'';
-/* фото хранятся в IndexedDB этого браузера */
-async function localFiles(){
-  const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-  const open=indexedDB.open('guides',1);open.onupgradeneeded=()=>open.result.createObjectStore('photos');
-  const idb=await req(open),store=mode=>idb.transaction('photos',mode).objectStore('photos');
-  const [keys,blobs]=await Promise.all([req(store('readonly').getAllKeys()),req(store('readonly').getAll())]);
-  keys.forEach((k,i)=>urls[k]=URL.createObjectURL(blobs[i]));
-  return {
-    async upload(blob){const id=newId();await req(store('readwrite').put(blob,id));urls[id]=URL.createObjectURL(blob);return {id}},
-    async delete(id){await req(store('readwrite').delete(id));delete urls[id]}
-  };
-}
-const localDownloads={async save({filename,data}){
-  const type=filename.endsWith('.pdf')?'application/pdf':'application/json';
-  const f=new File([data],filename,{type});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')throw e}
-  }
-  const a=h('a',{href:URL.createObjectURL(new Blob([data],{type})),download:filename});
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-}};
-function drop(id){if(id&&assets)assets.delete(id).catch(()=>{})}
-async function addPhoto(g,p,file){
-  if(!file)return;
-  say('Загружаю фото…');
-  try{
-    let blob=file;
-    try{
-      const im=await createImageBitmap(file),k=Math.min(1,1400/Math.max(im.width,im.height));
-      const c=h('canvas',{width:im.width*k,height:im.height*k});
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82))||file;
-    }catch(e){}
-    const {id}=await assets.upload(blob);
-    if(!guides.includes(g)||(p!==g&&!g.places.includes(p)))return drop(id);
-    const old=p.photo;p.photo=id;save(g);drop(old);
-    if(current===g)render();
-  }catch(e){say('Фото не загрузилось. Попробуйте JPEG или PNG.')}
-}
-const linkIn=s=>(String(s||'').match(/https:\/\/[^\s]+/)||[''])[0];
-function mapUrl(p,g){
-  const url=linkIn(p.geo);if(url)return url;
-  const c=String(p.geo||'').match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
-  if(c)return 'https://yandex.ru/maps/?pt='+c[2]+','+c[1]+'&z=16&l=map';
-  return 'https://yandex.ru/maps/?text='+encodeURIComponent(p.geo||[p.name,g.title].filter(Boolean).join(', '));
-}
-const share=g=>g.places.length?g.places.filter(p=>p.visited).length/g.places.length:0;
-const done=g=>g.places.length>0&&g.places.filter(p=>p.visited).length*100>=prefs.limit*g.places.length;
-const label=g=>g.places.length?'Посещено '+g.places.filter(p=>p.visited).length+'/'+g.places.length:'Пока нет мест';
-function open(g){activeRoute='all';current=g;render();scrollTo(0,0)}
-const PREFS='guide-prefs',baseTheme=document.documentElement.dataset.theme;
-let prefs={theme:'auto',layout:'grid',size:'m',font:'m',scheme:'sky',limit:80,swipeBack:true},pending=null,note='';
-try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFS)))}catch(e){}if(prefs.font==='xl')prefs.font='l';
-let downloads=null;
-function apply(){
-  const forced={midnight:'dark',coal:'dark',emerald:'dark',sand:'light',ice:'light'}[prefs.scheme];
-  const t=forced||(prefs.theme==='auto'?baseTheme:prefs.theme),r=document.documentElement;
-  if(t)r.dataset.theme=t;else delete r.dataset.theme;
-  r.dataset.scheme=prefs.scheme;
-  paintTop();
-  fit();
-}
-/* цвет верхней полосы телефона = цвет верха экрана */
-if(navigator.standalone)document.documentElement.classList.add('ios-app');
-function paintTop(){
-  const r=document.documentElement,css=getComputedStyle(r),c=h('canvas',{width:1,height:1}).getContext('2d');
-  c.fillStyle=css.getPropertyValue('--bg').trim()||'#eef0f8';c.fillRect(0,0,1,1);
-  const top='#'+[...c.getImageData(0,0,1,1).data].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
-  r.style.setProperty('--top',top);r.style.backgroundColor=top;
-  document.body.style.backgroundColor=top;
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=top});
-}
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintTop);
-/* подгонка под экран: 390px — средний телефон */
-function fit(){
-  const screenK=Math.min(1.2,Math.max(.88,Math.min(innerWidth,innerHeight)/390));
-  const z=screenK*({s:.9,m:1,l:1.15}[prefs.font]||1);
-  $('view').style.zoom=z;
-  document.documentElement.style.setProperty('--field',Math.max(16,16/z)+'px');
-  fitNames();
-}
-addEventListener('resize',fit);
-function choose(key,title,options){
-  return h('section',{className:'place glass'},h('b',{textContent:title}),
-    h('div',{className:'row'},...options.map(([v,text])=>{
-      const b=btn(text,()=>{prefs[key]=v;try{localStorage.setItem(PREFS,JSON.stringify(prefs))}catch(e){}apply();render()},prefs[key]===v?'blue':'');
-      b.setAttribute('aria-pressed',prefs[key]===v);return b;
-    })));
-}
-function togglePref(key,title,desc){
-  const input=h('input',{type:'checkbox',checked:!!prefs[key],onchange:()=>{
-    prefs[key]=input.checked;
-    try{localStorage.setItem(PREFS,JSON.stringify(prefs))}catch(e){}
-  }});
-  input.setAttribute('aria-label',title);
-  return h('section',{className:'place glass'},
-    h('div',{className:'toggle-row'},
-      h('span',{},h('b',{textContent:title}),desc&&h('span',{className:'mute',textContent:desc})),
-      h('label',{className:'switch'},input,h('span',{className:'slider'}))));
-}
-function photoData(id){
-  return new Promise(ok=>{
-    const im=new Image();
-    im.onload=()=>{try{const c=h('canvas',{width:im.naturalWidth,height:im.naturalHeight});c.getContext('2d').drawImage(im,0,0);ok(c.toDataURL('image/jpeg',.82))}catch(e){ok(null)}};
-    im.onerror=()=>ok(null);im.src=src(id);
-  });
-}
-function tell(t){note=t;render()}
-async function backup(){
-  tell('Готовлю копию…');
-  const copy=JSON.parse(JSON.stringify(guides));let lost=0;
-  for(const p of copy.flatMap(g=>[g,...g.places]))if(p.photo){const d=await photoData(p.photo);if(d)p.photoData=d;else lost++}
-  try{
-    await downloads.save({filename:'putevoditeli-'+new Date().toISOString().slice(0,10)+'.json',data:JSON.stringify({app:'guides',guides:copy,prefs})});
-    tell(lost?'Копия сохранена, но без '+lost+' фото.':'Копия сохранена.');
-  }catch(e){tell('Копия не сохранена. Нажмите ещё раз.')}
-}
-async function readBackup(file){
-  if(!file)return;
-  try{
-    const d=JSON.parse(await file.text());
-    if(d.app!=='guides'||!d.guides.every(g=>g&&Array.isArray(g.places)))throw 0;
-    pending=d.guides;window.pendingPrefs=d.prefs&&typeof d.prefs==='object'?d.prefs:null;tell('В файле поездок: '+pending.length+(window.pendingPrefs?' + настройки приложения':'')+'. Совпадающие поездки будут заменены версией из копии.');
-  }catch(e){pending=null;tell('Это не похоже на копию путеводителей.')}
-}
-async function restore(){
-  const list=pending;pending=null;let lost=0;tell('Восстанавливаю…');
-  for(const g of list){
-    if(!/^g[a-z0-9]+$/.test(g.id))g.id=newId();
-    for(const p of [g,...g.places]){
-      const d=p.photoData;delete p.photoData;
-      if(!d||!assets)continue;
-      try{
-        const bin=atob(d.split(',')[1]),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
-        p.photo=(await assets.upload(new Blob([bytes],{type:'image/jpeg'}))).id;
-      }catch(e){lost++}
-    }
-    const i=guides.findIndex(x=>x.id===g.id);
-    if(i<0)guides.push(g);else guides[i]=g;
-    save(g);
-  }
-  if(window.pendingPrefs){
-    Object.assign(prefs,window.pendingPrefs);
-    if(prefs.font==='xl')prefs.font='l';
-    window.pendingPrefs=null;
-    try{localStorage.setItem(PREFS,JSON.stringify(prefs))}catch(e){}
-    apply();
-  }
-  tell(lost?'Поездки и настройки восстановлены, но не загрузилось фото: '+lost+'.':'Поездки и настройки восстановлены.');
-}
-function settings(){
-  const file=h('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:()=>readBackup(file.files[0])});
-  return [btn('‹ Назад',()=>{note='';pending=null;open(null)}),h('h1',{textContent:'Настройки'}),
-    choose('theme','Тема',[['auto','Авто'],['light','Светлая'],['dark','Тёмная']]),
-    choose('scheme','Цветовая схема',[['sky','Небо'],['sea','Море'],['sunset','Закат'],['forest','Лес'],['lavender','Лаванда'],['mint','Мята'],['rose','Роза'],['gold','Золото'],['graphite','Графит'],['cherry','Вишня'],['midnight','Полночь'],['coal','Уголь'],['emerald','Изумруд'],['sand','Песок'],['ice','Лёд'],['off','Без цвета']]),
-    choose('font','Размер шрифта',[['s','Мелкий'],['m','Обычный'],['l','Крупный']]),
-    choose('limit','Плитка зеленеет, когда посещено не меньше',[50,60,70,80,90,100].map(v=>[v,v+'%'])),
-    choose('layout','Плитки на главном экране',[['grid','Квадраты'],['list','Список']]),
-    prefs.layout==='grid'&&choose('size','Размер квадратов',[['s','Маленький'],['m','Средний'],['l','Большой']]),
-    togglePref('swipeBack','Свайп справа для возврата','Проведите от правого края влево, чтобы вернуться на главный экран'),
-    h('section',{className:'place glass'},h('b',{textContent:'Резервная копия'}),file,
-      h('div',{className:'row'},downloads&&btn('Сохранить копию',backup,'blue'),btn('Восстановить из файла',()=>file.click()),pending&&btn('Да, восстановить',restore,'blue')),
-      h('p',{className:'mute',textContent:note||'В копию входят поездки, места, отметки, фото и все настройки приложения.'})),
-    h('p',{className:'app-version',textContent:'Версия приложения: '+APP_VERSION})];
-}
-function gear(){
-  const b=btn('',()=>open('settings'),'gear');
-  b.setAttribute('aria-label','Настройки');b.title='Настройки';
-  b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9.96 4.89L10.26 2.15L13.74 2.15L14.04 4.89L15.59 5.53L17.74 3.81L20.19 6.26L18.47 8.41L19.11 9.96L21.85 10.26L21.85 13.74L19.11 14.04L18.47 15.59L20.19 17.74L17.74 20.19L15.59 18.47L14.04 19.11L13.74 21.85L10.26 21.85L9.96 19.11L8.41 18.47L6.26 20.19L3.81 17.74L5.53 15.59L4.89 14.04L2.15 13.74L2.15 10.26L4.89 9.96L5.53 8.41L3.81 6.26L6.26 3.81L8.41 5.53Z"/></svg>';
-  return b;
-}
-function ring(g){
-  if(!g.places.length)return null;
-  const pct=Math.floor(share(g)*100),e=h('span',{className:'ring'},h('i',{textContent:pct+'%'}));
-  e.style.setProperty('--p',pct+'%');
-  e.setAttribute('aria-hidden','true');
-  return e;
-}
-function stats(){
-  const all=guides.flatMap(g=>g.places);
-  const items=[[guides.filter(done).length,'поездки'],[all.length,'места'],[all.filter(p=>p.visited).length,'посещено']];
-  return h('div',{className:'stats glass'},...items.map(([n,t])=>h('div',{},h('b',{textContent:n}),h('span',{textContent:t}))));
-}
-function home(){
-  const cards=[...guides].sort((a,b)=>(a.title||'').localeCompare(b.title||'','ru')).map(g=>{
-    return h('button',{type:'button',className:'card glass'+(done(g)?' done':''),onclick:()=>open(g)},
-      h('div',{className:'pic'},g.photo?h('img',{className:'cover',src:src(g.photo),alt:''}):h('div',{className:'cover',textContent:(g.title||'?')[0].toUpperCase()})),
-      ring(g),
-      h('div',{className:'info'},h('b',{textContent:g.title||'Без названия'}),
-      h('span',{className:'mute',textContent:prefs.layout==='grid'&&prefs.size==='s'?label(g).replace('Посещено ',''):label(g)})));
-  });
-  return [h('div',{className:'top'},h('h1',{textContent:'Путешествия'}),gear()),
-    !guides.length&&h('p',{textContent:'Куда едем? Создайте первую карточку и добавьте в неё места.'}),
-    stats(),
-    h('div',{className:'grid'+(prefs.layout==='list'?' list':' '+prefs.size)},...cards),
-    btn('+ Новая поездка',()=>{const g={id:newId(),title:'',info:'',places:[]};guides.push(g);save(g);open(g)},'fab blue')];
-}
-function place(g,p,topRow){
-  const box=h('input',{type:'checkbox',checked:!!p.visited,onchange:()=>{p.visited=box.checked;save();render()}});
-  const check=h('label',{className:'check'},box,'Я здесь был');
-  const map=h('a',{className:'btn',target:'_blank',rel:'noopener'});
-  const geo=field(p,'geo','Координаты или ссылка из Яндекс Карт');
-  const name=field(p,'name','Название места','textarea');
-  name.className='name';name.rows=1;name.addEventListener('input',()=>grow(name));
-  const noteInput=field(p,'note','Заметка','textarea');
-  noteInput.className='note-field';noteInput.rows=1;noteInput.addEventListener('input',()=>grow(noteInput));
-  const link=()=>{map.textContent=p.geo?'📍 '+(linkIn(p.geo)?'Открыть в Яндекс Картах':p.geo):'Найти в Яндекс Картах';map.href=mapUrl(p,g)};
-  geo.addEventListener('input',link);name.addEventListener('input',link);
-  link();
-  const file=h('input',{type:'file',accept:'image/*',hidden:true,onchange:()=>addPhoto(g,p,file.files[0])});
-  return h('section',{className:'place glass'+(p.visited?' done':'')},
-    topRow?h('div',{className:'row'},...topRow.childNodes,check):check,
-    name,
-    p.photo&&h('img',{src:src(p.photo),alt:p.name||'Фото места'}),
-    geo,h('div',{className:'row'},map),noteInput,file,
-    h('div',{className:'row'},
-      assets&&btn(p.photo?'Заменить фото':'Добавить фото',()=>file.click()),
-      danger('Удалить',()=>{g.places.splice(g.places.indexOf(p),1);drop(p.photo);save();render()})));
-}
-let activeRoute='all';
-function ensureRoutes(g){
-  if(!Array.isArray(g.routes))g.routes=[];
-  if(!g.routes.length&&(g.places||[]).some(p=>p.route)){
-    const seen=new Set();
-    for(const p of g.places){
-      if(p.route&&!seen.has(p.route)){seen.add(p.route);g.routes.push({id:p.route,title:'Маршрут'})}
-    }
-  }
-  return g.routes;
-}
-const routeOf=(g,p)=>{
-  const routes=ensureRoutes(g);
-  return p.route&&routes.some(r=>r.id===p.route)?p.route:'main';
-};
-const routeName=(g,id)=>id==='main'?(g.title||'Город'):((ensureRoutes(g).find(r=>r.id===id)||{}).title||'Маршрут');
-function addRoute(g,title){
-  ensureRoutes(g);
-  const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  g.routes.push({id,title:(title||'').trim()||'Выезд по области'});
-  activeRoute=id;
-  save(g);render();
-}
-function renameRoute(g,id,title){
-  const r=ensureRoutes(g).find(x=>x.id===id);
-  if(!r)return;
-  r.title=(title||'').trim()||'Маршрут';
-  save(g);
-}
-function removeRoute(g,id){
-  ensureRoutes(g);
-  g.places.forEach(p=>{if(p.route===id)p.route='main'});
-  g.routes=g.routes.filter(x=>x.id!==id);
-  if(activeRoute===id)activeRoute='all';
-  save(g);render();
-}
-const dayOf=(g,p)=>p.day>0&&p.day<=(g.dayCount||0)?p.day:0;
-function addPlace(g,day,route='main'){g.places.push({name:'',geo:'',note:'',day,route});save();render()}
-function placeCard(g,p,list,n){
-  const row=h('div',{className:'row'});
-  const move=(text,label,step)=>{
-    const b=btn(text,()=>{
-      const i=g.places.indexOf(p),j=g.places.indexOf(list[n+step]);
-      [g.places[i],g.places[j]]=[g.places[j],g.places[i]];save();render();
-    });
-    b.disabled=!list[n+step];b.setAttribute('aria-label',label);return b;
-  };
-  row.append(move('↑','Выше',-1),move('↓','Ниже',1));
-  const routes=ensureRoutes(g);
-  if(routes.length){
-    const rPick=h('select',{onchange:()=>{
-      p.route=rPick.value==='main'?'':rPick.value;
-      g.places.splice(g.places.indexOf(p),1);g.places.push(p);save();render();
-    }},h('option',{value:'main',textContent:g.title||'Город'}),...routes.map(r=>h('option',{value:r.id,textContent:r.title})));
-    rPick.value=routeOf(g,p);rPick.setAttribute('aria-label','Нитка маршрута');row.append(rPick);
-  }
-  if(g.dayCount){
-    const pick=h('select',{onchange:()=>{
-      p.day=+pick.value;g.places.splice(g.places.indexOf(p),1);g.places.push(p);save();render();
-    }},...Array.from({length:g.dayCount+1},(_,d)=>h('option',{value:d,textContent:d?'День '+d:'Без дня'})));
-    pick.value=dayOf(g,p);pick.setAttribute('aria-label','Перенести в день');row.append(pick);
-  }
-  return place(g,p,row);
-}
-function renderTrackItems(g,trackId,trackPlaces){
-  const out=[];
-  if(g.dayCount){
-    for(let d=1;d<=(g.dayCount||0)+1;d++){
-      const day=d>(g.dayCount||0)?0:d,list=trackPlaces.filter(p=>dayOf(g,p)===day);
-      if(day||list.length)out.push(h('h3',{className:'day-title',textContent:day?'День '+day:'Без дня'}));
-      out.push(...list.map((p,n)=>placeCard(g,p,list,n)));
-      if(day)out.push(h('div',{className:'row'},btn('+ Место в день '+day,()=>addPlace(g,day,trackId))));
-    }
-  }else{
-    out.push(...trackPlaces.map((p,n)=>placeCard(g,p,trackPlaces,n)));
-    out.push(h('div',{className:'row'},btn('+ Добавить место в ветку',()=>addPlace(g,0,trackId))));
-  }
-  return out;
-}
-function placeList(g){
-  const routes=ensureRoutes(g);
-  const tracks=[{id:'main',title:g.title||'Сам город',isMain:true},...routes.map(r=>({...r,isMain:false}))];
-  const out=[];
-  if(routes.length){
-    const pills=[btn('Все ветки ('+g.places.length+')',()=>{activeRoute='all';render()},activeRoute==='all'?'blue':'')];
-    for(const t of tracks){
-      const cnt=g.places.filter(p=>routeOf(g,p)===t.id).length;
-      pills.push(btn(t.title+' · '+cnt,()=>{activeRoute=t.id;render()},activeRoute===t.id?'blue':''));
-    }
-    out.push(h('div',{className:'route-bar'},...pills));
-  }
-  const visibleTracks=activeRoute==='all'?tracks:tracks.filter(t=>t.id===activeRoute);
-  for(const t of visibleTracks){
-    const list=g.places.filter(p=>routeOf(g,p)===t.id);
-    const doneCnt=list.filter(p=>p.visited).length;
-    if(routes.length||!t.isMain){
-      const headingKids=[t.title,' ',h('span',{className:'route-meta',textContent:list.length?'('+doneCnt+'/'+list.length+')':'(пусто)'})];
-      if(!t.isMain){
-        headingKids.push(h('div',{className:'route-actions'},
-          btn('Переименовать',()=>{
-            const next=prompt('Название ветки маршрута',t.title);
-            if(next!==null){renameRoute(g,t.id,next);render()}
-          }),
-          danger('Убрать ветку',()=>removeRoute(g,t.id))));
-      }
-      out.push(h('h2',{className:'route-title'},...headingKids));
-    }
-    out.push(...renderTrackItems(g,t.id,list));
-  }
-  const newName=h('input',{placeholder:'Новая ветка: выезд по области, трасса, замок…'});
-  newName.setAttribute('aria-label','Название новой ветки маршрута');
-  const addBtn=btn('+ Ветка по области',()=>{addRoute(g,newName.value);newName.value=''});
-  out.push(h('div',{className:'route-new'},newName,addBtn));
-  return out;
-}
-/* PDF маршрута: страницы рисуются на canvas, поэтому кириллица и фото не ломаются */
-async function makePdf(g,withInfo){
-  const W=1240,H=1754,M=90,pages=[];let c,x,y,links;
-  const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#0066e0';
-  const load=id=>new Promise(ok=>{if(!id||!src(id))return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src(id)});
-  const font=(px,w=400)=>x.font=w+' '+px+'px -apple-system,system-ui,sans-serif';
-  const page=()=>{c=h('canvas',{width:W,height:H});x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);y=M;links=[];pages.push({c,links})};
-  const room=n=>{if(y+n>H-M)page()};
-  const picture=(im,px,py,w,h_,r)=>{
-    const k=Math.max(w/im.width,h_/im.height),sw=w/k,sh=h_/k;
-    x.save();x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h_,r);x.arcTo(px+w,py+h_,px,py+h_,r);x.arcTo(px,py+h_,px,py,r);x.arcTo(px,py,px+w,py,r);x.clip();
-    x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,px,py,w,h_);x.restore();
-  };
-  const text=(t,px,size,color,weight)=>{
-    font(size,weight);
-    for(const par of String(t).split('\n')){
-      let line='';const out=[];
-      for(let word of par.split(' ')){
-        const next=line?line+' '+word:word;
-        if(x.measureText(next).width<=W-M-px){line=next;continue}
-        if(line)out.push(line);line='';
-        for(const ch of word){if(x.measureText(line+ch).width>W-M-px){out.push(line);line=''}line+=ch}
-      }
-      out.push(line);
-      for(const l of out){room(size*1.4);font(size,weight);x.fillStyle=color;x.textBaseline='top';x.fillText(l,px,y);y+=size*1.4}
-    }
-  };
-  page();
-  const cover=await load(g.photo);
-  if(cover){picture(cover,0,0,W,620,0);y=680}else{x.fillStyle=accent;x.fillRect(0,0,W,260);y=330}
-  text(g.title||'Моя поездка',M,84,'#10131c',800);
-  text([g.dayCount?'Дней: '+g.dayCount:'','Мест: '+g.places.length].filter(Boolean).join('   •   '),M,32,accent,600);
-  if(opts.info&&g.info){y+=20;text(g.info,M,30,'#444a5a')}
-  const opts=typeof withInfo==='object'&&withInfo?withInfo:{info:!!withInfo,track:'all'};
-  const filteredPlaces=opts.track&&opts.track!=='all'?g.places.filter(p=>routeOf(g,p)===opts.track):g.places;
-  if(opts.track&&opts.track!=='all'){text('Маршрут: '+routeName(g,opts.track),M,34,accent,700);y+=10}
-  let n=0,last=-1,lastTrack='';
-  const days=filteredPlaces.map(p=>p.day>0&&p.day<=(g.dayCount||0)?p.day:0);
-  const order=filteredPlaces.map((p,i)=>[p,days[i],routeOf(g,p)]).sort((a,b)=>(a[1]||999)-(b[1]||999));
-  for(const [p,day,tr] of order){
-    const im=await load(p.photo);
-    room(im?640:220);y+=36;
-    if(ensureRoutes(g).length&&(!opts.track||opts.track==='all')&&tr!==lastTrack){text(routeName(g,tr),M,44,accent,800);y+=12;lastTrack=tr;last=-1}
-    if(g.dayCount&&day!==last){text(day?'День '+day:'Ещё места',M,48,accent,800);y+=16;last=day}
-    x.fillStyle=accent;x.beginPath();x.arc(M+28,y+26,28,0,7);x.fill();
-    font(28,700);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(++n,M+28,y+27);x.textAlign='left';
-    const left=M+84;
-    y+=4;text(p.name||'Без названия',left,40,'#10131c',700);
-    if(p.note)text(p.note,left,30,'#444a5a');
-    if(p.geo||p.name){
-      room(48);const top=y;text('Открыть на Яндекс Картах →',left,28,accent,600);
-      links.push({x:left,y:top,w:x.measureText('Открыть на Яндекс Картах →').width,h:40,url:mapUrl(p,g)});
-    }
-    if(im){room(430);y+=10;picture(im,left,y,W-M-left,420,28);y+=420}
-  }
-  return buildPdf(pages);
-}
-async function buildPdf(pages){
-  const parts=[],offs=[];let len=0;
-  const add=d=>{parts.push(d);len+=typeof d==='string'?d.length:d.byteLength};
-  const obj=(id,body,stream)=>{offs[id]=len;add(id+' 0 obj\n'+body);if(stream){add('\nstream\n');add(stream);add('\nendstream')}add('\nendobj\n')};
-  add('%PDF-1.4\n');
-  let id=3;const kids=[],k=595/1240;
-  for(const {c,links} of pages){
-    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86)),jpg=new Uint8Array(await blob.arrayBuffer());
-    const pg=id++,ct=id++,img=id++,an=links.map(()=>id++);kids.push(pg+' 0 R');
-    obj(pg,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${img} 0 R>>>>/Contents ${ct} 0 R/Annots[${an.map(a=>a+' 0 R').join(' ')}]>>`);
-    const draw='q 595 0 0 842 0 0 cm /I Do Q';
-    obj(ct,`<</Length ${draw.length}>>`,draw);
-    obj(img,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);
-    links.forEach((l,i)=>{
-      let url='';try{url=new URL(l.url).href}catch(e){}
-      obj(an[i],`<</Type/Annot/Subtype/Link/Border[0 0 0]/Rect[${l.x*k} ${842-(l.y+l.h)*k} ${(l.x+l.w)*k} ${842-l.y*k}]/A<</S/URI/URI(${url.replace(/[\\()]/g,'\\$&')})>>>>`);
-    });
-  }
-  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
-  obj(2,`<</Type/Pages/Count ${kids.length}/Kids[${kids.join(' ')}]>>`);
-  const xref=len;
-  add(`xref\n0 ${id}\n0000000000 65535 f \n`);
-  for(let i=1;i<id;i++)add(String(offs[i]).padStart(10,'0')+' 00000 n \n');
-  add(`trailer\n<</Size ${id}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
-  return new Blob(parts,{type:'application/pdf'});
-}
-function pdfBlock(g){
-  if(!downloads)return null;
-  let file=null;
-  const routes=ensureRoutes(g);
-  const trackSel=routes.length?h('select',{onchange:()=>{send.hidden=true}},
-    h('option',{value:'all',textContent:'Вся поездка (все ветки)'}),
-    h('option',{value:'main',textContent:g.title||'Город'}),
-    ...routes.map(r=>h('option',{value:r.id,textContent:r.title}))):null;
-  if(trackSel)trackSel.setAttribute('aria-label','Какую ветку выгрузить в PDF');
-  const info=h('input',{type:'checkbox'}),note=h('p',{className:'mute'});
-  const send=btn('Отправить PDF',async()=>{
-    const suffix=trackSel&&trackSel.value!=='all'?' - '+routeName(g,trackSel.value):'';
-    try{await downloads.save({filename:((g.title||'маршрут')+suffix).replace(/[\\/:*?"<>|]/g,' ')+'.pdf',data:file});note.textContent='Готово.'}
-    catch(e){note.textContent='Файл не отправлен. Нажмите ещё раз.'}
-  },'blue');
-  send.hidden=true;
-  const make=btn('Сделать PDF',async()=>{
-    make.disabled=true;send.hidden=true;note.textContent='Готовлю PDF…';
-    try{file=await makePdf(g,{info:info.checked,track:trackSel?trackSel.value:'all'});send.hidden=false;note.textContent='PDF готов.'}
-    catch(e){note.textContent='Не получилось сделать PDF.'}
-    make.disabled=false;
-  });
-  info.onchange=()=>{send.hidden=true};
-  $('view').oninput=()=>{send.hidden=true};
-  return h('section',{className:'place glass'},h('b',{textContent:'Поделиться маршрутом'}),
-    trackSel&&h('div',{className:'row'},trackSel),
-    h('label',{className:'row'},info,'Добавить «Полезное» (билеты, бюджет)'),h('div',{className:'row'},make,send),note);
-}
-function detail(g){
-  const title=field(g,'title','Город или страна');title.className='title';
-  const cover=h('input',{type:'file',accept:'image/*',hidden:true,onchange:()=>addPhoto(g,g,cover.files[0])});
-  return [btn('‹ Все поездки',()=>open(null)),
-    g.photo&&h('img',{className:'hero',src:src(g.photo),alt:'Обложка поездки'}),
-    assets&&h('div',{className:'row'},cover,btn(g.photo?'Сменить обложку':'Выбрать обложку',()=>cover.click(),g.photo?'':'blue')),
-    title,
-    h('p',{className:'mute',textContent:label(g)}),
-    field(g,'info','Полезное: билеты, жильё, бюджет','textarea'),
-    ...placeList(g),
-    pdfBlock(g),
-    h('div',{className:'row'},
-      btn('+ Добавить место',()=>addPlace(g,0),'blue'),
-      btn('+ Добавить день',()=>{g.dayCount=(g.dayCount||0)+1;save();render()}),
-      g.dayCount>0&&danger('Убрать день '+g.dayCount,()=>{g.places.forEach(p=>{if(p.day===g.dayCount)p.day=0});g.dayCount--;save();render()}),
-      danger('Удалить поездку',()=>{[g,...g.places].forEach(p=>drop(p.photo));guides=guides.filter(x=>x!==g);save(g);open(null)}))];
-}
-/* длинное название уменьшается, а потом переносится на вторую строку */
-function grow(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
-function fitNames(){
-  document.querySelectorAll('textarea.name,textarea.note-field').forEach(grow);
-  for(const b of document.querySelectorAll('.card b,.card .mute')){
-    b.style.fontSize=b.style.whiteSpace='';
-    /* ширину текста и поля меряем одним способом: с масштабом Safari scrollWidth ошибается */
-    const range=document.createRange();range.selectNodeContents(b);
-    const long=()=>range.getBoundingClientRect().width>b.getBoundingClientRect().width+1;
-    let f=parseFloat(getComputedStyle(b).fontSize);
-    const min=b.tagName==='B'?14:9;
-    while(f>min&&long())b.style.fontSize=(--f)+'px';
-    if(long())b.style.whiteSpace='normal';
-  }
-}
-function render(){$('view').replaceChildren(...(current==='settings'?settings():current?detail(current):home()).filter(Boolean));fitNames()}
-async function init(){
-  apply();
-  try{
-    downloads=localDownloads;
-    try{assets=await localFiles()}catch(e){}
-    try{guides=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
-    guides.forEach(upgrade);ready=true;
-    say(db?'Изменения сохраняются автоматически':'Изменения сохраняются только на этом устройстве');
-    render();
-  }catch(e){say('Не удалось загрузить поездки. Обновите страницу.')}
-}
-/* свайп от левого края вправо для возврата на главный экран */
-(function(){
-  let sx=0,sy=0,active=false;
-  addEventListener('touchstart',e=>{
-    if(!prefs.swipeBack||!current||e.touches.length!==1){active=false;return}
-    const t=e.touches[0];
-    if(t.clientX<=48){sx=t.clientX;sy=t.clientY;active=true}else active=false;
-  },{passive:true});
-  addEventListener('touchend',e=>{
-    if(!active||!prefs.swipeBack||!current)return;
-    active=false;
-    const t=e.changedTouches[0];
-    const dx=t.clientX-sx,dy=t.clientY-sy;
-    if(dx>65&&Math.abs(dy)<Math.abs(dx)*0.75){note='';pending=null;open(null)}
-  },{passive:true});
-})();
-init();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-</script>
+<body class="min-h-screen dark">
+  <div id="ios-bottom-fill" aria-hidden="true"></div>
+  <div id="wallpaper-layer" class="pointer-events-none hidden" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;z-index:0;overflow:hidden;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;">
+    <div id="wallpaper-img" style="position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover;background-position:center top;background-repeat:no-repeat;transform:translateZ(0);"></div>
+    <div id="wallpaper-pattern" style="position:absolute;inset:0;opacity:0;"></div>
+    <div id="wallpaper-overlay" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.06) 0%,rgba(0,0,0,0.18) 100%);"></div>
+  </div>
+
+  <div id="app" class="w-full mx-auto min-h-screen flex flex-col relative" style="position:relative;z-index:1;overflow:visible;">
+
+    <!-- ==================== HOME SCREEN ==================== -->
+    <div id="screen-home" class="flex flex-col" style="min-height:100vh;overflow:visible;">
+      <header class="sticky top-0 z-30 pl-4 pr-3 pt-3 pb-2 flex items-center justify-between gap-3" style="background:transparent;">
+        <div class="min-w-0 flex-1">
+          <h1 id="home-greeting" class="text-[1.65rem] font-extrabold tracking-tight leading-tight truncate">Привет, друг</h1>
+          <p id="home-subtitle" class="text-xs mt-0.5 opacity-80 truncate">Вот обзор ваших финансов на сегодня</p>
+        </div>
+        <button id="btn-settings" onclick="window.openSettings&&window.openSettings()" class="shrink-0 flex items-center justify-center transition active:scale-95 relative z-50 rounded-full border border-white/40" aria-label="Настройки" style="width:44px;height:44px;background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" style="width:20px;height:20px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </header>
+
+      <main class="flex-1 px-4 pb-28">
+        <!-- Total balance -->
+        <button type="button" id="card-total-balance" class="card-surface border rounded-2xl px-4 py-2 mt-2 w-full text-center active:scale-[0.98] transition">
+          <div class="text-xs font-semibold text-main mb-0.5">Общий баланс</div>
+          <div id="total-balance-amount" class="text-lg font-bold tabular-nums fit-line text-main">0,00 ₽</div>
+        </button>
+        <!-- Month + Year Summary -->
+        <section id="summary-grid" class="grid grid-cols-2 gap-2 mt-2 min-w-0">
+          <button type="button" id="card-month" class="card-surface border rounded-2xl p-2.5 text-left w-full active:scale-[0.98] transition min-w-0 overflow-hidden">
+            <div class="flex items-center gap-1 mb-2 min-w-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="summary-card-title text-xs font-semibold fit-line">Этот месяц</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="min-w-0">
+                <p class="text-xs text-muted leading-none mb-0.5">Доходы</p>
+                <p id="month-income" class="text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full">+0 ₽</p>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-muted leading-none mb-0.5">Расходы</p>
+                <p id="month-expense" class="text-base font-semibold text-rose-500 fit-line tabular-nums leading-tight w-full">−0 ₽</p>
+              </div>
+              <div class="min-w-0 pt-1 border-t border-black/5">
+                <p class="text-xs text-muted leading-none mb-0.5">Разница</p>
+                <p id="month-diff" class="text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full">+0 ₽</p>
+              </div>
+            </div>
+          </button>
+          <button type="button" id="card-year" class="card-surface border rounded-2xl p-2.5 text-left w-full active:scale-[0.98] transition min-w-0 overflow-hidden">
+            <div class="flex items-center gap-1 mb-2 min-w-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-primary-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span id="year-card-title" class="summary-card-title text-xs font-semibold fit-line">Этот год</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="min-w-0">
+                <p class="text-xs text-muted leading-none mb-0.5">Доходы</p>
+                <p id="year-income" class="text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full">+0 ₽</p>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs text-muted leading-none mb-0.5">Расходы</p>
+                <p id="year-expense" class="text-base font-semibold text-rose-500 fit-line tabular-nums leading-tight w-full">−0 ₽</p>
+              </div>
+              <div class="min-w-0 pt-1 border-t border-black/5">
+                <p class="text-xs text-muted leading-none mb-0.5">Разница</p>
+                <p id="year-diff" class="text-base font-semibold text-emerald-500 fit-line tabular-nums leading-tight w-full">+0 ₽</p>
+              </div>
+            </div>
+          </button>
+        </section>
+
+        <!-- Accounts -->
+        
+        <!-- Budgets on home -->
+        <section class="mt-3.5" id="block-budgets-expense">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-5 rounded-full bg-rose-500 shrink-0"></span>
+              <h2 class="font-semibold">Бюджеты · Расходы</h2>
+            </div>
+            <button type="button" class="btn-all-budgets text-xs text-primary-400 font-medium">Все →</button>
+          </div>
+          <div id="home-budgets-expense-list" class="grid grid-cols-2 gap-2"></div>
+          <div id="home-budgets-expense-empty" class="hidden text-center py-3 text-muted text-sm">Нет бюджетов расходов на главной</div>
+        </section>
+        <section class="mt-3.5" id="block-budgets-income">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-5 rounded-full bg-emerald-500 shrink-0"></span>
+              <h2 class="font-semibold">Бюджеты · Доходы</h2>
+            </div>
+            <button type="button" class="btn-all-budgets text-xs text-primary-400 font-medium">Все →</button>
+          </div>
+          <div id="home-budgets-income-list" class="grid grid-cols-2 gap-2"></div>
+          <div id="home-budgets-income-empty" class="hidden text-center py-3 text-muted text-sm">Нет бюджетов доходов на главной</div>
+        </section>
+
+
+        <!-- Debts -->
+        <section class="mt-3.5" id="block-debts">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-5 rounded-full bg-amber-500 shrink-0"></span>
+              <h2 class="font-semibold">Долги</h2>
+            </div>
+            <button type="button" id="btn-add-debt" onclick="event.preventDefault();window.openCreateDebt&&window.openCreateDebt()" class="text-xs text-primary-400 font-medium flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+              Добавить
+            </button>
+          </div>
+          <div id="home-debts-list" class="space-y-2"></div>
+          <div id="home-debts-empty" class="text-center py-3 text-muted text-sm">Нет активных долгов</div>
+        </section>
+
+<section class="mt-3.5" id="block-accounts">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-semibold">Мои счета</h2>
+            <button id="btn-add-account" class="text-xs text-primary-400 font-medium flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Добавить
+            </button>
+          </div>
+          <div id="accounts-list" class="space-y-2"></div>
+          <div id="accounts-empty" class="hidden text-center py-10">
+            <p class="text-muted text-sm">Нет счетов</p>
+            <p class="text-muted text-xs mt-1">Добавьте первый счёт</p>
+          </div>
+        </section>
+
+        <!-- Recent transactions -->
+        <section class="mt-3.5" id="block-operations">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-semibold">Последние операции</h2>
+            <button id="btn-all-transactions" class="text-xs text-primary-400 font-medium">Все →</button>
+          </div>
+          <div id="recent-list" class="space-y-2"></div>
+          <div id="recent-empty" class="hidden text-center py-8 text-muted text-sm">Пока нет операций</div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== TRANSACTIONS SCREEN ==================== -->
+    <div id="screen-transactions" class="hidden flex flex-col min-h-screen" style="background:transparent;">
+      <header id="tx-header" class="sticky top-0 z-30 px-4 pt-3 pb-2" style="background:transparent;border:none;">
+        <div class="flex items-center gap-3">
+          <button id="btn-back-home" class="p-2 -ml-2 rounded-xl transition" aria-label="Назад">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h1 class="text-lg font-bold">Все операции</h1>
+        </div>
+      </header>
+      <main class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 pb-28">
+        <div class="flex gap-2 mb-4 flex-wrap">
+          <button data-filter="all" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium bg-primary-600 text-white">Все</button>
+          <button data-filter="income" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium card-surface border text-main">Доходы</button>
+          <button data-filter="expense" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium card-surface border text-main">Расходы</button>
+          <button data-filter="transfer" class="tx-filter px-3 py-1.5 rounded-lg text-xs font-medium card-surface border text-main">Переводы</button>
+        </div>
+        <div id="all-transactions-list" class="space-y-2"></div>
+      </main>
+    </div>
+
+    <!-- ==================== ACTION SHEET ==================== -->
+    <div id="sheet-account" class="fixed inset-0 z-[110] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="sheet-account"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3 mb-2"></div>
+        <div class="px-5 pt-2 pb-6">
+          <div class="text-center mb-5">
+            <p id="sheet-account-name" class="text-lg font-bold">Счёт</p>
+            <p id="sheet-account-balance" class="text-2xl font-bold mt-1 text-primary-400">0 ₽</p>
+          </div>
+          <div id="sheet-actions" class="space-y-2">
+            <button type="button" data-start-action="expense" class="w-full flex items-center gap-3 active:scale-[0.98] transition text-white font-semibold py-3 px-4 rounded-xl" style="background:#e11d48">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background:rgba(255,255,255,0.2)">↓</span>
+              Расход
+            </button>
+            <button type="button" data-start-action="income" class="w-full flex items-center gap-3 active:scale-[0.98] transition text-white font-semibold py-3 px-4 rounded-xl" style="background:#059669">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background:rgba(255,255,255,0.2)">↑</span>
+              Доход
+            </button>
+            <button type="button" data-start-action="transfer" class="w-full flex items-center gap-3 active:scale-[0.98] transition text-white font-semibold py-3 px-4 rounded-xl" style="background:#0284c7">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm" style="background:rgba(255,255,255,0.2)">⇄</span>
+              Перевод
+            </button>
+          </div>
+          <button data-close="sheet-account" class="w-full py-3 text-muted font-medium rounded-xl hover:input-surface transition mt-2">
+            Отмена
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TRANSACTION MODAL ==================== -->
+    <div id="modal-transaction" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-transaction"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[92vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 id="modal-tx-title" class="text-lg font-bold">Новая операция</h3>
+            <button data-close="modal-transaction" class="p-2 rounded-xl input-surface hover:bg-slate-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Сумма</label>
+            <div class="relative">
+              <input id="input-amount" type="text" readonly inputmode="none" autocomplete="off" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-2.5 text-xl font-bold focus:outline-none cursor-pointer" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted font-medium">₽</span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5" id="label-account-from">Счёт</label>
+            <select id="select-account-from" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"></select>
+          </div>
+
+          <div id="block-account-to" class="mb-4 hidden">
+            <label class="block text-xs text-muted mb-1.5">На счёт</label>
+            <select id="select-account-to" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"></select>
+          </div>
+
+          <div id="block-category" class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Категория</label>
+            <div id="categories-grid" class="grid grid-cols-4 gap-2"></div>
+            <div id="block-subcategory" class="mt-3 hidden">
+              <label class="block text-xs text-muted mb-1.5">Подкатегория</label>
+              <div id="subcategories-row" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Комментарий</label>
+            <input id="input-note" type="text" placeholder="Необязательно" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-xs text-muted mb-1.5">Дата</label>
+            <input id="input-date" type="date" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+
+          <button type="button" id="btn-save-tx" class="w-full bg-primary-600 hover:bg-primary-500 active:scale-[0.98] transition text-white font-semibold py-3.5 rounded-xl">
+            Сохранить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ADD ACCOUNT MODAL ==================== -->
+    <div
+
+    <div id="modal-account" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-account"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold">Новый счёт</h3>
+            <button data-close="modal-account" class="p-2 rounded-xl input-surface hover:bg-slate-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Название</label>
+            <input id="input-account-name" type="text" placeholder="Например: Карта Тинькофф" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Начальный баланс</label>
+            <input id="input-account-balance" type="text" inputmode="decimal" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div class="mb-6">
+            <label class="block text-xs text-muted mb-1.5">Иконка</label>
+            <div id="account-icons" class="flex flex-wrap gap-2">
+              <button data-icon="💵" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-primary-500 text-xl flex items-center justify-center">💵</button>
+              <button data-icon="💳" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">💳</button>
+              <button data-icon="🏦" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">🏦</button>
+              <button data-icon="💰" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">💰</button>
+              <button data-icon="🎯" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">🎯</button>
+              <button data-icon="📈" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">📈</button>
+              <button data-icon="🏠" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">🏠</button>
+              <button data-icon="✈️" class="acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center">✈️</button>
+            </div>
+          </div>
+          <button id="btn-save-account" class="w-full bg-primary-600 hover:bg-primary-500 active:scale-[0.98] transition text-white font-semibold py-3.5 rounded-xl">
+            Создать счёт
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS ==================== -->
+    <div id="modal-settings" class="fixed inset-0 z-[100] hidden overflow-x-hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-settings"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto overflow-x-hidden slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5 min-w-0 max-w-full box-border">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold">Настройки</h3>
+            <button data-close="modal-settings" class="p-2 rounded-xl input-surface hover:bg-slate-700">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          </div>
+
+          <!-- Appearance -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Оформление</p>
+          <div class="space-y-2 mb-5">
+            <div class="input-surface rounded-xl px-4 py-3">
+              <div class="flex items-center justify-between gap-3 mb-1">
+                <span class="font-medium shrink-0">Имя</span>
+                <span class="text-[10px] text-muted shrink-0">Привет, …</span>
+              </div>
+              <input id="input-user-name" type="text" maxlength="20" placeholder="друг" class="w-full bg-transparent border-0 outline-none text-sm text-main placeholder:text-muted min-w-0" />
+            </div>
+            <div class="flex items-center justify-between input-surface rounded-xl px-4 py-3">
+              <span class="font-medium">Тема</span>
+              <div class="flex rounded-lg p-1 gap-1 input-surface">
+                <button id="theme-dark" class="theme-btn px-3 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white">Тёмная</button>
+                <button id="theme-light" class="theme-btn px-3 py-1.5 rounded-md text-xs font-medium text-muted">Светлая</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between input-surface rounded-xl px-4 py-3">
+              <span class="font-medium">Размер текста</span>
+              <div class="flex rounded-lg p-0.5 gap-0.5 input-surface">
+                <button id="font-sm" class="font-size-btn px-2.5 py-1.5 rounded-md text-[10px] font-medium text-muted">A</button>
+                <button id="font-md" class="font-size-btn px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white">A</button>
+                <button id="font-lg" class="font-size-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-muted">A</button>
+                <button id="font-xl" class="font-size-btn px-2.5 py-1.5 rounded-md text-sm font-medium text-muted">A</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between input-surface rounded-xl px-4 py-3">
+              <span class="font-medium">Бюджеты на главной</span>
+              <div class="flex rounded-lg p-0.5 gap-0.5 input-surface">
+                <button id="budget-cols-1" class="budget-cols-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-muted">1 кол.</button>
+                <button id="budget-cols-2" class="budget-cols-btn px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white">2 кол.</button>
+              </div>
+            </div>
+
+            
+            <div class="input-surface rounded-xl px-4 py-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-medium">Прозрачность</span>
+                <span id="opacity-value" class="text-xs text-muted">92%</span>
+              </div>
+              
+
+              <input type="range" id="opacity-range" min="0" max="100" step="5" class="w-full accent-sky-500">
+              <p class="text-[10px] text-muted mt-1">Блоки на главном экране</p>
+            </div>
+            <button id="btn-wallpaper" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Фон</span>
+              <span class="text-xs text-muted">Готовые фоны →</span>
+            </button>
+          </div>
+
+          <!-- Data management -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Данные</p>
+          <div class="space-y-2 mb-5">
+            <button id="btn-manage-accounts" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Счета</span>
+              <span class="text-xs text-muted">Редактировать →</span>
+            </button>
+
+            <button id="btn-manage-folders" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Папки счетов</span>
+              <span class="text-xs text-muted">Группы →</span>
+            </button>
+
+            <button id="btn-manage-categories" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Категории</span>
+              <span class="text-xs text-muted">Создать / Изменить →</span>
+            </button>
+
+            <div class="flex items-center justify-between input-surface rounded-xl px-4 py-3.5">
+              <div class="min-w-0 pr-3">
+                <p class="font-medium">Автосохранение операции</p>
+                <p class="text-[11px] text-muted mt-0.5">После выбора категории или подкатегории</p>
+              </div>
+              <button type="button" id="toggle-auto-save-tx" class="relative w-12 h-7 rounded-full transition shrink-0" style="background:#94a3b8">
+                <span id="toggle-auto-save-tx-knob" class="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between input-surface rounded-xl px-4 py-3.5">
+              <div class="min-w-0 pr-3">
+                <p class="font-medium">Тактильная отдача</p>
+                <p class="text-[11px] text-muted mt-0.5">Вибрация (только Android)</p>
+              </div>
+              <button type="button" id="toggle-haptic" class="relative w-12 h-7 rounded-full transition shrink-0" style="background:#94a3b8">
+                <span id="toggle-haptic-knob" class="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition"></span>
+              </button>
+            </div>
+
+            <button id="btn-manage-budgets" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Бюджеты</span>
+              <span class="text-xs text-muted">Создать / Изменить →</span>
+            </button>
+          </div>
+
+
+          <!-- Visibility -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Отображение</p>
+          <div class="space-y-2 mb-5">
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="visibility">
+                <div>
+                  <p class="font-medium">Блоки на главной</p>
+                  <p class="text-[10px] text-muted">Что показывать и скрыть балансы</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-visibility" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-[10px] text-muted my-2">Показывать блоки:</p>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Бюджеты · Расходы</span>
+                  <input type="checkbox" id="vis-budgetsExpense" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Бюджеты · Доходы</span>
+                  <input type="checkbox" id="vis-budgetsIncome" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Мои счета</span>
+                  <input type="checkbox" id="vis-accounts" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Долги</span>
+                  <input type="checkbox" id="vis-debts" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <label class="flex items-center justify-between py-2">
+                  <span class="text-xs text-main">Операции</span>
+                  <input type="checkbox" id="vis-operations" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <div class="border-t border-black/5 mt-2 pt-2">
+                  <label class="flex items-center justify-between py-2">
+                    <span class="text-xs text-main">Скрыть балансы</span>
+                    <input type="checkbox" id="toggle-hide-balances" class="w-5 h-5 accent-sky-500">
+                  </label>
+                  <p class="text-[10px] text-muted">Счета и общий баланс</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order accordion -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Порядок</p>
+          <div class="space-y-2 mb-5" id="order-accordion">
+
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="summary">
+                <div>
+                  <p class="font-medium">Верхние блоки сводки</p>
+                  <p class="text-[10px] text-muted">Месяц / год или прошлый месяц</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-summary" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-[10px] text-muted my-2">«Этот месяц» всегда есть. Второй блок:</p>
+                <div class="flex gap-2 mb-3">
+                  <button type="button" id="sum-sec-year" class="flex-1 py-2 rounded-xl text-xs font-medium bg-primary-600 text-white">Этот год</button>
+                  <button type="button" id="sum-sec-prev" class="flex-1 py-2 rounded-xl text-xs font-medium input-surface text-main">Прошлый месяц</button>
+                </div>
+                <label class="flex items-center justify-between py-2 mb-2">
+                  <span class="text-xs text-main">Общий баланс</span>
+                  <input type="checkbox" id="toggle-total-balance" class="w-5 h-5 accent-sky-500" checked>
+                </label>
+                <p class="text-[10px] text-muted mb-2">Порядок блоков:</p>
+                <div class="flex gap-2">
+                  <button type="button" id="sum-ord-month" class="flex-1 py-2 rounded-xl text-xs font-medium bg-primary-600 text-white">Сначала месяц</button>
+                  <button type="button" id="sum-ord-sec" class="flex-1 py-2 rounded-xl text-xs font-medium input-surface text-main">Сначала второй</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="blocks">
+                <div>
+                  <p class="font-medium">Блоки на главной</p>
+                  <p class="text-[10px] text-muted">Расходы / доходы / счета / операции</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-blocks" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-xs text-muted my-2">Включая порядок бюджетов расходов и доходов</p>
+                <div id="block-order-list" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="accounts">
+                <div>
+                  <p class="font-medium">Счета и папки</p>
+                  <p class="text-[10px] text-muted">Порядок в блоке «Мои счета»</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-accounts" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-xs text-muted my-2">Папки и счета можно менять местами</p>
+                <div id="accounts-order-list" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div class="input-surface rounded-xl overflow-hidden">
+              <button type="button" class="order-acc-btn w-full flex items-center justify-between px-4 py-3.5 text-left" data-order-panel="actions">
+                <div>
+                  <p class="font-medium">Типы операций</p>
+                  <p class="text-[10px] text-muted">Расход / доход / перевод при создании</p>
+                </div>
+                <span class="order-acc-chevron text-muted text-lg leading-none transition-transform">▾</span>
+              </button>
+              <div id="order-panel-actions" class="order-acc-panel hidden px-4 pb-3 border-t border-black/5">
+                <p class="text-xs text-muted my-2">Порядок кнопок при новой операции</p>
+                <div id="action-order-list" class="space-y-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sync -->
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Синхронизация</p>
+          <div class="space-y-2 mb-5">
+            <button id="btn-export-json" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <div class="text-left">
+                <span class="font-medium block">Резервная копия</span>
+                <span class="text-xs text-muted">Скачать JSON</span>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            </button>
+            <button id="btn-share-telegram" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition" onclick="try{shareToTelegram()}catch(e){console.error(e)} return false;">
+              <div class="text-left">
+                <span class="font-medium block">Отправить в Telegram</span>
+                <span class="text-xs text-muted">Файл JSON → на другом телефоне: из файла</span>
+              </div>
+              <span class="text-lg">✈️</span>
+            </button>
+            <button type="button" id="btn-import-json" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <div class="text-left">
+                <span class="font-medium block">Восстановить из файла</span>
+                <span class="text-xs text-muted">Выберите файл fino_backup_….json</span>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+            </button>
+            <button type="button" id="btn-import-paste" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <div class="text-left">
+                <span class="font-medium block">Восстановить из текста</span>
+                <span class="text-xs text-muted">Если файл не открывается — вставьте JSON</span>
+              </div>
+              <span class="text-lg">📋</span>
+            </button>
+            
+            <button id="btn-export" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
+              <span class="font-medium">Экспорт в CSV</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            </button>
+          </div>
+
+
+            <button id="btn-clear-data" class="w-full flex items-center justify-between bg-rose-600/10 text-rose-400 rounded-xl px-4 py-3.5 transition">
+            <div class="text-left">
+              <span class="font-medium block">Очистить данные</span>
+              <span class="text-[10px] text-rose-400/80">Категории расходов и доходов сохранятся</span>
+            </div>
+          </button>
+
+          <p class="text-center text-xs text-muted mt-6">Фино v3.19.98</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MANAGE ACCOUNTS ==================== -->
+    <div id="modal-manage-accounts" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-manage-accounts"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[85vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">Счета</h3>
+            <button data-close="modal-manage-accounts" class="p-2 rounded-xl input-surface"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+          </div>
+          <div id="manage-accounts-list" class="space-y-2 mb-4"></div>
+          <button id="btn-add-account-from-manage" class="w-full bg-primary-600 hover:bg-primary-500 text-white font-semibold py-3 rounded-xl">+ Добавить счёт</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== EDIT ACCOUNT ==================== -->
+    <div id="modal-edit-account" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-edit-account"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-bold">Редактировать счёт</h3>
+            <button data-close="modal-edit-account" class="p-2 rounded-xl input-surface"><svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Название</label>
+            <input id="edit-account-name" type="text" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Баланс счёта</label>
+            <input id="edit-account-balance" type="text" inputmode="decimal" inputmode="decimal" step="0.01" class="w-full input-surface border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+            <p class="text-[10px] text-muted mt-1">Можно скорректировать фактический остаток. Операции не изменятся.</p>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Иконка</label>
+            <div id="edit-account-icons" class="flex flex-wrap gap-2">
+              <button data-icon="💵" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">💵</button>
+              <button data-icon="💳" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">💳</button>
+              <button data-icon="🏦" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">🏦</button>
+              <button data-icon="💰" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">💰</button>
+              <button data-icon="🎯" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">🎯</button>
+              <button data-icon="📈" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">📈</button>
+              <button data-icon="🏠" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">🏠</button>
+              <button data-icon="✈️" class="edit-acc-icon w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl">✈️</button>
+            </div>
+          </div>
+          <button id="btn-save-edit-account" class="w-full bg-primary-600 hover:bg-primary-500 text-white font-semibold py-3.5 rounded-xl mb-2">Сохранить</button>
+          <button id="btn-delete-account" class="w-full bg-rose-600/20 text-rose-400 font-medium py-3 rounded-xl">Удалить счёт</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== WALLPAPER ==================== -->
+    <div id="modal-wallpaper" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-wallpaper"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[85vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="px-5 pt-3 pb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold">Фон</h2>
+            <button data-close="modal-wallpaper" class="p-2 rounded-xl input-surface text-sm">✕</button>
+          </div>
+          <div class="flex items-center justify-between input-surface rounded-2xl px-4 py-3 mb-4">
+            <span class="text-sm font-medium text-main">Включить фон</span>
+            <button id="toggle-wallpaper" type="button" class="w-12 h-7 rounded-full bg-slate-600 relative transition-colors">
+              <span class="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white transition-transform"></span>
+            </button>
+          </div>
+          <div id="bg-presets-grid" class="grid grid-cols-2 gap-3 mb-4 hidden"></div>
+        </div>
+      </div>
+    </div>
+
+<!-- CREATE / EDIT BUDGET -->
+    <div id="modal-budget" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-budget"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 id="budget-modal-title" class="text-lg font-bold">Новый бюджет</h3>
+            <button data-close="modal-budget" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Категория</label>
+            <div class="flex gap-2 mb-3">
+              <button type="button" id="budget-kind-expense" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-rose-600 text-white">Расход</button>
+              <button type="button" id="budget-kind-income" class="flex-1 py-2.5 rounded-xl text-sm font-medium input-surface text-main">Доход</button>
+            </div>
+            <select id="budget-category" class="w-full input-surface border rounded-xl px-4 py-3 text-sm"></select>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Период</label>
+            <div class="flex gap-2">
+              <button type="button" id="budget-period-month" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-primary-600 text-white">На месяц</button>
+              <button type="button" id="budget-period-year" class="flex-1 py-2.5 rounded-xl text-sm font-medium input-surface text-main">На год</button>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label id="budget-limit-label" class="block text-xs text-muted mb-1.5">Лимит на месяц (₽)</label>
+            <input id="budget-limit" type="text" inputmode="decimal" inputmode="decimal" placeholder="20000" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <label class="flex items-center gap-3 mb-3 cursor-pointer">
+            <input id="budget-show-home" type="checkbox" checked class="w-5 h-5 rounded accent-sky-500" />
+            <span class="text-sm">Показывать на главном экране</span>
+          </label>
+          <label id="budget-carry-label" class="flex items-start gap-3 mb-2 cursor-pointer">
+            <input id="budget-auto-carry" checked type="checkbox" class="w-5 h-5 rounded accent-sky-500 mt-0.5" />
+            <span class="text-sm leading-snug">Перенос остатка (+/−) на след. месяц (не на новый год)</span>
+          </label>
+          <div id="budget-carry-info" class="hidden text-xs text-muted mb-3 px-1"></div>
+          <button id="btn-save-budget" type="button" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl mb-2">Сохранить</button>
+          <button id="btn-delete-budget" type="button" class="hidden w-full bg-rose-600/20 text-rose-400 font-medium py-3 rounded-xl">Удалить бюджет</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGE BUDGETS -->
+    <div id="modal-manage-budgets" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 bg-black/15 fade-in" data-close="modal-manage-budgets"></div>
+      <div id="mb-sheet" class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto rounded-t-3xl flex flex-col slide-up safe-bottom" style="background:transparent;height:92vh;max-height:92vh;">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-2 shrink-0"></div>
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 pt-2">
+          <div class="flex items-start justify-between gap-3 mb-3 mt-1">
+            <div class="card-surface border rounded-2xl px-4 py-2.5 inline-block min-w-0">
+              <h3 class="text-lg font-bold m-0">Бюджеты</h3>
+              <p class="text-[10px] text-muted mt-0.5 m-0">Меняйте порядок стрелками ↑ ↓</p>
+            </div>
+            <button data-close="modal-manage-budgets" class="p-2 rounded-xl card-surface border shrink-0">✕</button>
+          </div>
+          <div id="manage-budgets-list" class="space-y-2.5 mb-4"></div>
+          <button id="btn-create-budget" class="w-full bg-primary-600 text-white font-semibold py-3 rounded-xl">+ Создать бюджет</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS SCREEN (simple) -->
+    <div id="screen-analytics" class="fixed inset-0 z-[90] hidden overflow-hidden">
+      <div class="mx-auto h-full flex flex-col overflow-hidden w-full">
+        <header id="an-header" class="shrink-0 z-30 px-4 pt-1.5 pb-1 flex items-center gap-2" style="background:transparent;border:none;">
+          <button id="btn-back-from-analytics" class="p-1.5 -ml-1 rounded-lg text-base leading-none" aria-label="Назад">←</button>
+          <h1 class="text-base font-bold leading-tight">Аналитика</h1>
+        </header>
+        <main class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 pb-16">
+          <div id="an-period-chips" class="flex gap-2 mb-3 flex-wrap">
+            <!-- chips filled by renderAnalytics -->
+          </div>
+          <div id="custom-period-block" class="hidden card-surface border rounded-xl p-3 mb-3">
+            <div class="grid grid-cols-2 gap-2 mb-2">
+              <div>
+                <label class="text-[10px] text-muted">С</label>
+                <input type="date" id="an-date-from" class="w-full card-surface border rounded-lg px-2 py-2 text-sm text-main">
+              </div>
+              <div>
+                <label class="text-[10px] text-muted">По</label>
+                <input type="date" id="an-date-to" class="w-full card-surface border rounded-lg px-2 py-2 text-sm text-main">
+              </div>
+            </div>
+            <button type="button" id="btn-apply-custom-period" class="w-full py-2 rounded-lg bg-primary-600 text-white text-sm font-medium">Применить</button>
+          </div>
+          <div id="an-period-label-wrap" class="card-surface border rounded-xl px-3 py-1.5 mb-3">
+            <p id="an-period-label" class="text-[11px] text-main font-medium m-0 whitespace-nowrap overflow-hidden" style="text-overflow:clip;"></p>
+          </div>
+
+
+          <div class="card-surface border rounded-2xl p-2 mb-3 space-y-1.5">
+            <button type="button" id="btn-an-cats-expense" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl card-surface border active:scale-[0.99] transition text-left">
+              <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-lg shrink-0">↓</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm font-semibold text-main">Расходы</span>
+                <span class="block text-[11px] text-muted">Категории · статистика по месяцам</span>
+              </span>
+              <span class="text-muted text-lg shrink-0">›</span>
+            </button>
+            <button type="button" id="btn-an-cats-income" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl card-surface border active:scale-[0.99] transition text-left">
+              <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-lg shrink-0">↑</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm font-semibold text-main">Доходы</span>
+                <span class="block text-[11px] text-muted">Категории · статистика по месяцам</span>
+              </span>
+              <span class="text-muted text-lg shrink-0">›</span>
+            </button>
+          </div>
+
+          <button type="button" id="btn-an-period-stats" class="w-full card-surface border rounded-2xl p-4 mb-4 text-left active:scale-[0.99] transition relative">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <p class="text-sm font-semibold text-main">Итого за период</p>
+                <p class="text-[11px] text-muted mt-0.5">Нажмите — статистика по месяцам года</p>
+              </div>
+              <span class="w-8 h-8 rounded-xl card-surface border flex items-center justify-center text-muted shrink-0 text-lg">›</span>
+            </div>
+            <div class="flex justify-between text-sm"><span class="text-muted">Доходы</span><span id="an-income" class="text-emerald-500 font-semibold">0</span></div>
+            <div class="flex justify-between text-sm mt-1"><span class="text-muted">Расходы</span><span id="an-expense" class="text-rose-500 font-semibold">0</span></div>
+            <div class="flex justify-between text-sm mt-2 pt-2 border-t border-[var(--card-border)]"><span class="text-main font-medium">Разница</span><span id="an-diff" class="font-bold">0</span></div>
+          </button>
+
+          <div class="card-surface border rounded-2xl p-4 mb-4">
+            <p class="text-sm font-medium text-rose-400 mb-3">Расходы по категориям</p>
+            <div id="analytics-by-category" class="space-y-2"></div>
+          </div>
+
+          <div class="card-surface border rounded-2xl p-4 mb-4">
+            <p class="text-sm font-medium text-emerald-400 mb-3">Доходы по категориям</p>
+            <div id="analytics-by-income" class="space-y-2"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+  
+    <div id="modal-manage-categories" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-manage-categories"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">Категории</h3>
+            <button data-close="modal-manage-categories" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="flex gap-2 mb-3">
+            <button id="cat-tab-expense" class="cat-tab flex-1 py-2 rounded-lg text-sm font-medium bg-rose-600 text-white">Расходы</button>
+            <button id="cat-tab-income" class="cat-tab flex-1 py-2 rounded-lg text-sm font-medium input-surface text-main">Доходы</button>
+          </div>
+          <div class="flex gap-2 mb-3">
+            <button type="button" id="btn-cat-sort-alpha" class="flex-1 py-2 rounded-lg text-xs font-medium input-surface border text-main">А → Я</button>
+            <button type="button" id="btn-cat-sort-manual" class="flex-1 py-2 rounded-lg text-xs font-medium input-surface border text-main">Вручную ↑↓</button>
+          </div>
+          <p id="cat-sort-hint" class="text-[10px] text-muted mb-3">Сортировка: по алфавиту</p>
+          <div id="manage-categories-list" class="space-y-2 mb-4"></div>
+          <button id="btn-open-add-category" class="w-full bg-primary-600 text-white font-semibold py-3 rounded-xl">+ Добавить категорию</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD / EDIT CATEGORY -->
+    <div id="modal-edit-category" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-edit-category"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 id="cat-edit-title" class="text-lg font-bold">Категория</h3>
+            <button data-close="modal-edit-category" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Название</label>
+            <input id="cat-edit-name" type="text" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" placeholder="Название" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Иконка</label>
+            <div id="cat-icon-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-2 max-h-56 overflow-y-auto no-scrollbar p-0.5"></div>
+          </div>
+          <div id="cat-subcategories-block" class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Подкатегории</label>
+            <div id="cat-subs-list" class="space-y-2 mb-2"></div>
+            <div class="flex gap-2">
+              <input id="cat-sub-name" type="text" placeholder="Новая подкатегория" class="flex-1 input-surface border rounded-xl px-3 py-2 text-sm" />
+              <button id="btn-add-sub" class="px-3 bg-primary-600 text-white rounded-xl text-sm">+</button>
+            </div>
+          </div>
+          <button id="btn-save-category" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl mb-2">Сохранить</button>
+          <button id="btn-delete-category-full" class="hidden w-full bg-rose-600/20 text-rose-400 font-medium py-3 rounded-xl">Удалить категорию</button>
+        </div>
+      </div>
+    </div>
+
+  
+    <div id="modal-manage-folders" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-manage-folders"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[85vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold">Папки счетов</h3>
+            <button data-close="modal-manage-folders" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div id="manage-folders-list" class="space-y-2 mb-4"></div>
+          <button id="btn-create-folder" class="w-full bg-primary-600 text-white font-semibold py-3 rounded-xl">+ Создать папку</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-folder" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-folder"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-5">
+            <h3 id="folder-modal-title" class="text-lg font-bold">Новая папка</h3>
+            <button data-close="modal-folder" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5">Название</label>
+            <input id="folder-name" type="text" placeholder="Накопления" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5">Иконка (эмодзи)</label>
+            <input id="folder-icon" type="text" value="📁" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-5">
+            <label class="block text-xs text-muted mb-1.5">Счета в папке</label>
+            <div id="folder-accounts-checks" class="max-h-48 overflow-y-auto space-y-0.5"></div>
+          </div>
+          <button id="btn-save-folder" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+  
+    <!-- BUDGET ANALYTICS -->
+    <div id="modal-budget-analytics" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/15 fade-in" data-close="modal-budget-analytics"></div>
+      <div id="ba-sheet" class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto rounded-t-3xl flex flex-col slide-up safe-bottom" style="background:transparent;height:96vh;max-height:96vh;">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
+        <div class="px-5 pt-2 pb-3 flex items-start justify-between gap-3 shrink-0">
+          <div class="min-w-0 flex-1 card-surface border rounded-2xl px-4 py-3">
+            <h3 id="ba-title" class="text-lg font-bold flex items-center gap-2"><span id="ba-emoji">📦</span><span id="ba-name">Бюджет</span></h3>
+            <p id="ba-subtitle" class="text-xs text-muted mt-1 leading-snug">На месяц</p>
+            <p id="ba-carry" class="text-xs text-muted mt-0.5 hidden"></p>
+          </div>
+          <button type="button" data-close="modal-budget-analytics" class="p-2 rounded-xl card-surface border shrink-0">✕</button>
+        </div>
+        <div class="px-5 pb-3 grid grid-cols-3 gap-2 shrink-0">
+          <div class="card-surface border rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
+            <p class="text-[10px] text-muted mb-0.5 fit-line w-full">Этот период</p>
+            <p id="ba-current" class="text-sm font-bold text-main tabular-nums fit-line leading-tight w-full">0 ₽</p>
+            <p id="ba-current-pct" class="text-xs mt-0.5 text-muted fit-line w-full">0%</p>
+          </div>
+          <div class="card-surface border rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
+            <p class="text-[10px] text-muted mb-0.5 fit-line w-full">Среднее</p>
+            <p id="ba-avg" class="text-sm font-bold text-main tabular-nums fit-line leading-tight w-full">0 ₽</p>
+            <p class="text-[10px] mt-0.5 text-muted fit-line w-full">за период</p>
+          </div>
+          <div class="card-surface border rounded-xl p-2.5 text-center min-w-0 overflow-hidden">
+            <p class="text-[10px] text-muted mb-0.5 fit-line w-full">В лимите</p>
+            <p id="ba-ok" class="text-sm font-bold text-emerald-500 tabular-nums fit-line leading-tight w-full">0 из 0</p>
+            <p id="ba-ok-pct" class="text-xs mt-0.5 text-muted fit-line w-full">0%</p>
+          </div>
+        </div>
+        <div id="ba-years-wrap" class="px-5 pb-2 shrink-0 hidden">
+          <p class="text-[11px] font-medium text-muted mb-1.5">Год</p>
+          <div id="ba-years-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+        <div class="px-5 shrink-0 mb-2">
+          <div class="card-surface border rounded-xl px-3 py-1.5 inline-block">
+            <p class="text-xs font-semibold text-main m-0">По месяцам</p>
+          </div>
+        </div>
+        <div id="ba-months-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-8 space-y-2.5"></div>
+      </div>
+    </div>
+
+
+    <!-- CREATE DEBT -->
+    <div id="modal-debt" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-debt"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="debt-modal-title" class="text-lg font-bold">Новый долг</h3>
+            <button type="button" data-close="modal-debt" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="flex gap-2 mb-4">
+            <button type="button" id="debt-kind-lent" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-amber-600 text-white">Я дал</button>
+            <button type="button" id="debt-kind-borrowed" class="flex-1 py-2.5 rounded-xl text-sm font-medium input-surface text-main">Мне дали</button>
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5" id="debt-person-label">Кому дал</label>
+            <input id="debt-person" type="text" maxlength="40" placeholder="Имя" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5">Сумма (₽)</label>
+            <input id="debt-amount" type="text" inputmode="decimal" inputmode="decimal" placeholder="0" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-3">
+            <label class="block text-xs text-muted mb-1.5" id="debt-account-label">Со счёта</label>
+            <select id="debt-account" class="w-full input-surface border rounded-xl px-4 py-3 text-sm"></select>
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5">Комментарий</label>
+            <input id="debt-note" type="text" maxlength="80" placeholder="Необязательно" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <button type="button" id="btn-save-debt" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPAY DEBT -->
+    <div id="modal-debt-repay" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-debt-repay"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[90vh] overflow-y-auto slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mt-3"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-bold">Возврат долга</h3>
+            <button type="button" data-close="modal-debt-repay" class="p-2 rounded-xl input-surface">✕</button>
+          </div>
+          <div class="card-surface border rounded-2xl p-4 mb-4">
+            <p id="repay-debt-title" class="font-semibold text-main"></p>
+            <p id="repay-debt-sub" class="text-xs text-muted mt-1"></p>
+            <p class="text-sm mt-2">Осталось: <span id="repay-debt-left" class="font-bold text-amber-500"></span></p>
+          </div>
+          <div class="flex gap-2 mb-4">
+            <button type="button" id="repay-mode-full" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-primary-600 text-white">Полностью</button>
+            <button type="button" id="repay-mode-partial" class="flex-1 py-2.5 rounded-xl text-sm font-medium input-surface text-main">Частично</button>
+          </div>
+          <div class="mb-3" id="repay-amount-wrap">
+            <label class="block text-xs text-muted mb-1.5">Сумма возврата (₽)</label>
+            <input id="repay-amount" type="text" inputmode="decimal" inputmode="decimal" class="w-full input-surface border rounded-xl px-4 py-3 text-sm" />
+          </div>
+          <div class="mb-4">
+            <label class="block text-xs text-muted mb-1.5" id="repay-account-label">На счёт</label>
+            <select id="repay-account" class="w-full input-surface border rounded-xl px-4 py-3 text-sm"></select>
+          </div>
+          <button type="button" id="btn-confirm-repay" class="w-full bg-primary-600 text-white font-semibold py-3.5 rounded-xl mb-2">Подтвердить возврат</button>
+          <button type="button" id="btn-delete-debt" class="w-full bg-rose-600/15 text-rose-400 font-medium py-3 rounded-xl">Удалить долг</button>
+        </div>
+      </div>
+    </div>
+
+
+  <input type="file" id="import-file-input" accept=".json,application/json,text/plain,text/*" style="position:fixed;left:0;top:0;width:0.1px;height:0.1px;opacity:0.01;overflow:hidden;z-index:2147483647;pointer-events:none;" />
+  <div id="modal-import-paste" class="fixed inset-0 z-[200] hidden">
+    <div class="absolute inset-0 bg-black/60" data-close="modal-import-paste"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-lg mx-auto modal-surface rounded-t-3xl border-t p-5 safe-bottom">
+      <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-3"></div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold">Вставьте JSON</h3>
+        <button type="button" data-close="modal-import-paste" class="p-2 rounded-xl input-surface">✕</button>
+      </div>
+      <p class="text-xs text-muted mb-2">Откройте файл резервной копии любым редактором, скопируйте весь текст и вставьте сюда.</p>
+      <textarea id="import-paste-text" rows="8" class="w-full input-surface border rounded-xl px-3 py-2 text-xs font-mono" placeholder='{ "accounts": [...], ... }'></textarea>
+      <button type="button" id="btn-import-paste-apply" class="w-full mt-3 bg-primary-600 text-white font-semibold py-3.5 rounded-xl">Восстановить</button>
+    </div>
+  </div>
+
+
+    <div id="modal-subcategory" class="fixed inset-0 z-[130] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-subcategory"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[70vh] flex flex-col slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
+        <div class="px-5 pt-2 pb-2 flex items-center justify-between shrink-0">
+          <h3 id="subcat-picker-title" class="text-lg font-bold">Подкатегория</h3>
+          <button type="button" data-close="modal-subcategory" class="p-2 rounded-xl input-surface">✕</button>
+        </div>
+        <div id="subcat-picker-list" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 space-y-2"></div>
+      </div>
+    </div>
+
+
+    
+    <div id="modal-an-cat-pick" class="fixed inset-0 z-[124] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-an-cat-pick"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[80vh] flex flex-col slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
+        <div class="px-5 pt-2 pb-2 flex items-center justify-between shrink-0">
+          <h3 id="an-cat-pick-title" class="text-lg font-bold">Категории</h3>
+          <button type="button" data-close="modal-an-cat-pick" class="p-2 rounded-xl input-surface">✕</button>
+        </div>
+        <p class="px-5 text-[11px] text-muted mb-2 shrink-0">Выберите категорию для статистики за текущий год</p>
+        <div id="an-cat-pick-grid" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-8">
+          <div class="grid grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="modal-year-totals" class="fixed inset-0 z-[126] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-year-totals"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[88vh] flex flex-col slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
+        <div class="px-5 pt-2 pb-2 flex items-start justify-between gap-3 shrink-0">
+          <div class="min-w-0">
+            <h3 class="text-lg font-bold text-main">Статистика года</h3>
+            <p id="yt-sub" class="text-xs text-muted mt-0.5">По месяцам</p>
+          </div>
+          <button type="button" data-close="modal-year-totals" class="p-2 rounded-xl input-surface shrink-0">✕</button>
+        </div>
+        <div id="yt-summary" class="shrink-0">
+          <div class="yt-summary-inner">
+            <div class="input-surface rounded-2xl p-4">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-muted">Доходы</span>
+                <span id="yt-income" class="text-emerald-500 font-semibold tabular-nums">0</span>
+              </div>
+              <div class="flex justify-between items-center text-sm mt-1">
+                <span class="text-muted">Расходы</span>
+                <span id="yt-expense" class="text-rose-500 font-semibold tabular-nums">0</span>
+              </div>
+              <div class="flex justify-between items-center text-sm mt-2 pt-2 border-t border-[var(--card-border)]">
+                <span class="text-main font-medium">Разница</span>
+                <span id="yt-diff" class="font-bold tabular-nums">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="px-5 text-xs font-medium text-muted mb-2 shrink-0">По месяцам</p>
+        <div id="yt-months" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-8 space-y-2"></div>
+      </div>
+    </div>
+
+    <div id="modal-cat-year-stats" class="fixed inset-0 z-[125] hidden">
+      <div class="absolute inset-0 bg-black/60 fade-in" data-close="modal-cat-year-stats"></div>
+      <div class="absolute bottom-0 left-0 right-0 w-full max-w-lg mx-auto modal-surface rounded-t-3xl border-t max-h-[88vh] flex flex-col slide-up safe-bottom">
+        <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mt-3 shrink-0"></div>
+        <div class="px-5 pt-2 pb-2 flex items-start justify-between gap-3 shrink-0">
+          <div class="min-w-0">
+            <h3 id="cys-title" class="text-lg font-bold flex items-center gap-2"><span id="cys-emoji">📦</span><span id="cys-name">Категория</span></h3>
+            <p id="cys-sub" class="text-xs text-muted mt-0.5">Статистика за текущий год</p>
+          </div>
+          <button type="button" data-close="modal-cat-year-stats" class="p-2 rounded-xl input-surface shrink-0">✕</button>
+        </div>
+        <div class="px-5 pb-3 grid grid-cols-3 gap-2 shrink-0">
+          <div class="input-surface rounded-xl p-2.5 text-center min-w-0">
+            <p class="text-[10px] text-muted mb-0.5">Всего</p>
+            <p id="cys-total" class="text-sm font-bold text-main tabular-nums">0 ₽</p>
+          </div>
+          <div class="input-surface rounded-xl p-2.5 text-center min-w-0">
+            <p class="text-[10px] text-muted mb-0.5">Среднее</p>
+            <p id="cys-avg" class="text-sm font-bold text-main tabular-nums">0 ₽</p>
+          </div>
+          <div class="input-surface rounded-xl p-2.5 text-center min-w-0">
+            <p class="text-[10px] text-muted mb-0.5">Макс. месяц</p>
+            <p id="cys-max" class="text-sm font-bold text-main tabular-nums">0 ₽</p>
+          </div>
+        </div>
+        <label class="px-5 pb-2 flex items-center gap-2 shrink-0">
+          <input type="checkbox" id="cys-compare" class="w-4 h-4 accent-sky-500">
+          <span class="text-xs text-main">Сравнить с прошлым годом</span>
+        </label>
+        <p class="px-5 text-xs font-medium text-muted mb-2 shrink-0">По месяцам</p>
+        <div id="cys-months" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-8 space-y-2"></div>
+      </div>
+    </div>
+
+<script src="app.js?v=3195"></script>
+
+    <!-- Calculator keypad -->
+            <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">
+      <div class="max-w-lg mx-auto border-t rounded-t-3xl safe-bottom" style="background:var(--card);box-shadow:0 -4px 24px rgba(0,0,0,0.12);">
+        <div class="px-3 pt-2 pb-1">
+          <span id="calc-expression" class="text-xs text-muted truncate font-medium"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:50px 60px 60px 60px 60px;gap:8px;padding:8px;">
+          <button type="button" data-calc="+" class="calc-btn calc-fn" style="grid-column:1;grid-row:1;">+</button>
+          <button type="button" data-calc="-" class="calc-btn calc-fn" style="grid-column:2;grid-row:1;">−</button>
+          <button type="button" data-calc="*" class="calc-btn calc-fn" style="grid-column:3;grid-row:1;">×</button>
+          <button type="button" data-calc="/" class="calc-btn calc-fn" style="grid-column:4;grid-row:1;">÷</button>
+          <button type="button" data-calc="7" class="calc-btn" style="grid-column:1;grid-row:2;">7</button>
+          <button type="button" data-calc="8" class="calc-btn" style="grid-column:2;grid-row:2;">8</button>
+          <button type="button" data-calc="9" class="calc-btn" style="grid-column:3;grid-row:2;">9</button>
+          <button type="button" data-calc="back" class="calc-btn calc-fn" style="grid-column:4;grid-row:2;">⌫</button>
+          <button type="button" data-calc="4" class="calc-btn" style="grid-column:1;grid-row:3;">4</button>
+          <button type="button" data-calc="5" class="calc-btn" style="grid-column:2;grid-row:3;">5</button>
+          <button type="button" data-calc="6" class="calc-btn" style="grid-column:3;grid-row:3;">6</button>
+          <button type="button" id="calc-done" class="calc-btn calc-done" style="grid-column:4;grid-row:3/5;">Готово</button>
+          <button type="button" data-calc="1" class="calc-btn" style="grid-column:1;grid-row:4;">1</button>
+          <button type="button" data-calc="2" class="calc-btn" style="grid-column:2;grid-row:4;">2</button>
+          <button type="button" data-calc="3" class="calc-btn" style="grid-column:3;grid-row:4;">3</button>
+          <button type="button" data-calc="0" class="calc-btn" style="grid-column:1/3;grid-row:5;">0</button>
+          <button type="button" data-calc="," class="calc-btn" style="grid-column:3;grid-row:5;">,</button>
+          <button type="button" data-calc="=" class="calc-btn calc-eq" style="grid-column:4;grid-row:5;">=</button>
+        </div>
+      </div>
+    </div>
+
 </body>
 </html>
